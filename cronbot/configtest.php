@@ -4,11 +4,17 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../botapi.php';
 require_once __DIR__ . '/../panels.php';
 require_once __DIR__ . '/../function.php';
+// the customers' own main menus, for 🔔 below (as croncard.php does): no
+// reader of its own here, so keyboard.php draws nobody's until asked
+$from_id = 0;
+require_once __DIR__ . '/../keyboard.php';
 $ManagePanel = new ManagePanel();
 $textbotlang = languagechange();
 usertest_maybe_auto_reset();
 // ⏳ each user's own reset, N days after their test (🎁 ریست اکانت تست)
 usertest_maybe_peruser_reset();
+// 🔔 «تستت دوباره فعال شد» to whoever got their test back, a batch a run
+usertest_deliver_due_notices();
         $stmt = $pdo->prepare("SELECT * FROM invoice WHERE status != 'disabled' AND name_product = :mp1 ORDER BY RAND() LIMIT 15");
         $stmt->execute([':mp1' => $textbotlang['Admin']['adminphp']['db_test_service_name']]);
         while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {

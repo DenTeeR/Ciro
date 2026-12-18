@@ -411,6 +411,11 @@ function usr_set_limit_test(array $data, string $method): void
     if (!isset($data['limit_test']) || empty($data['limit_test'])) {
         sendJsonResponse(false, "limit_test empty", [], 200);
     }
+    // 🔔 they had none left and are given some: owed «تستت دوباره فعال شد»,
+    // which the configtest cron sends with their menu
+    if (intval($data['limit_test']) > 0) {
+        usertest_notice_mark_due("id = ? AND limit_usertest <= 0", [(string) intval($data['chat_id'])]);
+    }
     $stmt = $pdo->prepare("UPDATE user SET limit_usertest =  :limit_test WHERE id = :user_id");
     $stmt->bindValue(':user_id', intval($data['chat_id']), PDO::PARAM_INT);
     $stmt->bindValue(':limit_test', intval($data['limit_test']), PDO::PARAM_INT);

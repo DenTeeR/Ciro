@@ -1493,6 +1493,13 @@ return [
             . "1️⃣ پنل ادمین ← ⚙️ تنظیمات عمومی ← 🎁 ریست اکانت تست\n"
             . "2️⃣ «🙈 مخفی شدن دکمه تست بعد از اتمام» رو بزن تا ✅ بشه.\n"
             . "🌐 پنل وب: ابزارها و تنظیمات جانبی ← کارت «اکانت تست».</blockquote>\n\n"
+            . "<blockquote>🔔 <b>پیام به مشتری: «تستت تموم شد» و «تستت دوباره فعال شد»</b>\n"
+            . "با 🙈 روشن، مشتری بعد از آخرین تستش پیام می‌گیره که تست رایگانش تموم شده و هر وقت دوباره فعال شد بهش خبر می‌دیم. وقتی تستش برگشت (ریست بعد از تست، ریست خودکار همگانی، ریست دستی، یا خودت از مدیریت کاربر بهش تست بدی) پیام «تستت دوباره فعال شد» می‌گیره. زیر هر دو پیام منوی اصلی خودش میاد، پس دکمه‌ی تست همون لحظه برداشته می‌شه یا برمی‌گرده. ریست همگانی در چند دقیقه به همه می‌رسه.\n"
+            . "متن، استیکر و روشن/خاموش هر پیام برای هر زبان جداست (پیش‌فرض: روشن، ولی فقط وقتی 🙈 روشنه فرستاده می‌شن).\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ 🔑 تنظیم اکانت تست\n"
+            . "3️⃣ «🔒 پیام «تست رایگانت تموم شد»» یا «🔔 پیام «تستت دوباره فعال شد»»\n"
+            . "🌐 پنل وب: متن‌های ربات ← همین دو پیام.</blockquote>\n\n"
             . "<blockquote>🛠 <b>خطای پنل دیگه تست کاربر رو نمی‌سوزونه</b>\n"
             . "اگه پنل موقع ساخت اکانت تست خطا بده، تستی که کم شده بود به کاربر برمی‌گرده.</blockquote>",
         'en' => "<blockquote>⏳ <b>Test reset for each user, some days after their own test</b>\n"
@@ -1508,6 +1515,13 @@ return [
             . "1️⃣ Admin panel → ⚙️ تنظیمات عمومی → 🎁 ریست اکانت تست\n"
             . "2️⃣ Tap «🙈 مخفی شدن دکمه تست بعد از اتمام» until it shows ✅.\n"
             . "🌐 Web panel: Tools → the «Test account» card.</blockquote>\n\n"
+            . "<blockquote>🔔 <b>Messages to the customer: «test used up» and «test available again»</b>\n"
+            . "With 🙈 on, after their last test the customer is told their free test is used up and that they will hear when it is back. When it comes back (the per-user reset, the bot-wide automatic reset, a manual reset, or you give them more from manage user) they get «test available again». Both carry their own main menu, so the test button leaves or comes back at that moment. A bot-wide reset reaches everyone within a few minutes.\n"
+            . "Text, sticker and on/off of each message are per language (default: on, but sent only while 🙈 is on).\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ 🔑 تنظیم اکانت تست\n"
+            . "3️⃣ «🔒 پیام «تست رایگانت تموم شد»» or «🔔 پیام «تستت دوباره فعال شد»»\n"
+            . "🌐 Web panel: Bot texts → these two messages.</blockquote>\n\n"
             . "<blockquote>🛠 <b>A panel error no longer costs the user a test</b>\n"
             . "When the panel fails to create the test account, the test that was taken off is given back.</blockquote>",
     ],

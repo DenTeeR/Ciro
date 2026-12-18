@@ -3987,13 +3987,16 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $usertestinfo, $textcreatuser, $randomString, kind: 'usertest');
     step('home', $from_id);
-    // 🙈 that was the last test: a reply keyboard stays on the phone until a
-    // new one is sent, so the main menu goes out once more, without the test
-    // button. The glass menu is drawn fresh each time and needs nothing.
-    if (is_array($usertest_used) && $usertest_used['before'] <= 1 && usertest_hide_btn_on() && !glass_on($user['lang'] ?? 'fa', $setting)) {
-        $users = select("user", "*", "id", $from_id, "select");
-        if (is_array($users) && usertest_btn_hidden_for($users)) {
-            sendmessage($from_id, $textbotlang['users']['back'], build_main_keyboard(), 'html');
+    // 🙈 that was the last test: 🔒 «تست رایگانت تموم شد» goes out with the
+    // menu that no longer has the test button. With that message off in 🎨, a
+    // reply keyboard (it stays on the phone until a new one is sent) still
+    // gets the main menu once more; the glass menu is drawn fresh each time.
+    if (is_array($usertest_used) && $usertest_used['before'] <= 1 && usertest_hide_btn_on()) {
+        if (!usertest_send_exhausted_notice($from_id) && !glass_on($user['lang'] ?? 'fa', $setting)) {
+            $ut_fresh = select("user", "*", "id", $from_id, "select");
+            if (is_array($ut_fresh) && usertest_btn_hidden_for($ut_fresh)) {
+                sendmessage($from_id, $textbotlang['users']['back'], build_main_keyboard($ut_fresh), 'html');
+            }
         }
     }
     if (username_method_is($marzban_list_get['MethodUsername'], 'keyboard.customTextSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.usernameSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.numericIdSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.agentCustomTextSequential')) {

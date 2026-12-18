@@ -10854,12 +10854,16 @@ if (!function_exists('usertest_reset_now')) {
     {
         global $pdo;
         $limitValue = (int) $limitValue;
+        usertest_cycle_ensure_schema();
+        // 🔔 everyone who had none left is told it is back (the cron sends
+        // it) - marked before the allowance changes, while they can be told apart
+        $told = $limitValue > 0 ? usertest_notice_mark_due("limit_usertest <= 0", []) : 0;
         update("user", "limit_usertest", $limitValue);
         update("setting", "limit_usertest_all", $limitValue);
         // everyone got a fresh allowance: no user's own "N days after the
         // test" clock is running any more - the next test starts a new one
-        usertest_cycle_ensure_schema();
         $pdo->exec("UPDATE user SET usertest_cycle_at = NULL WHERE usertest_cycle_at IS NOT NULL");
+        return $told;
     }
 }
 if (!function_exists('usertest_cycle_ensure_schema')) {
@@ -10872,6 +10876,8 @@ if (!function_exists('usertest_cycle_ensure_schema')) {
         if (!$done) {
             $done = true;
             addFieldToTable('user', 'usertest_cycle_at', null, 'INT NULL');
+            // 🔔 'due': this user is owed «تستت دوباره فعال شد», the cron sends it
+            addFieldToTable('user', 'usertest_notice', null, 'VARCHAR(10) NULL');
         }
     }
 }
@@ -11146,9 +11152,177 @@ if (!function_exists('usertest_maybe_peruser_reset')) {
         }
         usertest_cycle_ensure_schema();
         $cut = time() - $cfg['peruser_days'] * 86400;
-        $stmt = $pdo->prepare("UPDATE user SET limit_usertest = GREATEST(limit_usertest, ?), usertest_cycle_at = NULL WHERE usertest_cycle_at IS NOT NULL AND usertest_cycle_at > 0 AND usertest_cycle_at <= ?");
+        $due = "usertest_cycle_at IS NOT NULL AND usertest_cycle_at > 0 AND usertest_cycle_at <= ?";
+        // 🔔 the ones who had none left are told it is back
+        if (usertest_default_limit() > 0) {
+            usertest_notice_mark_due("limit_usertest <= 0 AND $due", [$cut]);
+        }
+        $stmt = $pdo->prepare("UPDATE user SET limit_usertest = GREATEST(limit_usertest, ?), usertest_cycle_at = NULL WHERE $due");
         $stmt->execute([usertest_default_limit(), $cut]);
         return $stmt->rowCount();
+    }
+}
+if (!function_exists('usertest_notices_on')) {
+    // 🔒/🔔 are part of 🙈: a customer is only told the button left, and that
+    // it is back, while the button is actually being hidden. Each message also
+    // has its own switch per language in 🎨 (🔌 ارسال این پیام).
+    function usertest_notices_on()
+    {
+        return usertest_hide_btn_on();
+    }
+}
+if (!function_exists('usertest_notice_mark_due')) {
+    // marks the users $where picks (they are about to get their test back) as
+    // owed «تستت دوباره فعال شد»; returns how many
+    function usertest_notice_mark_due($where, array $params)
+    {
+        global $pdo;
+        if (!usertest_notices_on()) {
+            return 0;
+        }
+        usertest_cycle_ensure_schema();
+        // only those who would really get it, so the count the admin is shown
+        // is true: not a blocked user, not one who turned the bot's notices
+        // off, and not an admin whose tests are unlimited (never lost it)
+        $who = "(User_Status IS NULL OR User_Status <> 'block') AND (status_cron IS NULL OR status_cron <> '0')";
+        $setting = select("setting", "admin_test_unlimited", null, null, "select");
+        if ((string) ($setting['admin_test_unlimited'] ?? '1') !== '0') {
+            // the ids are read first: the user and admin tables may differ in
+            // collation, and comparing them inside one query then fails
+            $adminIds = $pdo->query("SELECT id_admin FROM admin")->fetchAll(PDO::FETCH_COLUMN);
+            if ($adminIds) {
+                $who .= " AND id NOT IN (" . implode(',', array_fill(0, count($adminIds), '?')) . ")";
+                $params = array_merge(array_values($params), array_map('strval', $adminIds));
+            }
+        }
+        $stmt = $pdo->prepare("UPDATE user SET usertest_notice = 'due' WHERE ($where) AND $who");
+        $stmt->execute($params);
+        return $stmt->rowCount();
+    }
+}
+if (!function_exists('usertest_notice_text')) {
+    // the message in the customer's own language, with this tab's 🎨 text
+    function usertest_notice_text($key, $userRow)
+    {
+        $lang = (string) ($userRow['lang'] ?? 'fa') ?: 'fa';
+        $tx = lang_tab_texts($lang);
+        $leaf = substr($key, strlen('users.usertest.'));
+        $text = (string) ($tx['users']['usertest'][$leaf] ?? '');
+        if ($text === '') {
+            $text = (string) (lang_tab_texts('fa')['users']['usertest'][$leaf] ?? '');
+        }
+        $next = usertest_peruser_next_reset($userRow);
+        $date = '—';
+        if ($next !== null) {
+            $date = $lang === 'fa' ? jdate('Y/m/d', $next) : date('Y-m-d', $next);
+        }
+        return strtr($text, bottext_user_placeholders($userRow, $userRow['id']) + [
+            '{count}' => (string) max(0, (int) ($userRow['limit_usertest'] ?? 0)),
+            '{reset_date}' => $date,
+        ]);
+    }
+}
+if (!function_exists('usertest_notice_menu')) {
+    // the customer's own main menu under the message: a reply keyboard on the
+    // phone is only replaced when a new one is sent, so this is what makes the
+    // test button leave or come back right away
+    function usertest_notice_menu($userRow)
+    {
+        if (!function_exists('build_main_keyboard')) {
+            return null;
+        }
+        return build_main_keyboard($userRow);
+    }
+}
+if (!function_exists('usertest_send_exhausted_notice')) {
+    // 🔒 the last test was just taken and the button left the menu; false
+    // when nothing was sent (🙈 off, the button still there, or 🔌 off)
+    function usertest_send_exhausted_notice($uid)
+    {
+        $row = select("user", "*", "id", (string) $uid, "select");
+        if (!is_array($row) || !usertest_notices_on() || !usertest_btn_hidden_for($row)) {
+            return false;
+        }
+        $lang = (string) ($row['lang'] ?? 'fa') ?: 'fa';
+        if (!bt_item_enabled('users.usertest.exhaustedNotice', $lang)) {
+            return false;
+        }
+        bottext_extras_key_hint('users.usertest.exhaustedNotice');
+        sendmessage($row['id'], usertest_notice_text('users.usertest.exhaustedNotice', $row), usertest_notice_menu($row), 'HTML');
+        return true;
+    }
+}
+if (!function_exists('usertest_send_reset_notice')) {
+    // 🔔 the test is back. Only when it really is usable: they have one, the
+    // test button is on in 🎨 and a test panel exists for them, the bot is on
+    // for their language, and they have not turned the bot's notices off.
+    function usertest_send_reset_notice($uid)
+    {
+        global $pdo;
+        usertest_cycle_ensure_schema();
+        $pdo->prepare("UPDATE user SET usertest_notice = NULL WHERE id = ?")->execute([(string) $uid]);
+        $row = select("user", "*", "id", (string) $uid, "select");
+        if (!is_array($row) || !usertest_notices_on() || (int) ($row['limit_usertest'] ?? 0) <= 0) {
+            return false;
+        }
+        if ((string) ($row['User_Status'] ?? '') === 'block' || intval($row['status_cron'] ?? 1) == 0) {
+            return false;
+        }
+        // an admin whose tests are unlimited never lost the button
+        if (usertest_btn_hidden_for(['id' => $row['id'], 'limit_usertest' => 0]) === false) {
+            return false;
+        }
+        $lang = (string) ($row['lang'] ?? 'fa') ?: 'fa';
+        if (!bt_item_enabled('users.usertest.resetNotice', $lang)) {
+            return false;
+        }
+        $setting = select("setting", "*", null, null, "select");
+        if (feature_value('Bot_Status', $lang, $setting['Bot_Status'] ?? '') == "botstatusoff") {
+            return false;
+        }
+        if (function_exists('mainmenu_btn_active') && !mainmenu_btn_active($lang, "text_usertest")) {
+            return false;
+        }
+        if (function_exists('panels_available_count') && panels_available_count($lang, $row['agent'] ?? 'f', 'test') == 0) {
+            return false;
+        }
+        bottext_extras_key_hint('users.usertest.resetNotice');
+        sendmessage($row['id'], usertest_notice_text('users.usertest.resetNotice', $row), usertest_notice_menu($row), 'HTML');
+        return true;
+    }
+}
+if (!function_exists('usertest_deliver_due_notices')) {
+    // 🔔 sends the owed «تستت دوباره فعال شد» a batch at a time (configtest
+    // cron): at most $max, and no longer than $budget seconds, so a reset for
+    // thousands of users is spread over the next runs instead of timing out.
+    // Each one is claimed before it is sent, so two runs never send it twice.
+    function usertest_deliver_due_notices($max = 300, $budget = 40)
+    {
+        global $pdo;
+        usertest_cycle_ensure_schema();
+        if (!usertest_notices_on()) {
+            // 🙈 went off: what was owed is dropped, not sent later
+            $pdo->exec("UPDATE user SET usertest_notice = NULL WHERE usertest_notice IS NOT NULL");
+            return 0;
+        }
+        $started = microtime(true);
+        $sent = 0;
+        $ids = $pdo->query("SELECT id FROM user WHERE usertest_notice = 'due' LIMIT " . (int) $max)->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ids as $id) {
+            if (microtime(true) - $started > $budget) {
+                break;
+            }
+            $claim = $pdo->prepare("UPDATE user SET usertest_notice = 'sending' WHERE id = ? AND usertest_notice = 'due'");
+            $claim->execute([(string) $id]);
+            if ($claim->rowCount() !== 1) {
+                continue;
+            }
+            if (usertest_send_reset_notice($id)) {
+                $sent++;
+                usleep(40000);
+            }
+        }
+        return $sent;
     }
 }
 if (!function_exists('usertest_peruser_next_reset')) {
@@ -23233,6 +23407,10 @@ if (!function_exists('bt_item_enabled')) {
             // 🔋 پیام‌های هشدار و اتمام سرویس: every message the bot sends on
             // its own about a service running out - on until a tab turns it off
             'textbot.testExpired' => true,
+            // 🎁 ریست اکانت تست ← 🙈: the button left / is back - sent only
+            // while 🙈 is on, which is off by default
+            'users.usertest.exhaustedNotice' => true,
+            'users.usertest.resetNotice' => true,
             // the tier kinds have no text key of their own; these name them
             'volpct.vol' => true,
             'volpct.volgb' => true,
@@ -23249,6 +23427,8 @@ if (!function_exists('bt_item_enabled')) {
             'users.unknownMsg' => 'جواب خودکار',
             'users.text_start' => 'استیکر خوش‌آمد',
             'textbot.testExpired' => 'ارسال این پیام',
+            'users.usertest.exhaustedNotice' => 'ارسال این پیام',
+            'users.usertest.resetNotice' => 'ارسال این پیام',
             'volpct.vol' => 'ارسال این پیام‌ها',
             'volpct.volgb' => 'ارسال این پیام‌ها',
             'volpct.time' => 'ارسال این پیام‌ها',

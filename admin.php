@@ -1197,6 +1197,12 @@ if (!function_exists('bottext_item_menu_payload')) {
         if ($bt_key === 'textbot.testExpired') {
             $bt_extra_note = "\nℹ️ این پیام وقتی برای کاربر می‌ره که اکانت تستش تموم بشه یا پاک بشه - به زبان خود کاربر.\n💡 دکمه‌ی زیرش از پایین همین صفحه قابل تنظیمه.\n";
         }
+        if ($bt_key === 'users.usertest.exhaustedNotice') {
+            $bt_extra_note = "\nℹ️ وقتی کاربر آخرین اکانت تستش رو می‌گیره و دکمه‌ی تست از منوش برداشته می‌شه، این پیام براش می‌ره - به زبان خود کاربر. زیرش منوی اصلی خود کاربر (بدون دکمه‌ی تست) میاد.\n📌 فقط وقتی فرستاده می‌شه که «🙈 مخفی شدن دکمه تست بعد از اتمام» روشن باشه (⚙️ تنظیمات عمومی ← 🎁 ریست اکانت تست).\n";
+        }
+        if ($bt_key === 'users.usertest.resetNotice') {
+            $bt_extra_note = "\nℹ️ وقتی تست کاربری که تموم کرده بود دوباره فعال بشه، این پیام براش می‌ره - چه با ریست خودکار (همگانی یا بعد از تست هر کاربر)، چه با ریست دستی، چه وقتی خودت از مدیریت کاربر بهش تست بدی. زیرش منوی اصلی خود کاربر میاد که دکمه‌ی تست دوباره توشه.\n📌 فقط وقتی فرستاده می‌شه که «🙈 مخفی شدن دکمه تست بعد از اتمام» روشن باشه. ریست همگانی چند دقیقه طول می‌کشه تا به همه برسه.\n";
+        }
         if ($bt_key === 'users.usertest.limitwarning') {
             $bt_extra_note = "\nℹ️ این پیام وقتی میاد که تعداد دفعات اکانت تستِ کاربر تموم شده باشه و دوباره «🎁 اکانت تست» رو بزنه. دکمه‌ی «🛍 خرید اشتراک» زیرش از همین‌جا قابل ویرایشه.\n";
         }
@@ -1518,8 +1524,12 @@ if (!function_exists('bottext_item_menu_payload')) {
                 'users.usertest.unavailable' => '📌 پیام «سرویس تست در دسترس نیست»',
                 'users.usertest.errorcreat' => '❌ خطای ساخت اکانت تست',
                 'users.sell.created' => '✅ پیام اکانت تست (پنل WGDashboard)',
+                'users.usertest.exhaustedNotice' => '🔒 پیام «تست رایگانت تموم شد» (مخفی شدن دکمه)',
+                'users.usertest.resetNotice' => '🔔 پیام «تستت دوباره فعال شد»',
             ] as $bt_ut_key => $bt_ut_label) {
-                $kb['inline_keyboard'][] = [['text' => $bt_ut_label, 'callback_data' => "bt_edit|{$bt_lang}|{$bt_ut_key}", 'style' => $bt_is_customized($bt_ut_key) ? 'success' : 'primary']];
+                // 🔕 = this tab does not send it (its own 🔌 switch)
+                $bt_ut_off = (array_key_exists($bt_ut_key, bt_item_switch_defaults()) && !bt_item_enabled($bt_ut_key, $bt_lang)) ? '🔕 ' : '';
+                $kb['inline_keyboard'][] = [['text' => $bt_ut_off . $bt_ut_label, 'callback_data' => "bt_edit|{$bt_lang}|{$bt_ut_key}", 'style' => $bt_is_customized($bt_ut_key) ? 'success' : 'primary']];
             }
             $kb['inline_keyboard'][] = [['text' => '📦 پیام بعد از دریافت اکانت تست', 'callback_data' => "bt_edit|{$bt_lang}|textbot.afterText", 'style' => 'primary']];
             $kb['inline_keyboard'][] = [['text' => '📌 نحوه‌ی نمایش کانفیگ', 'callback_data' => "cfgdeliv|list|{$bt_lang}|u", 'style' => 'primary']];
@@ -1631,7 +1641,7 @@ if (!function_exists('bottext_item_menu_payload')) {
             $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|users.Balance.chargeSuccess", 'style' => 'danger']];
         } elseif ($bt_key === 'users.channel.left_channel') {
             $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|textbot.channel", 'style' => 'danger']];
-        } elseif (in_array($bt_key, ['textbot.afterText', 'users.usertest.noPanel', 'textbot.selectLocationTest', 'users.usertest.limitwarning', 'users.usertest.unavailable', 'users.usertest.errorcreat', 'users.sell.created'], true)) {
+        } elseif (in_array($bt_key, ['textbot.afterText', 'users.usertest.noPanel', 'textbot.selectLocationTest', 'users.usertest.limitwarning', 'users.usertest.unavailable', 'users.usertest.errorcreat', 'users.sell.created', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
             $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|users.usertest.selectUsernamePrompt", 'style' => 'danger']];
         } elseif (in_array($bt_key, notice_section_keys(), true)) {
             // it lives in 🔋 پیام‌های هشدار و اتمام سرویس
@@ -9509,7 +9519,7 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
     $bt_prompt .= "• لینک: <code>&lt;a href=\"آدرس\"&gt;X&lt;/a&gt;</code>";
     $bt_prompt .= "\n\n🔹 ایموجی پریمیوم\n";
     $bt_prompt .= "• به خاطر محدودیت تلگرام، ایموجی پریمیوم رو فقط ابتدای متن (سمت راست برای فارسی) بفرست";
-    if (in_array($btm[2], ['users.text_start', 'textbot.testExpired', 'textbot.preInvoice'], true)) {
+    if (in_array($btm[2], ['users.text_start', 'textbot.testExpired', 'textbot.preInvoice', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
         $bt_prompt .= "\n\n🔹 اطلاعات کاربر\n";
         $bt_prompt .= "• نام کاربری تلگرام: <code>{tg_username}</code>\n";
         $bt_prompt .= "• آیدی عددی: <code>{userid}</code>";
@@ -9562,6 +9572,8 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
             . "• لینک ساده کانفیگ: <code>{links2}</code>\n"
             . "• آدرس اشتراک (بعضی انواع پنل): <code>{password}</code>",
         'textbot.testExpired' => "• نام کاربری سرویس: <code>{username}</code>",
+        'users.usertest.exhaustedNotice' => "• تاریخ ریست بعدی (وقتی «⏳ ریست بعد از تست هر کاربر» روشن باشه، وگرنه «—»): <code>{reset_date}</code>",
+        'users.usertest.resetNotice' => "• تعداد اکانت تستی که الان داره: <code>{count}</code>",
         'users.usertest.selectUsernamePrompt' => "• مدت زمان اکانت تست: <code>{testtime}</code>\n"
             . "• حجم اکانت تست: <code>{testvolume}</code>",
         'users.status.getConfigHint' => "• مدت زمان این سرویس: <code>{testtime}</code>\n"
@@ -11350,13 +11362,19 @@ if (in_array($text, $textadmin) || $datain == "admin") {    if ($datain == "admi
     update("user", "Processing_value", $iduser, "id", $from_id);
     step('get_number_limit', $from_id);
 } elseif ($user['step'] == "get_number_limit") {
-    sendmessage($from_id, $textbotlang['Admin']['getlimitusertest']['setLimit'], $keyboardadmin, 'HTML');
     $id_user_set = $text;
     step('home', $from_id);
+    $ut_before = select("user", "limit_usertest", "id", $user['Processing_value'], "select");
     update("user", "limit_usertest", $text, "id", $user['Processing_value']);
     // a number given by hand is a fresh allowance: their ⏳ clock stops, and
     // the test button shows or hides by this number from the next menu on
     usertest_cycle_clear($user['Processing_value']);
+    $ut_setMsg = $textbotlang['Admin']['getlimitusertest']['setLimit'];
+    // 🔔 they had none left and now have one: told right away, with their menu
+    if (is_array($ut_before) && (int) $ut_before['limit_usertest'] <= 0 && (int) $text > 0 && usertest_send_reset_notice($user['Processing_value'])) {
+        $ut_setMsg .= "\n" . $textbotlang['Admin']['usertestReset']['userNotified'];
+    }
+    sendmessage($from_id, $ut_setMsg, $keyboardadmin, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['setTestAccountLimitAll'] && $adminrulecheck['rule'] == "administrator") {
     list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
     sendmessage($from_id, $ur_caption, $ur_kb, 'HTML');
@@ -11375,19 +11393,20 @@ if (in_array($text, $textadmin) || $datain == "admin") {    if ($datain == "admi
         sendmessage($from_id, $textbotlang['common']['invalidTime'], $backadmin, 'HTML');
         return;
     }
-    usertest_reset_now((int) $text);
+    $ur_told = usertest_reset_now((int) $text);
     step('home', $from_id);
     list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
-    sendmessage($from_id, $textbotlang['Admin']['getlimitusertest']['setLimitAll'], $keyboardadmin, 'HTML');
+    sendmessage($from_id, $textbotlang['Admin']['getlimitusertest']['setLimitAll'] . ($ur_told > 0 ? "\n" . strtr($textbotlang['Admin']['usertestReset']['notifyQueued'], ['{count}' => $ur_told]) : ''), $keyboardadmin, 'HTML');
     sendmessage($from_id, $ur_caption, $ur_kb, 'HTML');
 } elseif ($datain == "usertestrst_now" && $adminrulecheck['rule'] == "administrator") {
     $ur_current = select("setting", "limit_usertest_all", null, null, "select")['limit_usertest_all'] ?? '';
     if ($ur_current === null || $ur_current === '') {
         $ur_current = 1;
     }
-    usertest_reset_now($ur_current);
+    $ur_told = usertest_reset_now($ur_current);
     list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
-    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['usertestReset']['resetNowDone'] . "\n\n" . $ur_caption, $ur_kb, 'HTML');
+    $ur_done = $textbotlang['Admin']['usertestReset']['resetNowDone'] . ($ur_told > 0 ? "\n" . strtr($textbotlang['Admin']['usertestReset']['notifyQueued'], ['{count}' => $ur_told]) : '');
+    Editmessagetext($from_id, $message_id, $ur_done . "\n\n" . $ur_caption, $ur_kb, 'HTML');
 } elseif ($datain == "usertestrst_auto" && $adminrulecheck['rule'] == "administrator") {
     $ur_cfg = usertest_auto_reset_config();
     if ($ur_cfg['enabled'] && $ur_cfg['unit'] !== null) {

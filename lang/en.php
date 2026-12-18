@@ -2011,6 +2011,8 @@ Your balance afterwards: <b>{after}</b></blockquote>
                         'limitwarning' => '⚠️ Your test subscription creation limit has been reached.',
                         'unavailable' => '📌 The test service is not available at the moment.',
                         'noPanel' => '⛔️ The test account is temporarily unavailable.',
+                        'exhaustedNotice' => "🔒 <b>Your free test account is used up</b>\n\n<blockquote>Since you have used the test service, your free tests are over for now, and the test account button has been taken off your menu.</blockquote>\n\n🔔 As soon as it is available again, we will let you know right here.",
+                        'resetNotice' => "🎁 <b>Good news! Your free test account is available again</b>\n\n<blockquote>The test account button is back in your menu; tap it whenever you like to get your test.</blockquote>",
                         'selectUsernamePrompt' => '🎁 Test account time: {testtime} hours
 💾 Test account volume: {testvolume} MB
 
@@ -5492,7 +5494,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'toolsTestDaysHint' => 'For example 30: each user gets tests again 30 days after their first test; every user is counted on their own. 0 means off.',
                 'toolsTestDaysRange' => 'The number of days has to be between 0 and 3650.',
                 'toolsTestHide' => 'Hide the test button once used up',
-                'toolsTestHideHint' => 'On: when a user has no tests left, the test button leaves their main menu, and comes back by itself after a reset or when an admin gives them more.',
+                'toolsTestHideHint' => 'On: when a user has no tests left, the test button leaves their main menu, and comes back by itself after a reset or when an admin gives them more. The user gets a message both times; their texts are in «Bot texts» (the «test used up» and «test available again» messages).',
                 'toolsTestBackfill' => 'For %d users who had already taken their test, counting started from their last test\'s date.',
                 'toolsResetTitle' => 'Reset to defaults',
                 'toolsResetSub' => 'Only the %s settings; under each row, how many are customized now',

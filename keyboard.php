@@ -91,9 +91,20 @@ $global_emoji_pos = $mm_render['pos'];
 if (!function_exists('build_main_keyboard')) {
     // builds the user's main menu keyboard; call it again after a language switch
     // so the button labels follow the newly selected language
-    function build_main_keyboard()
+    // $forUser: another customer's row, for a message the bot sends them on
+    // its own (🔔 a test back, from a cron or an admin's tap) - their menu, in
+    // their language, as their own /start would draw it
+    function build_main_keyboard($forUser = null)
     {
         global $setting, $users, $admin_idss;
+        // local copies: drawing someone else's menu must not change whose
+        // menu the rest of this request draws
+        $mm_other = is_array($forUser) && isset($forUser['id']);
+        $mm_user = $mm_other ? $forUser : $users;
+        $mm_admin = $mm_other ? select("admin", "*", "id_admin", (string) $forUser['id'], "count") : $admin_idss;
+        if (!is_array($setting)) {
+            $setting = select("setting", "*", null, null, "select");
+        }
         // The customer's own menu, in the customer's own language - always.
         //
         // Both the words AND the grid are resolved from the row rather than
@@ -102,7 +113,7 @@ if (!function_exists('build_main_keyboard')) {
         // straight after the switch, and the globals were read before it. The
         // grid matters as much as the words now that each language owns its
         // own buttons, colours and emoji.
-        $mm_lang = $users['lang'] ?? 'fa';
+        $mm_lang = $mm_user['lang'] ?? 'fa';
         $textbotlang = lang_tab_texts($mm_lang);
         $mm_render = mainmenu_layout_render($mm_lang);
         $keyboardRows = $mm_render['rows'];
@@ -165,17 +176,17 @@ if (!function_exists('build_main_keyboard')) {
                     }
                 }
             }
-            if ($admin_idss != 0) {
+            if ($mm_admin != 0) {
                 // Persian in every language, on purpose: the panel is Persian,
                 // and admin.php recognises this button by its text
                 $temp_addtional_key[] = ['text' => lang_tab_texts('fa')['Admin']['panelAdmin'], 'callback_data' => "admin"];
             }
             // agents only - a newcomer not in the database yet has no agent
             // type at all, and "not f" used to show it to them
-            if (in_array($users['agent'] ?? '', ['n', 'n2'], true)) {
+            if (in_array($mm_user['agent'] ?? '', ['n', 'n2'], true)) {
                 $temp_addtional_key[] = ['text' => $textbotlang['textbot']['agentPanel'], 'callback_data' => "agentpanel"];
             }
-            if ($users['agent'] == "f" && feature_value('statusagentrequest', $users['lang'] ?? 'fa', $setting['statusagentrequest']) == "onrequestagent") {
+            if ($mm_user['agent'] == "f" && feature_value('statusagentrequest', $mm_user['lang'] ?? 'fa', $setting['statusagentrequest']) == "onrequestagent") {
                 $temp_addtional_key[] = ['text' => $textbotlang['textbot']['requestAgent'], 'callback_data' => "requestagent"];
             }
             $keyboard = ['inline_keyboard' => []];
@@ -183,7 +194,7 @@ if (!function_exists('build_main_keyboard')) {
             // 🙈 the test button leaves this user's menu once their tests are
             // used up (🎁 ریست اکانت تست), and is back as soon as they have one
             if (function_exists('usertest_hide_in_rows')) {
-                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $users);
+                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $mm_user);
             }
             // the education section's own switch (📚 مدیریت آموزش‌ها ← 🔌 وضعیت
             // بخش آموزش). Reuses the hidden flag the renderer already honours,
@@ -247,14 +258,14 @@ if (!function_exists('build_main_keyboard')) {
             $keyboard['inline_keyboard'] = $keyboardfiltered;
             $keyboard = json_encode($keyboard);
         } else {
-            if ($admin_idss != 0) {
+            if ($mm_admin != 0) {
                 // same reason as the inline variant above
                 $temp_addtional_key[] = ['text' => lang_tab_texts('fa')['Admin']['panelAdmin']];
             }
-            if (in_array($users['agent'] ?? '', ['n', 'n2'], true)) {
+            if (in_array($mm_user['agent'] ?? '', ['n', 'n2'], true)) {
                 $temp_addtional_key[] = ['text' => $textbotlang['textbot']['agentPanel']];
             }
-            if ($users['agent'] == "f" && feature_value('statusagentrequest', $users['lang'] ?? 'fa', $setting['statusagentrequest']) == "onrequestagent") {
+            if ($mm_user['agent'] == "f" && feature_value('statusagentrequest', $mm_user['lang'] ?? 'fa', $setting['statusagentrequest']) == "onrequestagent") {
                 $temp_addtional_key[] = ['text' => $textbotlang['textbot']['requestAgent']];
             }
             $keyboard = ['keyboard' => [], 'resize_keyboard' => true];
@@ -262,7 +273,7 @@ if (!function_exists('build_main_keyboard')) {
             // 🙈 the test button leaves this user's menu once their tests are
             // used up (🎁 ریست اکانت تست), and is back as soon as they have one
             if (function_exists('usertest_hide_in_rows')) {
-                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $users);
+                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $mm_user);
             }
             // same education switch as the reply keyboard above
             if (function_exists('help_section_on') && !help_section_on()) {
@@ -2410,7 +2421,8 @@ function keyboard_list_text($lang, $groupFilter = null)
         // opened from inside 📯 پیام عضویت اجباری کانال, whose back it uses
         'users.channel.left_channel',
         // the test account's other messages: on 🔑 تنظیم اکانت تست's own screen
-        'users.usertest.noPanel', 'users.usertest.unavailable', 'users.usertest.errorcreat', 'users.usertest.limitwarning', 'users.sell.created'];
+        'users.usertest.noPanel', 'users.usertest.unavailable', 'users.usertest.errorcreat', 'users.usertest.limitwarning', 'users.sell.created',
+        'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'];
     $bt_can_react_keys = bt_react_keys();
     $bt_list_setting = select("setting", "*", null, null, "select");
     $bt_list_edit = json_decode((string) ($bt_list_setting['text_edit'] ?? ''), true);
