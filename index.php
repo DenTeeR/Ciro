@@ -3895,9 +3895,10 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     // an unlimited admin's own counter is left alone, so switching the limit
     // back on does not start them below zero
+    // ⏳ the first test of an allowance also starts this user's own reset clock
+    $usertest_used = null;
     if (!$admin_test_free) {
-        $limit_usertest = $userlimit['limit_usertest'] - 1;
-        update("user", "limit_usertest", $limit_usertest, "id", $from_id);
+        $usertest_used = usertest_test_used($from_id, $userlimit['limit_usertest']);
     }
     $randomString = bin2hex(random_bytes(4));
     $text = strtolower($text);
@@ -3931,6 +3932,9 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $dataoutput = $ManagePanel->createUser($marzban_list_get['name_panel'], "usertest", $username_ac, $datac);
     if ($dataoutput['username'] == null) {
         $dataoutput['msg'] = json_encode($dataoutput['msg']);
+        // the panel made nothing: the test is given back, so a server error
+        // never costs the customer a test (or their 🙈 test button)
+        usertest_test_refund($from_id, $usertest_used);
         sendmessage($from_id, $textbotlang['users']['usertest']['errorcreat'], $keyboard, 'html');
         $texterros = sprintf($textbotlang['Admin']['reportgroup']['errorTestAccountCreate'], $dataoutput['msg'], $from_id, $username, $marzban_list_get['name_panel']);
         if (strlen($setting['Channel_Report']) > 0) {
@@ -3983,6 +3987,15 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $usertestinfo, $textcreatuser, $randomString, kind: 'usertest');
     step('home', $from_id);
+    // 🙈 that was the last test: a reply keyboard stays on the phone until a
+    // new one is sent, so the main menu goes out once more, without the test
+    // button. The glass menu is drawn fresh each time and needs nothing.
+    if (is_array($usertest_used) && $usertest_used['before'] <= 1 && usertest_hide_btn_on() && !glass_on($user['lang'] ?? 'fa', $setting)) {
+        $users = select("user", "*", "id", $from_id, "select");
+        if (is_array($users) && usertest_btn_hidden_for($users)) {
+            sendmessage($from_id, $textbotlang['users']['back'], build_main_keyboard(), 'html');
+        }
+    }
     if (username_method_is($marzban_list_get['MethodUsername'], 'keyboard.customTextSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.usernameSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.numericIdSequential') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.agentCustomTextSequential')) {
         $value = intval($user['number_username']) + 1;
         update("user", "number_username", $value, "id", $from_id);

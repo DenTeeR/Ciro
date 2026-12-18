@@ -1477,4 +1477,38 @@ return [
             . "<blockquote>🎨 <b>Colours shown right</b>\n"
             . "Colour screens show a button you have not changed in its real default colour (for example «🧩 حجم دلخواه» blue), and every tap changes it. «🔘 دکمه‌های تأیید خرید» also lists each button's current name as the customer sees it.</blockquote>",
     ],
+    [
+        'n' => 94,
+        'date' => '2026-12-18',
+        'fa' => "<blockquote>⏳ <b>ریست تست برای هر کاربر، چند روز بعد از تست خودش</b>\n"
+            . "مثلاً روی 30 بذاری: کاربری که امروز تست گرفته، 30 روز دیگه دوباره می‌تونه تست بگیره؛ کاربری که 10 روز دیگه تست بگیره، 40 روز دیگه. شمارش هر کاربر جداست و از اولین تستش شروع می‌شه. موقع ریست به اندازه‌ی «عدد ریست» تست می‌گیره و اگه خودت بیشتر بهش داده باشی، کم نمی‌شه. کاربرهایی که قبل از این آپدیت تست‌شون رو گرفته بودن، از تاریخ آخرین تست‌شون حساب می‌شن.\n"
+            . "پیش‌فرض: خاموش ❌\n"
+            . "1️⃣ پنل ادمین ← ⚙️ تنظیمات عمومی\n"
+            . "2️⃣ 🎁 ریست اکانت تست\n"
+            . "3️⃣ «⏳ ریست بعد از تست هر کاربر» رو بزن و تعداد روز رو بفرست (مثلاً 30 یا 60).\n"
+            . "🌐 پنل وب: ابزارها و تنظیمات جانبی ← کارت «اکانت تست».</blockquote>\n\n"
+            . "<blockquote>🙈 <b>مخفی شدن دکمه تست وقتی تست‌های کاربر تموم شد</b>\n"
+            . "روشنش کنی، کاربری که دیگه تستی نداره دکمه‌ی «🔑 اکانت تست» رو توی منوی اصلیش نمی‌بینه. هر وقت دوباره تست داشته باشه (ریست بعد از تست، ریست خودکار همگانی، ریست دستی، یا خودت از مدیریت کاربر ← «➕ محدودیت اکانت تست» بهش تست بدی)، دکمه خودش برمی‌گرده. ادمینی که «اکانت تست بدون محدودیت» داره همیشه دکمه رو می‌بینه.\n"
+            . "پیش‌فرض: خاموش ❌\n"
+            . "1️⃣ پنل ادمین ← ⚙️ تنظیمات عمومی ← 🎁 ریست اکانت تست\n"
+            . "2️⃣ «🙈 مخفی شدن دکمه تست بعد از اتمام» رو بزن تا ✅ بشه.\n"
+            . "🌐 پنل وب: ابزارها و تنظیمات جانبی ← کارت «اکانت تست».</blockquote>\n\n"
+            . "<blockquote>🛠 <b>خطای پنل دیگه تست کاربر رو نمی‌سوزونه</b>\n"
+            . "اگه پنل موقع ساخت اکانت تست خطا بده، تستی که کم شده بود به کاربر برمی‌گرده.</blockquote>",
+        'en' => "<blockquote>⏳ <b>Test reset for each user, some days after their own test</b>\n"
+            . "Set it to 30, for example: a user who took a test today can take one again in 30 days; one who takes it in 10 days, in 40 days. Every user is counted on their own, from their first test. A reset gives them the «reset number» of tests, and never fewer than you gave them by hand. Users who took their test before this update are counted from their last test's date.\n"
+            . "Default: off ❌\n"
+            . "1️⃣ Admin panel → ⚙️ تنظیمات عمومی\n"
+            . "2️⃣ 🎁 ریست اکانت تست\n"
+            . "3️⃣ Tap «⏳ ریست بعد از تست هر کاربر» and send the number of days (for example 30 or 60).\n"
+            . "🌐 Web panel: Tools → the «Test account» card.</blockquote>\n\n"
+            . "<blockquote>🙈 <b>The test button hides once a user's tests are used up</b>\n"
+            . "With it on, a user with no tests left does not see «🔑 اکانت تست» in their main menu. As soon as they have a test again (the per-user reset, the bot-wide automatic reset, a manual reset, or you give them more from manage user → «➕ محدودیت اکانت تست»), the button is back by itself. An admin with unlimited test accounts always sees it.\n"
+            . "Default: off ❌\n"
+            . "1️⃣ Admin panel → ⚙️ تنظیمات عمومی → 🎁 ریست اکانت تست\n"
+            . "2️⃣ Tap «🙈 مخفی شدن دکمه تست بعد از اتمام» until it shows ✅.\n"
+            . "🌐 Web panel: Tools → the «Test account» card.</blockquote>\n\n"
+            . "<blockquote>🛠 <b>A panel error no longer costs the user a test</b>\n"
+            . "When the panel fails to create the test account, the test that was taken off is given back.</blockquote>",
+    ],
 ];

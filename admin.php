@@ -11354,6 +11354,9 @@ if (in_array($text, $textadmin) || $datain == "admin") {    if ($datain == "admi
     $id_user_set = $text;
     step('home', $from_id);
     update("user", "limit_usertest", $text, "id", $user['Processing_value']);
+    // a number given by hand is a fresh allowance: their ⏳ clock stops, and
+    // the test button shows or hides by this number from the next menu on
+    usertest_cycle_clear($user['Processing_value']);
 } elseif ($text == $textbotlang['keyboard']['setTestAccountLimitAll'] && $adminrulecheck['rule'] == "administrator") {
     list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
     sendmessage($from_id, $ur_caption, $ur_kb, 'HTML');
@@ -11420,6 +11423,50 @@ if (in_array($text, $textadmin) || $datain == "admin") {    if ($datain == "admi
     usertest_auto_reset_disable();
     list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
     Editmessagetext($from_id, $message_id, $textbotlang['Admin']['usertestReset']['autoOffDone'] . "\n\n" . $ur_caption, $ur_kb, 'HTML');
+} elseif ($datain == "usertestrst_hide" && $adminrulecheck['rule'] == "administrator") {
+    // 🙈 a plain on/off: flips at once and redraws the same message
+    usertest_hide_btn_toggle();
+    list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
+    Editmessagetext($from_id, $message_id, $ur_caption, $ur_kb, 'HTML');
+} elseif ($datain == "usertestrst_pu" && $adminrulecheck['rule'] == "administrator") {
+    // ⏳ on: what to do with it; off: straight to the number of days
+    $ur_cfg = usertest_auto_reset_config();
+    $ur_t = $textbotlang['Admin']['usertestReset'];
+    if ($ur_cfg['peruser_days'] > 0) {
+        Editmessagetext($from_id, $message_id, strtr($ur_t['peruserManageCaption'], ['{days}' => $ur_cfg['peruser_days']]), json_encode(['inline_keyboard' => [
+            [['text' => $ur_t['peruserChangeBtn'], 'callback_data' => 'usertestrst_puset']],
+            [['text' => $ur_t['peruserOffBtn'], 'callback_data' => 'usertestrst_puoff', 'style' => 'danger']],
+            [['text' => $ur_t['backBtn'], 'callback_data' => 'usertestrst_back']],
+        ]]), 'HTML');
+    } else {
+        deletemessage($from_id, $message_id);
+        sendmessage($from_id, $ur_t['peruserAsk'], $backadmin, 'HTML');
+        step('usertest_peruser_days', $from_id);
+    }
+} elseif ($datain == "usertestrst_puset" && $adminrulecheck['rule'] == "administrator") {
+    deletemessage($from_id, $message_id);
+    sendmessage($from_id, $textbotlang['Admin']['usertestReset']['peruserAsk'], $backadmin, 'HTML');
+    step('usertest_peruser_days', $from_id);
+} elseif ($user['step'] == "usertest_peruser_days" && $adminrulecheck['rule'] == "administrator") {
+    $ur_t = $textbotlang['Admin']['usertestReset'];
+    $ur_days = trim(strtr((string) $text, ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']));
+    if (!ctype_digit($ur_days) || (int) $ur_days < 1 || (int) $ur_days > 3650) {
+        sendmessage($from_id, $ur_t['peruserInvalid'], $backadmin, 'HTML');
+        return;
+    }
+    $ur_filled = usertest_peruser_set((int) $ur_days);
+    step('home', $from_id);
+    $ur_done = strtr($ur_t['peruserSetDone'], ['{days}' => (int) $ur_days]);
+    if ($ur_filled > 0) {
+        $ur_done .= "\n" . strtr($ur_t['peruserBackfill'], ['{count}' => $ur_filled]);
+    }
+    sendmessage($from_id, $ur_done, $keyboardadmin, 'HTML');
+    list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
+    sendmessage($from_id, $ur_caption, $ur_kb, 'HTML');
+} elseif ($datain == "usertestrst_puoff" && $adminrulecheck['rule'] == "administrator") {
+    usertest_peruser_set(0);
+    list($ur_caption, $ur_kb) = usertest_reset_hub_payload($textbotlang);
+    Editmessagetext($from_id, $message_id, $textbotlang['Admin']['usertestReset']['peruserOffDone'] . "\n\n" . $ur_caption, $ur_kb, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['phpMyAdminBtn'] && $adminrulecheck['rule'] == "administrator") {
     // 🗃 this bot's own phpMyAdmin (each bot on a server has its own): its
     // database login from config.php, and its address - the bot's domain, on

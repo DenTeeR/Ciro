@@ -1561,6 +1561,8 @@ addFieldToTable("invoice", "currency", null, "VARCHAR(10) NULL");
 addFieldToTable("marzban_panel", "cvol", null, "TEXT NULL");
 addFieldToTable("invoice", "cvol", null, "VARCHAR(4) NULL");
 addFieldToTable("user", "cvol_state", null, "TEXT NULL");
+// ⏳ ریست بعد از تست هر کاربر: when this user took the first test of their allowance
+addFieldToTable("user", "usertest_cycle_at", null, "INT NULL");
 // 💳 پرداخت مستقیم (directpay.php): the invoice of a purchase paid directly, so the payment leaves the wallet alone
 addFieldToTable("invoice", "pay_direct", "0", "VARCHAR(2)");
 // the payment an invoice bought after paying was settled by (DirectPayment_settle)

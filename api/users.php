@@ -415,6 +415,8 @@ function usr_set_limit_test(array $data, string $method): void
     $stmt->bindValue(':user_id', intval($data['chat_id']), PDO::PARAM_INT);
     $stmt->bindValue(':limit_test', intval($data['limit_test']), PDO::PARAM_INT);
     $stmt->execute();
+    // a fresh allowance given by hand: their ⏳ clock stops (as in the bot)
+    usertest_cycle_clear($data['chat_id']);
     sendJsonResponse(true, "Successful");
 }
 

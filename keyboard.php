@@ -180,6 +180,11 @@ if (!function_exists('build_main_keyboard')) {
             }
             $keyboard = ['inline_keyboard' => []];
             $keyboardcustom = $trace_keyboard;
+            // 🙈 the test button leaves this user's menu once their tests are
+            // used up (🎁 ریست اکانت تست), and is back as soon as they have one
+            if (function_exists('usertest_hide_in_rows')) {
+                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $users);
+            }
             // the education section's own switch (📚 مدیریت آموزش‌ها ← 🔌 وضعیت
             // بخش آموزش). Reuses the hidden flag the renderer already honours,
             // so there is one code path deciding what reaches the customer.
@@ -254,6 +259,11 @@ if (!function_exists('build_main_keyboard')) {
             }
             $keyboard = ['keyboard' => [], 'resize_keyboard' => true];
             $keyboardcustom = $keyboardRows;
+            // 🙈 the test button leaves this user's menu once their tests are
+            // used up (🎁 ریست اکانت تست), and is back as soon as they have one
+            if (function_exists('usertest_hide_in_rows')) {
+                $keyboardcustom = usertest_hide_in_rows($keyboardcustom, $users);
+            }
             // same education switch as the reply keyboard above
             if (function_exists('help_section_on') && !help_section_on()) {
                 foreach ($keyboardcustom as $kb_hrow_i => $kb_hrow) {

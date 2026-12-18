@@ -77,9 +77,17 @@ tap 1000 cb "bt_edit|fa|users.support.tkMyBtn" 63
 tap 1000 cb "bt_edit|en|users.autorenew.done" 63
 tap 1000 cb "webpanel_2fa" 64
 tap 1000 cb "webpanel_2fa" 64
+tap 1000 text "🎁 ریست اکانت تست"
+tap 1000 cb usertestrst_hide 65
+tap 1000 cb usertestrst_pu 65
+tap 1000 text 30
+tap 1000 cb usertestrst_pu 66
+tap 1000 cb usertestrst_puoff 66
+tap 1000 cb usertestrst_hide 66
+tap 2000 text /start
 
 step "crons"
-for c in winback NoticationsService payment_expire; do
+for c in winback NoticationsService payment_expire configtest; do
   echo "• cronbot/$c.php"
   (cd "$BOT/cronbot" && php "$c.php" >"$RIG_DIR/cron_$c.log" 2>&1) || bad "cronbot/$c.php exited with an error: $(tail -3 "$RIG_DIR/cron_$c.log")"
 done

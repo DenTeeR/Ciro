@@ -10852,9 +10852,134 @@ if (!function_exists('usertest_reset_now')) {
     // one-tap manual reset and the periodic automatic reset
     function usertest_reset_now($limitValue)
     {
+        global $pdo;
         $limitValue = (int) $limitValue;
         update("user", "limit_usertest", $limitValue);
         update("setting", "limit_usertest_all", $limitValue);
+        // everyone got a fresh allowance: no user's own "N days after the
+        // test" clock is running any more - the next test starts a new one
+        usertest_cycle_ensure_schema();
+        $pdo->exec("UPDATE user SET usertest_cycle_at = NULL WHERE usertest_cycle_at IS NOT NULL");
+    }
+}
+if (!function_exists('usertest_cycle_ensure_schema')) {
+    // user.usertest_cycle_at: when this user took the first test since their
+    // allowance was last given (unix time); NULL = no clock running. Made here
+    // too, not only in table.php, so a bot that was not re-installed yet works.
+    function usertest_cycle_ensure_schema()
+    {
+        static $done = false;
+        if (!$done) {
+            $done = true;
+            addFieldToTable('user', 'usertest_cycle_at', null, 'INT NULL');
+        }
+    }
+}
+if (!function_exists('usertest_default_limit')) {
+    // how many tests a fresh allowance is: the 🎁 hub's «عدد ریست»
+    function usertest_default_limit()
+    {
+        $v = select("setting", "limit_usertest_all", null, null, "select")['limit_usertest_all'] ?? '';
+        return ($v === null || $v === '' || !is_numeric($v)) ? 1 : (int) $v;
+    }
+}
+if (!function_exists('usertest_cycle_open')) {
+    // a test was just taken: start this user's clock, unless one is already
+    // running (it counts from the FIRST test of the allowance, so 3 tests per
+    // 30 days means 30 days from the first of the three)
+    function usertest_cycle_open($uid, $at = null)
+    {
+        global $pdo;
+        usertest_cycle_ensure_schema();
+        $stmt = $pdo->prepare("UPDATE user SET usertest_cycle_at = ? WHERE id = ? AND (usertest_cycle_at IS NULL OR usertest_cycle_at <= 0)");
+        $stmt->execute([(int) ($at ?? time()), (string) $uid]);
+    }
+}
+if (!function_exists('usertest_cycle_clear')) {
+    // the admin gave this user an allowance by hand: their clock stops, the
+    // next test starts a new one (and a 0 meant as a block stays a block)
+    function usertest_cycle_clear($uid)
+    {
+        global $pdo;
+        usertest_cycle_ensure_schema();
+        $stmt = $pdo->prepare("UPDATE user SET usertest_cycle_at = NULL WHERE id = ?");
+        $stmt->execute([(string) $uid]);
+    }
+}
+if (!function_exists('usertest_test_used')) {
+    // one test taken: one off the allowance and the clock started, in one
+    // place - and given back (usertest_test_refund) when the panel then
+    // failed to make the account, so a server error never costs a test
+    function usertest_test_used($uid, $limitBefore)
+    {
+        update("user", "limit_usertest", (int) $limitBefore - 1, "id", $uid);
+        usertest_cycle_ensure_schema();
+        $row = select("user", "usertest_cycle_at", "id", $uid, "select");
+        $hadClock = is_array($row) && (int) ($row['usertest_cycle_at'] ?? 0) > 0;
+        usertest_cycle_open($uid);
+        return ['before' => (int) $limitBefore, 'opened' => !$hadClock];
+    }
+}
+if (!function_exists('usertest_test_refund')) {
+    function usertest_test_refund($uid, $used)
+    {
+        global $pdo;
+        if (!is_array($used)) {
+            return;
+        }
+        $pdo->prepare("UPDATE user SET limit_usertest = limit_usertest + 1 WHERE id = ?")->execute([(string) $uid]);
+        if (!empty($used['opened'])) {
+            usertest_cycle_clear($uid);
+        }
+    }
+}
+if (!function_exists('usertest_hide_btn_on')) {
+    // 🙈 «مخفی شدن دکمه تست بعد از اتمام محدودیت» - bot-wide, off by default
+    function usertest_hide_btn_on()
+    {
+        $cfg = usertest_auto_reset_config();
+        return !empty($cfg['hide_btn']);
+    }
+}
+if (!function_exists('usertest_btn_hidden_for')) {
+    // the test button is left out of this user's main menu: the 🙈 switch is
+    // on and their allowance is used up. An admin whose tests are unlimited
+    // (🛡 دسترسی ادمین) always keeps it. It comes back by itself as soon as
+    // the allowance does - a reset of any kind, or the admin giving more.
+    function usertest_btn_hidden_for($userRow)
+    {
+        if (!is_array($userRow) || !isset($userRow['id']) || !usertest_hide_btn_on()) {
+            return false;
+        }
+        if ((string) ($userRow['limit_usertest'] ?? '') === '' || (int) $userRow['limit_usertest'] > 0) {
+            return false;
+        }
+        $setting = select("setting", "admin_test_unlimited", null, null, "select");
+        if ((string) ($setting['admin_test_unlimited'] ?? '1') !== '0' && select("admin", "id_admin", "id_admin", (string) $userRow['id'], "count") > 0) {
+            return false;
+        }
+        return true;
+    }
+}
+if (!function_exists('usertest_hide_in_rows')) {
+    // marks the main menu's test button hidden for this user - the same
+    // hidden flag 🎨 uses, so one code path decides what reaches the customer
+    function usertest_hide_in_rows($rows, $userRow)
+    {
+        if (!is_array($rows) || !usertest_btn_hidden_for($userRow)) {
+            return $rows;
+        }
+        foreach ($rows as $ri => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            foreach ($row as $bi => $btn) {
+                if (is_array($btn) && ($btn['text'] ?? '') === 'text_usertest') {
+                    $rows[$ri][$bi]['hidden'] = 1;
+                }
+            }
+        }
+        return $rows;
     }
 }
 if (!function_exists('usertest_auto_reset_config')) {
@@ -10870,6 +10995,10 @@ if (!function_exists('usertest_auto_reset_config')) {
             'unit' => $cfg['unit'] ?? null,
             'amount' => isset($cfg['amount']) ? (int) $cfg['amount'] : null,
             'last_reset' => isset($cfg['last_reset']) ? (int) $cfg['last_reset'] : null,
+            // ⏳ each user's own reset, this many days after their test (0 = off)
+            'peruser_days' => isset($cfg['peruser_days']) ? max(0, (int) $cfg['peruser_days']) : 0,
+            // 🙈 the test button leaves the main menu once the allowance is used up
+            'hide_btn' => !empty($cfg['hide_btn']),
         ];
     }
 }
@@ -10882,12 +11011,13 @@ if (!function_exists('usertest_auto_reset_save')) {
 if (!function_exists('usertest_auto_reset_set')) {
     function usertest_auto_reset_set($unit, $amount)
     {
-        usertest_auto_reset_save([
-            'enabled' => true,
-            'unit' => $unit,
-            'amount' => (int) $amount,
-            'last_reset' => time(),
-        ]);
+        // the rest of the settings (⏳ per user, 🙈) stay as they are
+        $cfg = usertest_auto_reset_config();
+        $cfg['enabled'] = true;
+        $cfg['unit'] = $unit;
+        $cfg['amount'] = (int) $amount;
+        $cfg['last_reset'] = time();
+        usertest_auto_reset_save($cfg);
     }
 }
 if (!function_exists('usertest_auto_reset_disable')) {
@@ -10919,7 +11049,7 @@ if (!function_exists('usertest_auto_reset_unit_label')) {
     }
 }
 if (!function_exists('usertest_maybe_auto_reset')) {
-    // called from cronbot/configtest.php every 2 minutes - a plain, safe no-op
+    // called from cronbot/configtest.php every 10 minutes - a plain, safe no-op
     // whenever auto-reset is off or the configured interval hasn't elapsed yet
     function usertest_maybe_auto_reset()
     {
@@ -10943,6 +11073,94 @@ if (!function_exists('usertest_maybe_auto_reset')) {
         usertest_reset_now($currentLimit);
         $cfg['last_reset'] = time();
         usertest_auto_reset_save($cfg);
+    }
+}
+if (!function_exists('usertest_peruser_set')) {
+    // ⏳ «ریست بعد از تست هر کاربر»: $days after a user's first test, their
+    // allowance comes back; 0 turns it off
+    function usertest_peruser_set($days)
+    {
+        $cfg = usertest_auto_reset_config();
+        $cfg['peruser_days'] = max(0, (int) $days);
+        usertest_auto_reset_save($cfg);
+        // how many users' clocks were started from their past tests
+        return $cfg['peruser_days'] > 0 ? usertest_peruser_backfill() : 0;
+    }
+}
+if (!function_exists('usertest_hide_btn_toggle')) {
+    function usertest_hide_btn_toggle()
+    {
+        $cfg = usertest_auto_reset_config();
+        $cfg['hide_btn'] = !$cfg['hide_btn'];
+        usertest_auto_reset_save($cfg);
+        return $cfg['hide_btn'];
+    }
+}
+if (!function_exists('usertest_test_names')) {
+    // the names a test account's invoice is saved under - one per language,
+    // it is written in the customer's own
+    function usertest_test_names()
+    {
+        $names = [];
+        foreach (array_unique(array_merge(['fa'], function_exists('panel_langs') ? panel_langs() : [])) as $l) {
+            $tx = lang_tab_texts($l);
+            foreach ([$tx['common']['labels']['testService5'] ?? null, $tx['Admin']['adminphp']['db_test_service_name'] ?? null] as $n) {
+                if (is_string($n) && $n !== '') {
+                    $names[$n] = true;
+                }
+            }
+        }
+        return array_keys($names);
+    }
+}
+if (!function_exists('usertest_peruser_backfill')) {
+    // users who used their tests up before this update have no clock yet: it
+    // starts from their latest test account's date, so they are not stuck
+    // without a test forever. Users with no test account at all (a 0 the
+    // admin gave by hand) are left alone.
+    function usertest_peruser_backfill()
+    {
+        global $pdo;
+        usertest_cycle_ensure_schema();
+        $names = usertest_test_names();
+        if (!$names) {
+            return 0;
+        }
+        $in = implode(',', array_fill(0, count($names), '?'));
+        $stmt = $pdo->prepare("UPDATE user u JOIN (SELECT id_user, MAX(CAST(time_sell AS UNSIGNED)) AS last_test FROM invoice WHERE name_product IN ($in) AND time_sell REGEXP '^[0-9]+$' GROUP BY id_user) t ON t.id_user = u.id SET u.usertest_cycle_at = t.last_test WHERE u.limit_usertest <= 0 AND (u.usertest_cycle_at IS NULL OR u.usertest_cycle_at <= 0) AND t.last_test > 0");
+        $stmt->execute($names);
+        return $stmt->rowCount();
+    }
+}
+if (!function_exists('usertest_maybe_peruser_reset')) {
+    // called from cronbot/configtest.php every 10 minutes: every user whose
+    // clock started $days or more ago gets the allowance back (never less than
+    // they have - an admin's extra tests are kept) and their clock stops. A
+    // plain no-op while ⏳ is off.
+    function usertest_maybe_peruser_reset()
+    {
+        global $pdo;
+        $cfg = usertest_auto_reset_config();
+        if ($cfg['peruser_days'] <= 0) {
+            return 0;
+        }
+        usertest_cycle_ensure_schema();
+        $cut = time() - $cfg['peruser_days'] * 86400;
+        $stmt = $pdo->prepare("UPDATE user SET limit_usertest = GREATEST(limit_usertest, ?), usertest_cycle_at = NULL WHERE usertest_cycle_at IS NOT NULL AND usertest_cycle_at > 0 AND usertest_cycle_at <= ?");
+        $stmt->execute([usertest_default_limit(), $cut]);
+        return $stmt->rowCount();
+    }
+}
+if (!function_exists('usertest_peruser_next_reset')) {
+    // when this user's allowance comes back, or null when no clock is running
+    function usertest_peruser_next_reset($userRow)
+    {
+        $cfg = usertest_auto_reset_config();
+        $at = (int) ($userRow['usertest_cycle_at'] ?? 0);
+        if ($cfg['peruser_days'] <= 0 || $at <= 0) {
+            return null;
+        }
+        return $at + $cfg['peruser_days'] * 86400;
     }
 }
 if (!function_exists('usertest_auto_unit_picker_payload')) {
@@ -10973,15 +11191,29 @@ if (!function_exists('usertest_reset_hub_payload')) {
             $autoBtnLabel = $t['autoBtnOff'];
         }
         $lastResetLine = $cfg['last_reset'] ? strtr($t['lastResetLine'], ['{date}' => jdate('Y/m/d H:i', $cfg['last_reset'])]) : $t['lastResetNever'];
+        if ($cfg['peruser_days'] > 0) {
+            $puStatus = strtr($t['peruserOnStatus'], ['{days}' => $cfg['peruser_days']]);
+            $puBtn = ['text' => strtr($t['peruserBtnOn'], ['{days}' => $cfg['peruser_days']]), 'callback_data' => 'usertestrst_pu', 'style' => 'success'];
+        } else {
+            $puStatus = $t['peruserOffStatus'];
+            $puBtn = ['text' => $t['peruserBtnOff'], 'callback_data' => 'usertestrst_pu'];
+        }
+        $hideBtn = $cfg['hide_btn']
+            ? ['text' => $t['hideBtnOn'], 'callback_data' => 'usertestrst_hide', 'style' => 'success']
+            : ['text' => $t['hideBtnOff'], 'callback_data' => 'usertestrst_hide', 'style' => 'danger'];
         $caption = strtr($t['hubCaption'], [
             '{limit}' => $currentLimit,
             '{autoStatus}' => $autoStatus,
             '{lastReset}' => $lastResetLine,
+            '{peruserStatus}' => $puStatus,
+            '{hideStatus}' => $cfg['hide_btn'] ? $t['hideOnStatus'] : $t['hideOffStatus'],
         ]);
         $kb = ['inline_keyboard' => [
             [['text' => $t['setNumberBtn'], 'callback_data' => 'usertestrst_set']],
             [['text' => $t['resetNowBtn'], 'callback_data' => 'usertestrst_now']],
             [['text' => $autoBtnLabel, 'callback_data' => 'usertestrst_auto']],
+            [$puBtn],
+            [$hideBtn],
             [['text' => $t['closeBtn'], 'callback_data' => 'usertestrst_close']],
         ]];
         return [$caption, json_encode($kb)];

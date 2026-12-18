@@ -8,7 +8,9 @@ require_auth();
 // switches and 🛡 the admins' own allowances - one for every language, as in
 // the bot (lang_switch_*, setting.admin_*) - and 🔁 one language tab's reset
 // to the defaults, with the very sections, counts and resets of the bot's own
-// picker (bt_reset_sections / _counts / _apply_mask).
+// picker (bt_reset_sections / _counts / _apply_mask). 🎁 the test account's
+// ⏳ reset after each user's test and 🙈 hidden button, as in the bot's
+// ⚙️ تنظیمات عمومی ← 🎁 ریست اکانت تست (usertest_auto_reset).
 $t = $textbotlang['panel'];
 $lang = web_lang_pick();
 $back = fn($card) => 'tools.php?' . http_build_query(['lang' => $lang]) . '#' . $card;
@@ -30,6 +32,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($card === 'admperm') {
         foreach (['admin_test_unlimited', 'admin_buy_free', 'admin_affrw_unlimited'] as $col) {
             update("setting", $col, $isOn($col) ? '1' : '0', null, null);
+        }
+    } elseif ($card === 'usertest') {
+        // ⏳ and 🙈 of «🎁 ریست اکانت تست», the same settings and helpers as the bot
+        $days = trim((string) ($_POST['ut_days'] ?? ''));
+        if (!ctype_digit($days) || (int) $days > 3650) {
+            $err = $t['toolsTestDaysRange'];
+        } else {
+            $utCfg = usertest_auto_reset_config();
+            if ((int) $days !== $utCfg['peruser_days']) {
+                $filled = usertest_peruser_set((int) $days);
+                if ($filled > 0) {
+                    $okMsg .= ' ' . sprintf($t['toolsTestBackfill'], $filled);
+                }
+            }
+            if ($isOn('ut_hide') !== $utCfg['hide_btn']) {
+                usertest_hide_btn_toggle();
+            }
         }
     } elseif ($card === 'reset') {
         $mask = 0;
@@ -60,6 +79,8 @@ $perm = [
     'admin_affrw_unlimited' => (string) ($setting['admin_affrw_unlimited'] ?? '0') === '1',
 ];
 $counts = bt_reset_counts($lang, $textbotlang);
+$utCfg = usertest_auto_reset_config();
+$utLimit = usertest_default_limit();
 
 $switch = function ($name, $on, $label, $hint = '') use ($t) {
     return '<div class="set-row"><div><div class="set-label">' . htmlspecialchars(ui_plain($label)) . '</div>' . ($hint !== '' ? '<div class="set-hint">' . ui_plain($hint) . '</div>' : '') . '</div>'
@@ -103,6 +124,18 @@ echo web_lang_assets();
     <?= $switch('admin_test_unlimited', $perm['admin_test_unlimited'], '⟦i:key-round⟧ ' . $t['toolsPermTest'], $t['toolsPermTestHint']) ?>
     <?= $switch('admin_buy_free', $perm['admin_buy_free'], '⟦i:shopping-bag⟧ ' . $t['toolsPermBuy'], $t['toolsPermBuyHint']) ?>
     <?= $switch('admin_affrw_unlimited', $perm['admin_affrw_unlimited'], '⟦i:gift⟧ ' . $t['toolsPermAffrw'], $t['toolsPermAffrwHint']) ?>
+  </div>
+  <?= $saveBtn ?></form>
+</div>
+
+<div class="card fade-up" id="usertest" style="margin-bottom:14px">
+  <?= $cardHead('⟦i:gift⟧ ' . $t['toolsTestTitle'], $t['toolsShared'] . ' ' . $t['toolsTestSub']) ?>
+  <?= $formOpen('usertest') ?>
+  <div class="card-body">
+    <div class="field-hint"><?= sprintf($t['toolsTestNow'], (int) $utLimit, $utCfg['enabled'] ? $t['toolsTestAutoOn'] : $t['toolsTestAutoOff']) ?></div>
+    <div class="set-row"><div><div class="set-label"><?= htmlspecialchars(ui_plain('⟦i:hourglass⟧ ' . $t['toolsTestDays'])) ?></div><div class="set-hint"><?= $t['toolsTestDaysHint'] ?></div></div>
+      <div class="set-ctl"><input class="input" type="number" name="ut_days" min="0" max="3650" step="1" inputmode="numeric" value="<?= (int) $utCfg['peruser_days'] ?>" style="max-width:120px"></div></div>
+    <?= $switch('ut_hide', $utCfg['hide_btn'], '⟦i:eye-off⟧ ' . $t['toolsTestHide'], $t['toolsTestHideHint']) ?>
   </div>
   <?= $saveBtn ?></form>
 </div>
