@@ -2863,6 +2863,7 @@ Your current merchant code: %s',
                         'getId' => 'Send the test account creation limit',
                         'limitAll' => 'Enter the test account creation limit.',
                         'setLimit' => 'The limit was set for the user.',
+                        'invalidCount' => '⛔️ Send a number only (for example 2, or 0 to close this user\'s test).',
                         'setLimitAll' => 'The account creation limit was set for all users',
                         'setLimitBtn' => '➕ Test account creation limit for everyone',
                         'askTime' => '🕰 Send the duration of the test service.

@@ -10967,6 +10967,34 @@ if (!function_exists('usertest_btn_hidden_for')) {
         return true;
     }
 }
+if (!function_exists('usertest_panel_allowed')) {
+    // the same four filters the test-account panel list (keyboard.php) uses:
+    // test on for that panel, the user's agent tier, their language, and not
+    // hidden from them. Checked again when the panel is tapped, because a list
+    // sent earlier keeps its buttons after the admin turns a panel's test off
+    // or hides it from someone - and the tap used to make the test anyway.
+    function usertest_panel_allowed($panel, $userRow, $uid)
+    {
+        if (!is_array($panel) || ($panel['TestAccount'] ?? '') !== 'ONTestAccount') {
+            return false;
+        }
+        $agent = (string) ($userRow['agent'] ?? 'f');
+        if (!in_array((string) ($panel['agent'] ?? ''), [$agent, 'all'], true)) {
+            return false;
+        }
+        $langs = trim((string) ($panel['lang'] ?? ''));
+        if ($langs !== '' && $langs !== 'all' && !in_array((string) ($userRow['lang'] ?? 'fa') ?: 'fa', array_map('trim', explode(',', $langs)), true)) {
+            return false;
+        }
+        if (($panel['hide_user'] ?? null) !== null) {
+            $hidden = json_decode((string) $panel['hide_user'], true);
+            if (is_array($hidden) && in_array((string) $uid, array_map('strval', $hidden), true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
 if (!function_exists('usertest_hide_in_rows')) {
     // marks the main menu's test button hidden for this user - the same
     // hidden flag 🎨 uses, so one code path decides what reaches the customer

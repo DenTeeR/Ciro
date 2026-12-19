@@ -11362,6 +11362,14 @@ if (in_array($text, $textadmin) || $datain == "admin") {    if ($datain == "admi
     update("user", "Processing_value", $iduser, "id", $from_id);
     step('get_number_limit', $from_id);
 } elseif ($user['step'] == "get_number_limit") {
+    // limit_usertest is an INT column: anything but a whole number used to
+    // stop the bot on a database error, the admin getting no answer at all
+    $text = trim((string) $text);
+    if (!ctype_digit($text)) {
+        sendmessage($from_id, $textbotlang['Admin']['getlimitusertest']['invalidCount'], $backadmin, 'HTML');
+        return;
+    }
+    $text = (string) (int) $text;
     $id_user_set = $text;
     step('home', $from_id);
     $ut_before = select("user", "limit_usertest", "id", $user['Processing_value'], "select");
