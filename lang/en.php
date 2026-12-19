@@ -3188,6 +3188,29 @@ User\'s username: %s
                         'askInactiveDays' => '📌 In this feature, the message is sent to users who, as you specify, have not used the bot for a certain number of days
 Send your number of days.',
                         'askText' => '📌 Send your message text.',
+                        'askTextExtra' => '
+🔹 Telegram\'s own formatting
+• Bold, quotes, links and so on made with Telegram\'s own tools work too, even next to the tags above.
+🔹 Premium emoji
+• Put them straight into the text; wherever they are, users get them as they are.
+
+👁 Before it goes out you get a preview, exactly as users will see it.',
+                        'htmlUnclosed' => '❌ The tag <code>&lt;%1$s&gt;</code> is opened but never closed.
+
+Add <code>&lt;/%1$s&gt;</code> at its end and send the text again.',
+                        'htmlStray' => '❌ The tag <code>&lt;/%1$s&gt;</code> closes something that was never opened.
+
+Open it with <code>&lt;%1$s&gt;</code> or remove it, and send the text again.',
+                        'htmlCross' => '❌ The tags are not closed in order: <code>&lt;/%1$s&gt;</code> comes before <code>&lt;/%2$s&gt;</code>.
+
+Close the tag opened last (<code>&lt;%2$s&gt;</code>) first, and send the text again.',
+                        'htmlTooLong' => '❌ The message is <b>%1$s</b> characters; Telegram takes at most <b>4096</b> (the tab\'s 🎨 broadcast wrapping counts too).
+
+Make it shorter and send it again.',
+                        'htmlRefused' => '❌ Telegram did not accept this text:
+<code>%s</code>
+
+Fix it and send the text again.',
                         'askButton' => '📌 If you want a button to be shown under the message, choose an option from the list below; otherwise, click the Send Without Button button',
                         'textOnlyInactive' => '📌 In the section for users who have not used the bot for the specified number of days, only sending text is possible.',
                         'textOnlyBroadcast' => '📌 In the broadcast section, only sending text is possible.',

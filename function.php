@@ -5868,6 +5868,89 @@ if (!function_exists('topup_caption_text_from_update')) {
         return trim((string) $text);
     }
 }
+if (!function_exists('bt_html_guide')) {
+    // 📌 راهنمای فرمت‌بندی: the tags an admin can type in a text, as 🎨's
+    // «✏️ ویرایش کپشن» lists them (📣 ارسال پیام shows the same)
+    function bt_html_guide()
+    {
+        return "📌 راهنمای فرمت\u{200C}بندی\n"
+            . "به\u{200C}جای X متن دلخواه خودتان را بگذارید:\n\n"
+            . "🔹 استایل متن\n"
+            . "• پررنگ: <code>&lt;b&gt;X&lt;/b&gt;</code>\n"
+            . "• کج: <code>&lt;i&gt;X&lt;/i&gt;</code>\n"
+            . "• زیرخط\u{200C}دار: <code>&lt;u&gt;X&lt;/u&gt;</code>\n"
+            . "• خط\u{200C}خورده: <code>&lt;s&gt;X&lt;/s&gt;</code>\n"
+            . "🔹 بلوک\u{200C}های خاص\n"
+            . "• مونو: <code>&lt;code&gt;X&lt;/code&gt;</code>\n"
+            . "• قابل\u{200C}کپی: <code>&lt;pre&gt;X&lt;/pre&gt;</code>\n"
+            . "• نقل\u{200C}قول: <code>&lt;blockquote&gt;X&lt;/blockquote&gt;</code>\n"
+            . "🔹 لینک\n"
+            . "• لینک: <code>&lt;a href=\"آدرس\"&gt;X&lt;/a&gt;</code>";
+    }
+}
+if (!function_exists('bm_ask_text')) {
+    // 📣 ارسال پیام's question for a text it will type out: what can be used in it
+    function bm_ask_text($textbotlang)
+    {
+        $t = $textbotlang['Admin']['messageBulk'];
+        return $t['askText'] . "\n\n" . bt_html_guide() . ($t['askTextExtra'] ?? '');
+    }
+}
+if (!function_exists('tg_html_escape_loose')) {
+    // The tags Telegram's HTML knows, as an admin may type them.
+    function tg_html_tag_re()
+    {
+        return '~<(/?)(b|strong|i|em|u|ins|s|strike|del|code|pre|blockquote|tg-spoiler|span|a|tg-emoji)(?=[\s>/])[^<>]*>~i';
+    }
+    // Typed HTML made safe for Telegram: its own tags and entities stay as
+    // they are, any other "<", ">" or "&" is escaped (a lone "<" or "&nbsp;"
+    // made Telegram refuse the whole message), and <br> becomes a line break.
+    function tg_html_escape_loose($s)
+    {
+        $s = preg_replace('~<br\s*/?>~i', "\n", (string) $s);
+        $re = '~' . substr(tg_html_tag_re(), 1, -2) . '|&(?:lt|gt|amp|quot|#\d{1,7}|#x[0-9a-fA-F]{1,6});~i';
+        $out = '';
+        $pos = 0;
+        if (preg_match_all($re, $s, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as [$tok, $at]) {
+                $out .= str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], substr($s, $pos, $at - $pos)) . $tok;
+                $pos = $at + strlen($tok);
+            }
+        }
+        return $out . str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], substr($s, $pos));
+    }
+    // The first thing in $html that Telegram would refuse because of its tags:
+    // ['unclosed', 'b'] a tag never closed, ['stray', 'b'] a close with no
+    // open, ['cross', 'b', 'i'] </b> while <i> (opened later) is still open.
+    // null when the tags are fine.
+    function tg_html_problem($html)
+    {
+        $stack = [];
+        preg_match_all(tg_html_tag_re(), (string) $html, $m, PREG_SET_ORDER);
+        foreach ($m as $t) {
+            $name = strtolower($t[2]);
+            if ($t[1] === '') {
+                $stack[] = $name;
+                continue;
+            }
+            if (!$stack || !in_array($name, $stack, true)) {
+                return ['stray', $name];
+            }
+            $top = array_pop($stack);
+            if ($top !== $name) {
+                return ['cross', $name, $top];
+            }
+        }
+        return $stack ? ['unclosed', end($stack)] : null;
+    }
+    // what Telegram counts against its 4096 / 1024 limit: the text without
+    // its tags, in UTF-16 units
+    function tg_visible_len($html)
+    {
+        $plain = html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return intdiv(strlen(mb_convert_encoding($plain, 'UTF-16LE', 'UTF-8')), 2);
+    }
+}
 if (!function_exists('entities_to_html')) {
     // A message's text with ALL its formatting as Telegram HTML: bold, italic,
     // underline, strikethrough, spoiler, code, pre, links, mentions by id,
@@ -5878,7 +5961,10 @@ if (!function_exists('entities_to_html')) {
     // numbers, commands) are left as written; any OTHER type - something newer
     // than this code - is listed in 'unknown', and the caller copies the
     // message as it is instead. [html, unknown types]
-    function entities_to_html($text, $entities)
+    // $keepTags: tags the admin TYPED (<b>, <blockquote>, <a href>...) stay
+    // tags rather than being escaped, so the two ways of formatting mix; only
+    // a "<" or "&" that is not one of Telegram's is escaped (tg_html_escape_loose)
+    function entities_to_html($text, $entities, $keepTags = false)
     {
         $tags = [
             'bold' => ['<b>', '</b>'],
@@ -5925,10 +6011,10 @@ if (!function_exists('entities_to_html')) {
         }
         $u16 = mb_convert_encoding($text, 'UTF-16LE', 'UTF-8');
         $len = intdiv(strlen($u16), 2);
-        $unit = function ($from, $to) use ($u16) {
+        $unit = function ($from, $to) use ($u16, $keepTags) {
             $chunk = substr($u16, $from * 2, ($to - $from) * 2);
             $utf8 = mb_convert_encoding($chunk, 'UTF-8', 'UTF-16LE');
-            return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], (string) $utf8);
+            return $keepTags ? tg_html_escape_loose((string) $utf8) : str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], (string) $utf8);
         };
         // outer first at one offset: the longer one opens first
         usort($list, function ($a, $b) {

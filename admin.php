@@ -9512,19 +9512,7 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
         [['text' => '❌ انصراف', 'callback_data' => "btact|cancel|{$btm[1]}|{$btm[2]}"]],
     ]]);
     $bt_prompt = "✏️ کپشن جدید رو بفرست ✍️\n\n🗑 برای برگشت به کپشن پیش‌فرض، دکمه ریست رو بزن";
-    $bt_prompt .= "\n\n📌 راهنمای فرمت\u{200C}بندی\n";
-    $bt_prompt .= "به\u{200C}جای X متن دلخواه خودتان را بگذارید:\n\n";
-    $bt_prompt .= "🔹 استایل متن\n";
-    $bt_prompt .= "• پررنگ: <code>&lt;b&gt;X&lt;/b&gt;</code>\n";
-    $bt_prompt .= "• کج: <code>&lt;i&gt;X&lt;/i&gt;</code>\n";
-    $bt_prompt .= "• زیرخط\u{200C}دار: <code>&lt;u&gt;X&lt;/u&gt;</code>\n";
-    $bt_prompt .= "• خط\u{200C}خورده: <code>&lt;s&gt;X&lt;/s&gt;</code>\n";
-    $bt_prompt .= "🔹 بلوک\u{200C}های خاص\n";
-    $bt_prompt .= "• مونو: <code>&lt;code&gt;X&lt;/code&gt;</code>\n";
-    $bt_prompt .= "• قابل\u{200C}کپی: <code>&lt;pre&gt;X&lt;/pre&gt;</code>\n";
-    $bt_prompt .= "• نقل\u{200C}قول: <code>&lt;blockquote&gt;X&lt;/blockquote&gt;</code>\n";
-    $bt_prompt .= "🔹 لینک\n";
-    $bt_prompt .= "• لینک: <code>&lt;a href=\"آدرس\"&gt;X&lt;/a&gt;</code>";
+    $bt_prompt .= "\n\n" . bt_html_guide();
     $bt_prompt .= "\n\n🔹 ایموجی پریمیوم\n";
     $bt_prompt .= "• به خاطر محدودیت تلگرام، ایموجی پریمیوم رو فقط ابتدای متن (سمت راست برای فارسی) بفرست";
     if (in_array($btm[2], ['users.text_start', 'textbot.testExpired', 'textbot.preInvoice', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
@@ -12034,7 +12022,7 @@ elseif ($datain == "systemsms") {
         return;
     }
     step("gettextSystemMessage", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['messageBulk']['askText'], $backadmin, 'HTML');
+    sendmessage($from_id, bm_ask_text($textbotlang), $backadmin, 'HTML');
 } elseif ($user['step'] == "gettextday") {
     if (!ctype_digit($text)) {
         sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
@@ -12048,7 +12036,7 @@ elseif ($datain == "systemsms") {
     }
     savedata("save", "daynoyuse", $text);
     step("gettextSystemMessage", $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['messageBulk']['askText'], $backadmin, 'HTML');
+    sendmessage($from_id, bm_ask_text($textbotlang), $backadmin, 'HTML');
 } elseif ($user['step'] == "gettextSystemMessage") {
     $userdata = json_decode($user['Processing_value'], true);
     if (!isset($userdata['typeservice'])) {
@@ -12069,24 +12057,34 @@ elseif ($datain == "systemsms") {
         // know - is COPIED: the very message, as it is, to every user.
         $bm_in = $update['message'] ?? [];
         $bm_ents = (array) ($bm_in['entities'] ?? []);
-        $bm_onlyEmoji = true;
-        foreach ($bm_ents as $bm_e) {
-            if (($bm_e['type'] ?? '') !== 'custom_emoji') {
-                $bm_onlyEmoji = false;
-            }
-        }
-        $bm_unknown = [];
         $bm_html = null;
         $bm_copyNow = false;
         if ($text !== '' && !isset($bm_in['poll']) && !isset($bm_in['checklist'])) {
-            if ($bm_onlyEmoji) {
-                // plain text, or text with premium emoji: as before (a typed <b> tag works)
-                $bm_html = topup_caption_text_from_update($text, $update);
-            } else {
-                [$bm_html, $bm_unknown] = entities_to_html($bm_in['text'] ?? $text, $bm_ents);
-                if ($bm_unknown) {
-                    $bm_html = null;
-                }
+            // Telegram's own formatting, the tags the admin typed (the guide
+            // under the prompt) and premium emoji, all at once. Typed tags used
+            // to be kept only in a text with no entity but premium emoji - and
+            // Telegram gives every link, @name and #tag one, so a <b> next to a
+            // link reached the users as "<b>".
+            [$bm_html, $bm_unknown] = entities_to_html($bm_in['text'] ?? $text, $bm_ents, true);
+            if ($bm_unknown) {
+                $bm_html = null;
+            }
+        }
+        if ($bm_html !== null) {
+            // what Telegram would refuse for every user is said now, while the
+            // admin can still fix it: a tag left open, too long
+            $bm_t = $textbotlang['Admin']['messageBulk'];
+            $bm_bad = tg_html_problem($bm_html);
+            if ($bm_bad !== null) {
+                $bm_tpl = ['unclosed' => $bm_t['htmlUnclosed'], 'stray' => $bm_t['htmlStray'], 'cross' => $bm_t['htmlCross']][$bm_bad[0]];
+                sendmessage($from_id, sprintf($bm_tpl, htmlspecialchars($bm_bad[1]), htmlspecialchars($bm_bad[2] ?? '')), $backadmin, 'HTML');
+                return;
+            }
+            $bm_tab = in_array($userdata['lang'] ?? '', panel_langs(), true) ? $userdata['lang'] : um_tab($user);
+            $bm_len = tg_visible_len(um_bcast_wrap(lang_tab_texts($bm_tab), $bm_html));
+            if ($bm_len > 4096) {
+                sendmessage($from_id, sprintf($bm_t['htmlTooLong'], number_format($bm_len)), $backadmin, 'HTML');
+                return;
             }
         }
         if ($bm_html !== null) {
@@ -12142,8 +12140,24 @@ elseif ($datain == "systemsms") {
             }
             sendmessage($from_id, $textbotlang['Admin']['messageBulk']['copyNote'], null, 'HTML');
         } else {
-            list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.broadcast.message', um_bcast_wrap(lang_tab_texts($pv_lang), $text), $pv_alias, $textbotlang);
-            sendmessage($from_id, $pv_cap, $pv_kb, 'HTML');
+            // from the HTML that is sent, not the typed text: premium emoji and
+            // Telegram's own formatting showed plain here, though users got them
+            $pv_msg = um_bcast_wrap(lang_tab_texts($pv_lang), $userdata['typeservice'] == "forwardmessage" ? $text : ($bm_html ?? $text));
+            list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.broadcast.message', $pv_msg, $pv_alias, $textbotlang);
+            if (tg_visible_len($pv_cap) > 4096) {
+                // a long message fits, its preview's header and notes not: the
+                // message goes on its own, exactly as it will arrive
+                list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.broadcast.message', '👇', $pv_alias, $textbotlang);
+                sendmessage($from_id, $pv_cap, null, 'HTML');
+                $pv_res = sendmessage($from_id, $pv_msg, $pv_kb, 'HTML');
+            } else {
+                $pv_res = sendmessage($from_id, $pv_cap, $pv_kb, 'HTML');
+            }
+            if (is_array($pv_res) && empty($pv_res['ok'])) {
+                // Telegram refused it for the admin, so it would for every user
+                sendmessage($from_id, sprintf($textbotlang['Admin']['messageBulk']['htmlRefused'], htmlspecialchars((string) ($pv_res['description'] ?? '?'))), $backadmin, 'HTML');
+                return;
+            }
         }
     }
     sendmessage($from_id, $textconfirm, $startaction, 'HTML');

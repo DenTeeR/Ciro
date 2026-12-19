@@ -1570,4 +1570,26 @@ return [
             . "• Tapping a config that is no longer in the service (an old page after a link change) now says so instead of spinning and sending nothing. Its text can be edited in 🎨 → 🛍.\n"
             . "• An hourly subscription could not be made with a very large wallet and a very low price; fixed.</blockquote>",
     ],
+    [
+        'n' => 96,
+        'date' => '2026-12-19',
+        'fa' => "<blockquote>📣 <b>پیام همگانی با HTML و ایموجی پریمیوم</b>\n"
+            . "حالا توی ارسال پیام همگانی (هر دو زبان) می‌تونی تگ‌های HTML رو مثل بقیه‌ی بخش‌ها تایپ کنی (پررنگ، کج، نقل‌قول، لینک و …)؛ راهنماش زیر سؤال «متن پیام» میاد. قالب‌بندی با ابزار خود تلگرام و ایموجی پریمیوم هم کنارش می‌مونه. مثلاً:\n"
+            . "<code>&lt;b&gt;تخفیف ویژه&lt;/b&gt; تا آخر هفته 🔥 https://t.me/…</code>\n"
+            . "قبلاً اگه پیام لینک یا @آیدی داشت، تگ‌ها خراب می‌شدن و کاربر خودِ &lt;b&gt; رو می‌دید. اگه تگی بسته نشده باشه یا متن از ۴۰۹۶ کاراکتر بیشتر باشه، قبل از ارسال بهت می‌گه چی رو درست کنی.\n"
+            . "1️⃣ پنل ادمین ← 👤 مدیریت کاربر (تب زبان رو بالا انتخاب کن)\n"
+            . "2️⃣ 📨 بخش ارسال پیام ← ارسال همگانی (یا «تعداد روزی که استفاده نکردند»)\n"
+            . "3️⃣ گیرنده‌ها و دکمه رو انتخاب کن و متن رو بفرست.</blockquote>\n\n"
+            . "<blockquote>👁 <b>پیش‌نمایش پیام همگانی درست شد</b>\n"
+            . "پیش‌نمایش ایموجی پریمیوم و قالب‌بندی تلگرام رو ساده نشون می‌داد، با اینکه به کاربرها درست می‌رسید. حالا دقیقاً همونی رو نشون می‌ده که کاربر می‌گیره، با قاب 🎨 پیام همگانی همون زبان.</blockquote>",
+        'en' => "<blockquote>📣 <b>Broadcasts with HTML and premium emoji</b>\n"
+            . "Broadcasts (both languages) now take HTML tags typed in the text, as the other sections do (bold, italic, quote, link…); the guide is shown under the «message text» question. Telegram's own formatting and premium emoji stay next to them. For example:\n"
+            . "<code>&lt;b&gt;Special offer&lt;/b&gt; until the weekend 🔥 https://t.me/…</code>\n"
+            . "Before, a message with a link or an @name broke its tags and users saw the &lt;b&gt; itself. A tag left open, or a text over 4096 characters, is now pointed out before anything goes out.\n"
+            . "1️⃣ Admin panel → 👤 مدیریت کاربر (pick the language tab on top)\n"
+            . "2️⃣ 📨 بخش ارسال پیام → ارسال همگانی (or «تعداد روزی که استفاده نکردند»)\n"
+            . "3️⃣ Pick the recipients and the button, then send the text.</blockquote>\n\n"
+            . "<blockquote>👁 <b>The broadcast preview is fixed</b>\n"
+            . "The preview showed premium emoji and Telegram's formatting as plain, though users got them right. It now shows exactly what users get, in that language's 🎨 broadcast frame.</blockquote>",
+    ],
 ];
