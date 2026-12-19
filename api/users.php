@@ -408,7 +408,8 @@ function usr_set_limit_test(array $data, string $method): void
     if (!isset($data['chat_id']) || empty($data['chat_id'])) {
         sendJsonResponse(false, "user-id empty", [], 200);
     }
-    if (!isset($data['limit_test']) || empty($data['limit_test'])) {
+    // 0 is a real value (this user's test closed): empty() refused it
+    if (!isset($data['limit_test']) || !preg_match('/^\d+$/', trim((string) $data['limit_test']))) {
         sendJsonResponse(false, "limit_test empty", [], 200);
     }
     // 🔔 they had none left and are given some: owed «تستت دوباره فعال شد»,

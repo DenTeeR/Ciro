@@ -3865,6 +3865,18 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         }
     }
     $marzban_list_get = select("marzban_panel", "*", "code_panel", $location, "select");
+    // a panel list sent earlier keeps its buttons: one whose test the admin
+    // has since turned off, hidden from this user or deleted answers with an
+    // alert now, instead of making the test anyway (or failing on no panel)
+    if (!usertest_panel_allowed($marzban_list_get, $user, $from_id)) {
+        if ($datain !== '' && $callback_query_id) {
+            telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $textbotlang['users']['usertest']['noPanel'], 'show_alert' => true]);
+        } else {
+            sendmessage($from_id, $textbotlang['users']['usertest']['noPanel'], $keyboard, 'HTML');
+        }
+        step('home', $from_id);
+        return;
+    }
     if (username_method_is($marzban_list_get['MethodUsername'], 'users.customusername') || username_method_is($marzban_list_get['MethodUsername'], 'keyboard.customUsernameRandom')) {
         if ($user['step'] != "createusertest") {
             // the custom-username panels send the prompt as a brand new message
