@@ -3,7 +3,8 @@
 # database (MariaDB/MySQL), and a stand-in for Telegram (fake_tg.php) that
 # logs every call. Installs the schema with table.php, then taps through the
 # customer's and the admin's screens and runs the crons; fails on any PHP
-# fatal error, an update that is not answered, or a web panel page that does
+# fatal error, an update that is not answered, a screen Telegram would refuse
+# (too many buttons, too long), or a web panel page that does
 # not load.
 #
 #   DB_HOST DB_USER DB_PASS DB_NAME   an EMPTY database the script may fill
@@ -97,6 +98,12 @@ for page in login.php; do
   code=$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' "http://127.0.0.1:$BOT_PORT/panel/$page")
   echo "• panel/$page → $code"; [ "$code" = 200 ] || bad "panel/$page answered $code"
 done
+
+step "🎨 pages within Telegram's limits"
+(cd "$BOT" && php "$HERE/bt_pages.php" 2>>"$RIG_DIR/bt_pages.err") || bad "a 🎨 page Telegram would refuse (above)"
+
+step "screens Telegram would refuse (fake_tg.php checks its limits)"
+if [ -s "$RIG_DIR/tg_refused.log" ]; then bad "Telegram would refuse:"; sort -u "$RIG_DIR/tg_refused.log" | head -20; else echo "  none"; fi
 
 step "PHP errors"
 errs=$(cat "$RIG_DIR/bot_server.log" "$BOT/error_log" "$BOT/cronbot/error_log" "$BOT/panel/error_log" 2>/dev/null | grep -E "PHP (Fatal|Parse) error|Uncaught " | sort -u)

@@ -17,11 +17,13 @@ $tx = lang_tab_texts($lang);
 $parts = ['status' => '⟦i:circle-dot⟧ ' . $t['svcStatus'], 'buybtn' => '⟦i:mail⟧ ' . $t['svcMsgBtns'], 'delivery' => '⟦i:package⟧ ' . $t['svcDelivery'], 'tiers' => '⟦i:battery-medium⟧ ' . $t['svcTiers'], 'close' => '⟦i:image⟧ ' . $t['svcClose']];
 $part = (string) ($_GET['part'] ?? $_POST['part'] ?? '');
 $part = isset($parts[$part]) ? $part : 'status';
-$kinds = ['purchase' => '⟦i:shopping-cart⟧ ' . $t['svcKindBuy'], 'usertest' => '⟦i:gift⟧ ' . $t['svcKindTest'], 'affrw' => '⟦i:users⟧ ' . $t['svcKindReward']];
+$kinds = ['purchase' => '⟦i:shopping-cart⟧ ' . $t['svcKindBuy'], 'usertest' => '⟦i:gift⟧ ' . $t['svcKindTest'], 'affrw' => '⟦i:users⟧ ' . $t['svcKindReward'],
+    'svc' => '⟦i:package⟧ ' . $t['svcKindSvc'], 'cvol' => '⟦i:sliders-horizontal⟧ ' . $t['svcKindCvol'], 'payg' => '⟦i:clock⟧ ' . $t['svcKindPayg']];
 $kind = (string) ($_GET['kind'] ?? $_POST['kind'] ?? '');
 $kind = isset($kinds[$kind]) ? $kind : 'purchase';
 // the config-columns store names the purchase kind «buy»
-$cdKind = ['purchase' => 'buy', 'usertest' => 'usertest', 'affrw' => 'affrw'][$kind];
+// (🛍 سرویس‌های من, 🧩 and ⏱ use the purchase's: config_delivery_shares_buy())
+$cdKind = ['purchase' => 'buy', 'usertest' => 'usertest', 'affrw' => 'affrw'][$kind] ?? 'buy';
 // the service buttons are kept per place: the service's own screen ('mine')
 // and each message that delivers a config - a purchase's, a test account's, a
 // 🎁 referral gift's (statusbtn_* kinds buy / test / ref)
@@ -358,10 +360,12 @@ $saveBtn = '<div class="modal-foot" style="border-radius:0 0 10px 10px"><button 
   <div class="card-head"><div><div class="card-title">⟦i:package⟧ <?= $t['svcDelivery'] ?></div><div class="card-subtitle"><?= $t['svcDeliverySub'] ?></div></div></div>
   <div class="card-body">
     <div class="lang-tabs"><?php foreach ($kinds as $k => $label): ?><a href="svclook.php?<?= http_build_query(['lang' => $lang, 'part' => 'delivery', 'kind' => $k]) ?>" class="lang-tab<?= $k === $kind ? ' on' : '' ?>"><?= htmlspecialchars($label) ?></a><?php endforeach; ?></div>
+    <?php if (isset(['svc' => 1, 'payg' => 1][$kind])): ?><div class="field-hint"><?= $t[$kind === 'svc' ? 'svcKindSvcHint' : 'svcKindPaygHint'] ?></div><?php endif; ?>
+    <?php if (config_delivery_shares_buy($kind)): ?><div class="field-hint">⟦i:link⟧ <?= $t['svcSharedBuy'] ?></div><?php endif; ?>
     <?php if (!$panels): ?><div class="field-hint"><?= $t['srvEmpty'] ?></div><?php endif; ?>
     <?php foreach ($panels as $panel): $code = (string) $panel['code_panel']; $mode = config_delivery_mode($kind, $code, $lang); $n = 'pn[' . htmlspecialchars($code) . ']'; ?>
-      <div class="set-row"><div><div class="set-label">⟦i:monitor⟧ <?= htmlspecialchars((string) $panel['name_panel']) ?></div><?php if (($panel['config'] ?? '') !== 'onconfig'): ?><div class="set-hint">⟦i:triangle-alert:warn⟧ <?= $t['svcMode2Off'] ?></div><?php endif; ?></div>
-        <div class="set-ctl lang-chips"><select class="select" name="<?= $n ?>[mode]"><option value="1"><?= $t['svcMode1'] ?></option><option value="2"<?= $mode === '2' ? ' selected' : '' ?>><?= $t['svcMode2'] ?></option></select>
+      <div class="set-row"><div><div class="set-label">⟦i:monitor⟧ <?= htmlspecialchars((string) $panel['name_panel']) ?></div><?php if ($kind !== 'svc' && ($panel['config'] ?? '') !== 'onconfig'): ?><div class="set-hint">⟦i:triangle-alert:warn⟧ <?= $t['svcMode2Off'] ?></div><?php endif; ?></div>
+        <div class="set-ctl lang-chips"><select class="select" name="<?= $n ?>[mode]"><option value="1"><?= $t[['svc' => 'svcMode1Svc', 'payg' => 'svcMode1Payg'][$kind] ?? 'svcMode1'] ?></option><option value="2"<?= $mode === '2' ? ' selected' : '' ?>><?= $t['svcMode2'] ?></option></select>
           <?= $chk($n . '[qr]', config_delivery_qr_on($kind, $code, $lang), '⟦i:qr-code⟧ QR') ?></div></div>
     <?php endforeach; ?>
     <div class="set-row" style="flex-direction:column;align-items:stretch"><div><div class="set-label">⟦i:palette⟧ <?= $t['svcElements'] ?></div><div class="set-hint"><?= $t['svcElementsSub'] ?></div></div>

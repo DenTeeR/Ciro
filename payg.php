@@ -790,7 +790,10 @@ if (!function_exists('payg_panel_set')) {
     function payg_caps(array $rates, $avail, $used, $now)
     {
         $avail = max(0, (float) $avail);
-        $expire = $rates['ps'] !== null ? (int) $now + (int) floor($avail / $rates['ps']) : 0;
+        // a big wallet at a small price reached past 2038, the INT the cap is
+        // kept in, and the purchase died after the panel had made the user:
+        // the cap is only the panel's stop line, redrawn as the wallet goes
+        $expire = $rates['ps'] !== null ? (int) min((float) $now + floor($avail / $rates['ps']), 2147483647) : 0;
         $limit = 0;
         if ($rates['pb'] !== null) {
             // 0 is «no limit» to a panel - an empty wallet must stop it instead
@@ -848,7 +851,7 @@ if (!function_exists('payg_panel_set')) {
             }
         }
         $net = max(0.0, $net);
-        $expire = $rates['ps'] !== null ? $now + (int) floor($net / $clocks) : 0;
+        $expire = $rates['ps'] !== null ? (int) min((float) $now + floor($net / $clocks), 2147483647) : 0;
         $limit = 0;
         $near = false;
         $room = 0.0;

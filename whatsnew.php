@@ -1525,4 +1525,49 @@ return [
             . "<blockquote>🛠 <b>A panel error no longer costs the user a test</b>\n"
             . "When the panel fails to create the test account, the test that was taken off is given back.</blockquote>",
     ],
+    [
+        'n' => 95,
+        'date' => '2026-12-19',
+        'fa' => "<blockquote>📌 <b>نحوه‌ی نمایش کانفیگ برای سرویس‌های من، حجم دلخواه و اشتراک ساعتی</b>\n"
+            . "حالا مثل خرید و اکانت تست، برای این سه تا هم برای هر پنل و هر زبان جدا می‌تونی حالت ۱ یا ۲ و QR رو انتخاب کنی. مثلاً توی 🛍 سرویس‌های من، دکمه‌ی «دریافت کانفیگ» توی حالت ۱ هر کانفیگ رو جدا (با QR) می‌فرسته و توی حالت ۲ صفحه‌ی انتخاب کانفیگ رو باز می‌کنه؛ «تغییر لینک» هم همین‌طور. توی ⏱ حالت ۱ صفحه‌ی سرویس و بعد هر کانفیگ جدا، حالت ۲ صفحه‌ی کانفیگ. 🧩 حجم دلخواه دیگه از حالتِ «خرید» پیروی نمی‌کنه و حالت خودش رو داره. دکمه‌ها و متن‌ها با «خرید» مشترکن (کنارشون 🔗 خورده).\n"
+            . "پیش‌فرض: حالت ۱ ✅ (توجه: «دریافت کانفیگ» توی 🛍 قبلاً همیشه صفحه‌ی کانفیگ بود؛ اگه همون رو می‌خوای، حالت ۲ رو بزن.)\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ 🛍 پیام‌ها و ظاهر سرویس‌های من ← «📌 نحوه‌ی نمایش کانفیگ (دریافت کانفیگ و تغییر لینک)»\n"
+            . "   یا 🛒 پیام‌ها و ظاهر مراحل خرید ← 🧩 حجم دلخواه ← «📌 نحوه‌ی نمایش کانفیگ (حجم دلخواه)»\n"
+            . "   یا ⏱ پیام و دکمه‌های اکانت ساعتی ← «📌 نحوه‌ی نمایش کانفیگ (اشتراک ساعتی)»\n"
+            . "3️⃣ پنل رو انتخاب کن و حالت ۱ یا ۲ و QR رو بزن.\n"
+            . "🌐 پنل وب: پیام‌ها و دکمه‌های سرویس ← نحوه‌ی نمایش کانفیگ ← تب «سرویس‌های من»، «حجم دلخواه» یا «اشتراک ساعتی».</blockquote>\n\n"
+            . "<blockquote>🧾 <b>اسم هر کانفیگ بالای خودش، توی نقل‌قول</b>\n"
+            . "توی حالت ۱ (و دکمه‌های «دریافت کانفیگ» و «دریافت همه»)، هر کانفیگ این‌طوری میاد: اسمش توی نقل‌قول، یه خط فاصله، بعد خود کانفیگ. مثلاً:\n"
+            . "«🇳🇱 Netherlands» توی نقل‌قول، زیرش vless://… . کانفیگی که اسم نداره بدون نقل‌قول میاد. شکل این پیام برای هر زبان قابل ویرایشه ({name} و {config}).\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات ← 🛍 پیام‌ها و ظاهر سرویس‌های من\n"
+            . "2️⃣ «🧾 پیام هر کانفیگ (اسم کانفیگ و خود کانفیگ)»\n"
+            . "🌐 پنل وب: متن‌های ربات ← همین پیام.</blockquote>\n\n"
+            . "<blockquote>🛠 <b>رفع چند مشکل</b>\n"
+            . "• صفحه‌ی «♻️ تمدید، حجم اضافه، انتقال، لوکیشن و ...» توی 🎨 ← 🛍 باز نمی‌شد (تلگرام صفحه‌ای با این‌همه دکمه رو قبول نمی‌کرد). حالا اول فهرست بخش‌ها میاد و هر بخش صفحه‌ی خودش رو داره.\n"
+            . "• «⚙️ وضعیت قابلیت ها پنل» دکمه‌ی «🔙 بازگشت به منوی قبل» گرفت.\n"
+            . "• صفحه‌ی انتخاب کانفیگ (حالت ۲) اگه یه کانفیگ اسم نداشت، کلاً فرستاده نمی‌شد؛ حالا اون کانفیگ با اسم پروتکلش (مثلاً TROJAN 2) نشون داده می‌شه.\n"
+            . "• دکمه‌ی کانفیگی که دیگه توی سرویس نیست (صفحه‌ی قدیمی بعد از تغییر لینک) حالا پیام می‌ده، به‌جای اینکه بچرخه و هیچی نفرسته. متنش توی 🎨 ← 🛍 قابل ویرایشه.\n"
+            . "• اشتراک ساعتی با کیف پول خیلی بزرگ و قیمت خیلی کم ساخته نمی‌شد؛ درست شد.</blockquote>",
+        'en' => "<blockquote>📌 <b>Config display for my services, custom volume and hourly</b>\n"
+            . "Like buy and test account, these three now let you pick mode 1 or 2 and the QR per panel and per language. In 🛍 my services, for example, «دریافت کانفیگ» sends each config on its own (with its QR) in mode 1 and opens the config page in mode 2; «تغییر لینک» does the same. In ⏱ hourly, mode 1 is the service screen followed by each config, mode 2 the config page. 🧩 custom volume no longer follows the purchase's mode and has its own. Buttons and texts are shared with «خرید» (marked 🔗).\n"
+            . "Default: mode 1 ✅ (note: «دریافت کانفیگ» in 🛍 always showed the config page before; pick mode 2 to keep that.)\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ 🛍 پیام‌ها و ظاهر سرویس‌های من → «📌 نحوه‌ی نمایش کانفیگ (دریافت کانفیگ و تغییر لینک)»\n"
+            . "   or 🛒 پیام‌ها و ظاهر مراحل خرید → 🧩 حجم دلخواه → «📌 نحوه‌ی نمایش کانفیگ (حجم دلخواه)»\n"
+            . "   or ⏱ پیام و دکمه‌های اکانت ساعتی → «📌 نحوه‌ی نمایش کانفیگ (اشتراک ساعتی)»\n"
+            . "3️⃣ Pick the panel, then mode 1 or 2 and the QR.\n"
+            . "🌐 Web panel: Service messages and buttons → Config delivery → the «My services», «Custom volume» or «Hourly plan» tab.</blockquote>\n\n"
+            . "<blockquote>🧾 <b>Each config's name above it, in a quote</b>\n"
+            . "In mode 1 (and on «دریافت کانفیگ» / «دریافت همه»), every config comes as its name in a quote, a blank line, then the config itself. For example «🇳🇱 Netherlands» in a quote with vless://… under it. A config with no name comes without the quote. The layout of this message can be edited per language ({name} and {config}).\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات → 🛍 پیام‌ها و ظاهر سرویس‌های من\n"
+            . "2️⃣ «🧾 پیام هر کانفیگ (اسم کانفیگ و خود کانفیگ)»\n"
+            . "🌐 Web panel: Bot Texts → this message.</blockquote>\n\n"
+            . "<blockquote>🛠 <b>Fixes</b>\n"
+            . "• «♻️ تمدید، حجم اضافه، انتقال، لوکیشن و ...» in 🎨 → 🛍 would not open (Telegram refused a page with that many buttons). It is now a list of sections, each on its own page.\n"
+            . "• «⚙️ وضعیت قابلیت ها پنل» has a «🔙 بازگشت به منوی قبل» button.\n"
+            . "• The config page (mode 2) was not sent at all when one config had no name; that config is now shown by its protocol (for example TROJAN 2).\n"
+            . "• Tapping a config that is no longer in the service (an old page after a link change) now says so instead of spinning and sending nothing. Its text can be edited in 🎨 → 🛍.\n"
+            . "• An hourly subscription could not be made with a very large wallet and a very low price; fixed.</blockquote>",
+    ],
 ];

@@ -12541,7 +12541,7 @@ if (!function_exists('config_delivery_view_save')) {
                 }
             }
         }
-        foreach (['purchase', 'usertest', 'affrw', 'payg'] as $k) {
+        foreach (config_delivery_kinds() as $k) {
             if (isset($view[$k]) && empty($view[$k])) {
                 unset($view[$k]);
             }
@@ -12558,6 +12558,16 @@ if (!function_exists('config_delivery_view_save')) {
             $map[$lang] = $view;
         }
         update("setting", "configDeliveryMode", json_encode($map, JSON_UNESCAPED_UNICODE), null, null);
+    }
+}
+if (!function_exists('config_delivery_kinds')) {
+    // every place a config is handed over, each with its own mode and QR per
+    // panel and language: a purchase, a test account, a 🎁 referral gift,
+    // «دریافت کانفیگ» / «تغییر لینک» in 🛍 سرویس‌های من ('svc'), a 🧩 حجم
+    // دلخواه purchase ('cvol') and a ⏱ اشتراک ساعتی ('payg')
+    function config_delivery_kinds()
+    {
+        return ['purchase', 'usertest', 'affrw', 'svc', 'cvol', 'payg'];
     }
 }
 if (!function_exists('config_delivery_mode')) {
@@ -12615,7 +12625,7 @@ if (!function_exists('config_delivery_panel_reset')) {
     function config_delivery_panel_reset($codePanel, $kind = null, $lang = 'fa')
     {
         $view = config_delivery_view($lang);
-        $kinds = ($kind === null) ? ['purchase', 'usertest', 'affrw'] : [$kind];
+        $kinds = ($kind === null) ? config_delivery_kinds() : [$kind];
         foreach ($kinds as $k) {
             unset($view[$k][$codePanel], $view['qroff'][$k][$codePanel]);
         }
@@ -12629,7 +12639,12 @@ if (!function_exists('config_delivery_touched')) {
         if ($kind !== null) {
             return !empty($view[$kind]);
         }
-        return !empty($view['purchase']) || !empty($view['usertest']) || !empty($view['affrw']);
+        foreach (config_delivery_kinds() as $k) {
+            if (!empty($view[$k])) {
+                return true;
+            }
+        }
+        return false;
     }
 }
 if (!function_exists('config_delivery_mode_fa')) {
@@ -12647,6 +12662,11 @@ if (!function_exists('config_delivery_back_cb')) {
         if ($origin === 'r') {
             return "bt_group|{$lang}|referral";
         }
+        // 🛍 سرویس‌های من, 🧩 حجم دلخواه, ⏱ اشتراک ساعتی: their own 🎨 groups
+        $own = ['s' => 'myservices', 'c' => 'cvol', 'h' => 'payg'];
+        if (isset($own[$origin])) {
+            return "bt_group|{$lang}|{$own[$origin]}";
+        }
         return ($origin === 'u')
             ? "bt_edit|{$lang}|users.usertest.selectUsernamePrompt"
             : "bt_group|{$lang}|buyflow";
@@ -12657,11 +12677,17 @@ if (!function_exists('config_delivery_origin_kind')) {
     // account, 'r' the 🎁 referral gift, anything else a purchase
     function config_delivery_origin_kind($origin)
     {
-        return ['u' => 'usertest', 'r' => 'affrw'][$origin] ?? 'purchase';
+        return ['u' => 'usertest', 'r' => 'affrw', 's' => 'svc', 'c' => 'cvol', 'h' => 'payg'][$origin] ?? 'purchase';
     }
     function config_delivery_kind_label($kind)
     {
-        return ['usertest' => 'اکانت تست', 'affrw' => 'هدیه‌ی دعوت'][$kind] ?? 'خرید';
+        return ['usertest' => 'اکانت تست', 'affrw' => 'هدیه‌ی دعوت', 'svc' => 'دریافت کانفیگ در سرویس‌های من', 'cvol' => 'خرید حجم دلخواه', 'payg' => 'خرید اشتراک ساعتی'][$kind] ?? 'خرید';
+    }
+    // the kinds whose texts and config buttons are a purchase's: the screens
+    // say so, since a change there is a change for the purchase too
+    function config_delivery_shares_buy($kind)
+    {
+        return in_array($kind, ['svc', 'cvol', 'payg'], true);
     }
 }
 if (!function_exists('config_delivery_panels_payload')) {
@@ -12674,7 +12700,13 @@ if (!function_exists('config_delivery_panels_payload')) {
             $panels = [];
         }
         $info = "📌 <b>نحوه‌ی نمایش کانفیگ (هنگام {$kindLabel})</b>" . mainmenu_tab_note($lang) . "\n➖➖➖➖➖➖➖➖➖➖\n";
-        $info .= "تعیین می‌کنه وقتی کاربر " . (['usertest' => 'اکانت تست می‌گیره', 'affrw' => 'کانفیگ هدیه‌ی دعوت می‌گیره'][$kind] ?? 'سرویس می‌خره') . "، بعد از تحویل چی ببینه.\n";
+        $info .= "تعیین می‌کنه وقتی کاربر " . ([
+            'usertest' => 'اکانت تست می‌گیره',
+            'affrw' => 'کانفیگ هدیه‌ی دعوت می‌گیره',
+            'svc' => 'توی «🛍 سرویس‌های من» دکمه‌ی «دریافت کانفیگ» رو می‌زنه یا لینکش رو عوض می‌کنه',
+            'cvol' => 'سرویس با 🧩 حجم دلخواه می‌خره',
+            'payg' => '⏱ اشتراک ساعتی می‌گیره',
+        ][$kind] ?? 'سرویس می‌خره') . "، کانفیگ‌ها چطور بهش نشون داده بشن.\n";
         $info .= "برای هر پنل و هر زبان جداست - کاربر، تنظیم زبان خودش رو می‌گیره.\n";
         if ($kind === 'affrw') {
             $rwPanel = affrw_panel(affrw_cfg($lang));
@@ -12708,19 +12740,37 @@ if (!function_exists('config_delivery_panel_payload')) {
         $cur = config_delivery_mode($kind, $codePanel, $lang);
         $info = "🖥 <b>پنل: " . htmlspecialchars((string) $name, ENT_QUOTES) . "</b>" . mainmenu_tab_note($lang) . "\n";
         $info .= "📌 نحوه‌ی نمایش کانفیگ (هنگام {$kindLabel})\n➖➖➖➖➖➖➖➖➖➖\n";
-        $info .= "بعد از اینکه سرویس تحویل داده شد، کاربر چی ببینه؟\n\n";
-        $info .= "🔹 <b>حالت ۱ — فقط پیام کامل</b>\n";
-        $info .= "مشخصات سرویس (نام، لوکیشن، مدت، حجم) و لینک اشتراک، توی یک پیام.\n";
-        $info .= "با «ارسال کانفیگ» این پنل روشن، بعدش هر کانفیگ جدا توی پیام خودش میاد - با QR خودش اگه QR روشن باشه، مثل «دریافت کانفیگ».\n\n";
-        $info .= "🔹 <b>حالت ۲ — فقط صفحه‌ی کانفیگ</b>\n";
-        $info .= "به‌جای پیام کامل، یه پیام با دکمه‌های انتخاب کانفیگ. بدون QR.\n";
-        $info .= "مناسب سرویس‌هایی که چند تا کانفیگ دارن.\n";
+        if ($kind === 'svc') {
+            $info .= "وقتی مشتری توی «🛍 سرویس‌های من» دکمه‌ی «دریافت کانفیگ» رو می‌زنه (یا بعد از «تغییر لینک»)، کانفیگ‌ها چطور بیان؟\n\n";
+            $info .= "🔹 <b>حالت ۱ — هر کانفیگ جدا</b>\n";
+            $info .= "هر کانفیگ توی پیام خودش میاد: اسم کانفیگ بالاش توی نقل‌قول، با QR خودش اگه QR روشن باشه. بعد از «تغییر لینک» اول پیام نتیجه، بعد کانفیگ‌های تازه.\n\n";
+            $info .= "🔹 <b>حالت ۲ — صفحه‌ی کانفیگ</b>\n";
+            $info .= "یه صفحه با دکمه‌ی هر کانفیگ و «دریافت همه»؛ مشتری خودش انتخاب می‌کنه (قبل از این آپدیت همیشه همین بود).\n";
+        } elseif ($kind === 'payg') {
+            $info .= "بعد از اینکه اشتراک ساعتی ساخته شد، کاربر چی ببینه؟\n\n";
+            $info .= "🔹 <b>حالت ۱ — صفحه‌ی سرویس</b>\n";
+            $info .= "صفحه‌ی سرویس ساعتی (وضعیت، هزینه، QR لینک اشتراک و دکمه‌ها). با «ارسال کانفیگ» این پنل روشن، بعدش هر کانفیگ جدا توی پیام خودش میاد.\n\n";
+            $info .= "🔹 <b>حالت ۲ — فقط صفحه‌ی کانفیگ</b>\n";
+            $info .= "به‌جای صفحه‌ی سرویس، یه پیام با دکمه‌های انتخاب کانفیگ. بدون QR. صفحه‌ی سرویس همیشه توی «🛍 سرویس‌های من» هست.\n";
+        } else {
+            $info .= "بعد از اینکه سرویس تحویل داده شد، کاربر چی ببینه؟\n\n";
+            $info .= "🔹 <b>حالت ۱ — فقط پیام کامل</b>\n";
+            $info .= "مشخصات سرویس (نام، لوکیشن، مدت، حجم) و لینک اشتراک، توی یک پیام.\n";
+            $info .= "با «ارسال کانفیگ» این پنل روشن، بعدش هر کانفیگ جدا توی پیام خودش میاد - اسمش بالاش و با QR خودش اگه QR روشن باشه، مثل «دریافت کانفیگ».\n\n";
+            $info .= "🔹 <b>حالت ۲ — فقط صفحه‌ی کانفیگ</b>\n";
+            $info .= "به‌جای پیام کامل، یه پیام با دکمه‌های انتخاب کانفیگ. بدون QR.\n";
+            $info .= "مناسب سرویس‌هایی که چند تا کانفیگ دارن.\n";
+        }
+        if (config_delivery_shares_buy($kind)) {
+            $info .= "🔗 <i>حالت و QR مال خود همین بخشه؛ متن صفحه‌ی کانفیگ و دکمه‌ها و ترتیبشون با «خرید» مشترکه.</i>\n";
+        }
         $info .= "➖➖➖➖➖➖➖➖➖➖\n";
         $info .= "الان: <b>حالت " . config_delivery_mode_fa($cur) . "</b>";
         // Mode 2 also needs the panel's own «ارسال کانفیگ» switch. Without it
         // the second message is never sent, and this screen used to show
         // "حالت ۲ ✅" anyway - so the setting looked applied and did nothing.
-        $cd_sendOn = (is_array($panel) && ($panel['config'] ?? '') === 'onconfig');
+        // («دریافت کانفیگ» in 🛍 shows the panel's configs whatever that switch says)
+        $cd_sendOn = $kind === 'svc' || (is_array($panel) && ($panel['config'] ?? '') === 'onconfig');
         if (!$cd_sendOn) {
             $info .= "\n\n⚠️ <b>«ارسال کانفیگ» این پنل خاموشه.</b>\n";
             $info .= "تا روشنش نکنی، حالت ۲ کار نمی‌کنه - به‌جای صفحه‌ی کانفیگ همون پیام کامل (حالت ۱) فرستاده می‌شه.\n";
@@ -12729,16 +12779,22 @@ if (!function_exists('config_delivery_panel_payload')) {
         $qrOn = config_delivery_qr_on($kind, $codePanel, $lang);
         if ($cur === '2') {
             $info .= "\n\n📷 <b>QR کد:</b> ❌ در حالت ۲ فرستاده نمی‌شه.";
+        } elseif ($kind === 'svc') {
+            $info .= "\n\n📷 <b>QR کد هر کانفیگ:</b> " . ($qrOn ? "روشن ✅" : "خاموش ❌") . "\n";
+            $info .= "روشن: هر کانفیگ عکس QR خودش رو داره و کانفیگ زیرش. خاموش: فقط متن کانفیگ.";
         } else {
             $info .= "\n\n📷 <b>QR کد همراه پیام:</b> " . ($qrOn ? "روشن ✅" : "خاموش ❌") . "\n";
-            $info .= "QR پیام اول، لینک اشتراک رو نشون می‌ده؛ با «ارسال کانفیگ» روشن، هر کانفیگ هم با QR خودش جدا میاد.";
+            $info .= ($kind === 'payg' ? "QR صفحه‌ی سرویس" : "QR پیام اول") . "، لینک اشتراک رو نشون می‌ده؛ با «ارسال کانفیگ» روشن، هر کانفیگ هم با QR خودش جدا میاد.";
         }
         $kb = ['inline_keyboard' => []];
+        // what each mode is called here (🛍's mode 1 has no full message, ⏱'s is its screen)
+        $cd_m1 = ['svc' => 'حالت ۱ — هر کانفیگ جدا', 'payg' => 'حالت ۱ — صفحه‌ی سرویس'][$kind] ?? 'حالت ۱ — فقط پیام کامل';
+        $cd_m2 = ['svc' => 'حالت ۲ — صفحه‌ی کانفیگ'][$kind] ?? 'حالت ۲ — فقط صفحه‌ی کانفیگ';
         $kb['inline_keyboard'][] = [
-            ['text' => ($cur === '1' ? '✅ ' : '') . 'حالت ۱ — فقط پیام کامل', 'callback_data' => "cfgdeliv|set|{$lang}|{$codePanel}|{$kind}|1|{$origin}", 'style' => $cur === '1' ? 'success' : 'primary'],
+            ['text' => ($cur === '1' ? '✅ ' : '') . $cd_m1, 'callback_data' => "cfgdeliv|set|{$lang}|{$codePanel}|{$kind}|1|{$origin}", 'style' => $cur === '1' ? 'success' : 'primary'],
         ];
         $kb['inline_keyboard'][] = [
-            ['text' => ($cur === '2' ? '✅ ' : '') . 'حالت ۲ — فقط صفحه‌ی کانفیگ' . ($cd_sendOn ? '' : ' (بی‌اثر)'), 'callback_data' => "cfgdeliv|set|{$lang}|{$codePanel}|{$kind}|2|{$origin}", 'style' => $cur === '2' ? ($cd_sendOn ? 'success' : 'danger') : 'primary'],
+            ['text' => ($cur === '2' ? '✅ ' : '') . $cd_m2 . ($cd_sendOn ? '' : ' (بی‌اثر)'), 'callback_data' => "cfgdeliv|set|{$lang}|{$codePanel}|{$kind}|2|{$origin}", 'style' => $cur === '2' ? ($cd_sendOn ? 'success' : 'danger') : 'primary'],
         ];
         $qrLabel = ($cur === '2')
             ? '📷 ارسال QR کد: خاموش (حالت ۲) ❌'
@@ -12747,9 +12803,14 @@ if (!function_exists('config_delivery_panel_payload')) {
             ['text' => $qrLabel, 'callback_data' => "cfgdeliv|qr|{$lang}|{$codePanel}|{$kind}|{$origin}", 'style' => ($qrOn && $cur !== '2') ? 'success' : 'danger'],
         ];
         $kb['inline_keyboard'][] = [['text' => bt_section_meta('cfgdeliv_edit')['label'], 'callback_data' => 'bt_sep|cfgdeliv_edit']];
-        if ($kind === 'purchase') {
-            $kb['inline_keyboard'][] = [['text' => '📝 پیام کامل (حالت ۱)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|ap", 'style' => 'primary']];
-            $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|cb", 'style' => 'primary']];
+        if ($kind === 'purchase' || $kind === 'cvol') {
+            $cd_mark = $kind === 'cvol' ? ' 🔗' : '';
+            $kb['inline_keyboard'][] = [['text' => '📝 پیام کامل (حالت ۱)' . $cd_mark, 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|ap", 'style' => 'primary']];
+            $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲)' . $cd_mark, 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|cb", 'style' => 'primary']];
+        } elseif ($kind === 'svc') {
+            $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲) 🔗', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|cs", 'style' => 'primary']];
+        } elseif ($kind === 'payg') {
+            $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲) 🔗', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|cb", 'style' => 'primary']];
         } elseif ($kind === 'affrw') {
             $kb['inline_keyboard'][] = [['text' => '📝 پیام کامل (حالت ۱)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|ar", 'style' => 'primary']];
             $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|cr", 'style' => 'primary']];
@@ -12757,7 +12818,10 @@ if (!function_exists('config_delivery_panel_payload')) {
             $kb['inline_keyboard'][] = [['text' => '📝 پیام کامل (حالت ۱)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|at", 'style' => 'primary']];
             $kb['inline_keyboard'][] = [['text' => '📝 کپشن صفحه‌ی کانفیگ (حالت ۲)', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|ct", 'style' => 'primary']];
         }
-        $kb['inline_keyboard'][] = [['text' => '🎨 دکمه‌ها و ترتیب کانفیگ‌ها (' . $kindLabel . ')', 'callback_data' => "cfgdeliv|cfgcol|{$lang}|{$codePanel}|{$origin}", 'style' => 'primary']];
+        // one message per config (mode 1): its name in a quote, then the config -
+        // one text for every place, so it says so
+        $kb['inline_keyboard'][] = [['text' => '🧾 پیام هر کانفیگ (اسم و خود کانفیگ) 🔗', 'callback_data' => "cfgdeliv|msg|{$lang}|{$codePanel}|{$origin}|ci", 'style' => 'primary']];
+        $kb['inline_keyboard'][] = [['text' => '🎨 دکمه‌ها و ترتیب کانفیگ‌ها (' . (config_delivery_shares_buy($kind) ? 'مشترک با خرید 🔗' : $kindLabel) . ')', 'callback_data' => "cfgdeliv|cfgcol|{$lang}|{$codePanel}|{$origin}", 'style' => 'primary']];
         $kb['inline_keyboard'][] = [['text' => '🔁 ریست حالت این پنل به پیش‌فرض', 'callback_data' => "cfgdeliv|rst|{$lang}|{$codePanel}|{$kind}|{$origin}", 'style' => 'danger']];
         $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به لیست پنل‌ها', 'callback_data' => "cfgdeliv|list|{$lang}|{$origin}", 'style' => 'danger']];
         $kb['inline_keyboard'][] = [['text' => '❌ بستن', 'callback_data' => 'bt_close', 'style' => 'danger']];
@@ -14155,6 +14219,7 @@ if (!function_exists('bt_myservices_plan')) {
             'users.status.linksubCaption' => 'myservices_actions',
             'users.status.subscriptionFile' => 'myservices_actions',
             'users.status.getConfigHintBuy' => 'myservices_actions',
+            'users.status.configItem' => 'myservices_actions',
             'users.extend.invoiceCreated' => 'myservices_actions',
             'users.extend.insufficientBalanceAlert' => 'myservices_actions',
             'users.changeLink.warnchange' => 'myservices_actions',
@@ -14165,6 +14230,26 @@ if (!function_exists('bt_myservices_plan')) {
             'users.status.notConnectedCannotChangeStatus' => 'myservices_errors',
             'users.serviceNotYours' => 'myservices_errors',
         ];
+    }
+}
+if (!function_exists('bt_msmore_sections')) {
+    // the pages of «♻️ تمدید، حجم اضافه، انتقال، لوکیشن و ...», in the order
+    // its index lists them (a section not named here comes after these)
+    function bt_msmore_sections()
+    {
+        return ['ms_extendmsg', 'ms_autorenew', 'ms_extra', 'ms_linkres', 'ms_transfer', 'ms_location', 'ms_note', 'ms_onoff', 'ms_remove', 'ms_disruption', 'ms_search', 'ms_winback'];
+    }
+}
+if (!function_exists('bt_item_page')) {
+    // the 🎨 page a registry item is listed on (what its 🔙 goes back to):
+    // its group, or for ♻️'s messages the page of their section
+    function bt_item_page(array $item)
+    {
+        $group = (string) ($item['group'] ?? '');
+        if ($group === 'msmore' && (string) ($item['section'] ?? '') !== '') {
+            return 'msmore:' . $item['section'];
+        }
+        return $group;
     }
 }
 if (!function_exists('bt_section_meta')) {
@@ -20350,7 +20435,8 @@ if (!function_exists('cfgcol_back_set')) {
     // actions on them, which only redraw the same screen
     function bt_origin_is_screen($data)
     {
-        return (bool) preg_match('/^(bt_group\|[a-z]{2}\|\w+$|bt_edit\||gbs\|hub\||btact\|cfgcolbuy\||btact\|cfgcol\||topupgw:[a-z]{2}:[a-z0-9]+$|topupgwlist:|topupset:|cfgdeliv\|(list|p)\||volpct\|(hub|sec)\||(status|buy|test|ref)btn\|list\||bt_btnsettings\||btnset_open:|chnbtn_hub:|help_lang:|bt_lang:|btact\|back\|)/', (string) $data);
+        // (a ♻️ page is "msmore:<section>")
+        return (bool) preg_match('/^(bt_group\|[a-z]{2}\|[\w:]+$|bt_edit\||gbs\|hub\||btact\|cfgcolbuy\||btact\|cfgcol\||topupgw:[a-z]{2}:[a-z0-9]+$|topupgwlist:|topupset:|cfgdeliv\|(list|p)\||volpct\|(hub|sec)\||(status|buy|test|ref)btn\|list\||bt_btnsettings\||btnset_open:|chnbtn_hub:|help_lang:|bt_lang:|btact\|back\|)/', (string) $data);
     }
     // the screens that go back the way they were opened
     function bt_origin_is_target($data)
@@ -23770,13 +23856,20 @@ function sendMessageService($panel_info, $config, $sub_link, $username_service, 
         }
     }
     $configCount = is_array($config) ? count($config) : 0;
+    // 📌 the mode and QR of this delivery: a 🧩 حجم دلخواه purchase has its
+    // own (the rest of it - buttons, texts - is a purchase's)
+    $cdKind = $kind;
+    if ($kind === 'purchase' && function_exists('cvol_invoice_is_custom')
+        && cvol_invoice_is_custom(select("invoice", "*", "id_invoice", $invoice_id, "select"))) {
+        $cdKind = 'cvol';
+    }
     // Mode 2 is the config page INSTEAD of the full message, not as well as it
     // (it used to send both, which read as "mode 1 is still on"). It needs the
     // panel's «ارسال کانفیگ» and at least one config; without them there is no
     // page to show, so the customer gets the full message (mode 1) instead of
     // nothing. No QR either way in mode 2.
     if ($panel_info['config'] == "onconfig" && $configCount > 0
-        && config_delivery_mode($kind, $panel_info['code_panel'] ?? null, $sms_lang) === "2") {
+        && config_delivery_mode($cdKind, $panel_info['code_panel'] ?? null, $sms_lang) === "2") {
         $cd_hintKey = ['usertest' => 'textbot.getConfigHintTest', 'affrw' => 'users.affiliates.rewardConfigHint'][$kind] ?? 'textbot.getConfigHintBuy';
         // an admin can be the one approving a 🎁 gift, so it is worded in the
         // recipient's language rather than the reader's
@@ -23842,7 +23935,7 @@ function sendMessageService($panel_info, $config, $sub_link, $username_service, 
         if ($cfgLinks) {
             $caption = service_caption_without_configs($caption, $cfgLinks);
         }
-        $qrOn = config_delivery_qr_on($kind, $panel_info['code_panel'] ?? null, $sms_lang);
+        $qrOn = config_delivery_qr_on($cdKind, $panel_info['code_panel'] ?? null, $sms_lang);
         // The first message's QR is the subscription link, which covers every
         // config; the configs bring their own.
         $out_put_qrcode = $panel_info['sublink'] == "onsublink" ? (string) $sub_link : "";
@@ -23876,7 +23969,7 @@ function sendMessageService($panel_info, $config, $sub_link, $username_service, 
             $sendFull($caption);
         }
         foreach ($cfgLinks as $i => $link) {
-            config_send_one($user_id, $link, $qrOn, $image, "{$user_id}{$invoice_id}_{$i}.png");
+            config_send_one($user_id, $link, $qrOn, $image, "{$user_id}{$invoice_id}_{$i}.png", $sms_lang);
         }
     }
 }
@@ -23893,13 +23986,64 @@ if (!function_exists('service_caption_without_configs')) {
         return rtrim($out);
     }
 }
+if (!function_exists('config_link_name')) {
+    // the name a config carries: a vmess link's "ps", any other link's #fragment
+    // ('' when it has none)
+    function config_link_name($link)
+    {
+        $link = trim((string) $link);
+        if (stripos($link, 'vmess://') === 0) {
+            $raw = substr($link, 8);
+            $json = json_decode((string) base64_decode(strtr($raw, '-_', '+/') . str_repeat('=', (4 - strlen($raw) % 4) % 4), true), true);
+            if (is_array($json) && isset($json['ps']) && is_string($json['ps'])) {
+                return trim($json['ps']);
+            }
+        }
+        $hash = strpos($link, '#');
+        if ($hash !== false) {
+            // urldecode, as the config page always read it (a "+" is a space)
+            return trim(urldecode(substr($link, $hash + 1)));
+        }
+        // a link whose whole body is base64 (an old ss://) has its #name inside
+        $body = explode('://', $link, 2)[1] ?? '';
+        if ($body !== '' && isBase64($body)) {
+            $dec = (string) base64_decode($body);
+            $hash = strpos($dec, '#');
+            return $hash === false ? '' : trim(urldecode(substr($dec, $hash + 1)));
+        }
+        return '';
+    }
+}
+if (!function_exists('config_item_text')) {
+    // 🧾 the message of one config, in the receiver's language and 🎨 text
+    // (users.status.configItem): its name in a quote, a blank line, the config.
+    // A config with no name has no quote, rather than an empty one. Both are
+    // escaped: a link's "&" is HTML to Telegram.
+    function config_item_text($link, $lang)
+    {
+        $tpl = (string) (lang_tab_texts($lang)['users']['status']['configItem'] ?? '');
+        if (trim($tpl) === '' || strpos($tpl, '{config}') === false) {
+            $tpl = "<blockquote>{name}</blockquote>\n\n<code>{config}</code>";
+        }
+        $name = config_link_name($link);
+        $text = strtr($tpl, ['{name}' => htmlspecialchars($name, ENT_NOQUOTES, 'UTF-8'), '{config}' => htmlspecialchars((string) $link, ENT_NOQUOTES, 'UTF-8')]);
+        if ($name === '') {
+            $text = preg_replace('~<blockquote[^>]*>\s*</blockquote>~u', '', $text);
+        }
+        return trim($text);
+    }
+}
 if (!function_exists('config_send_one')) {
     // One config on a message of its own: a photo of its QR on $image with the
-    // link under it, exactly as 🛍's «دریافت کانفیگ» sends one - or the link
-    // alone, with the QR off or when the photo cannot be made or sent.
-    function config_send_one($chatId, $link, $withQr, $image, $file)
+    // text under it, exactly as 🛍's «دریافت کانفیگ» sends one - or the text
+    // alone, with the QR off or when the photo cannot be made or sent. The text
+    // is 🧾 its name in a quote and the config (config_item_text()).
+    function config_send_one($chatId, $link, $withQr, $image, $file, $lang = null)
     {
-        $caption = "<code>{$link}</code>";
+        if ($lang === null) {
+            $lang = (string) (select("user", "lang", "id", $chatId, "select")['lang'] ?? 'fa') ?: 'fa';
+        }
+        $caption = config_item_text($link, $lang);
         if ($withQr) {
             try {
                 $qrCode = createqrcode($link);

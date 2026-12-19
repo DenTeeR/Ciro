@@ -1754,6 +1754,10 @@ You can see and manage it in «🛍 My services».',
 
 ⏳ Service duration: {time} hours
 🗜 Service volume: {volume} MB',
+                        'configItem' => '<blockquote>{name}</blockquote>
+
+<code>{config}</code>',
+                        'configGone' => '♻️ This config is no longer in your service (its link may have changed). Open the configs page again.',
                         'linksubCaption' => '🔗 Subscription link
 
 <code>{link}</code>',
@@ -5424,7 +5428,15 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'svcKindBuy' => 'Purchase',
                 'svcKindTest' => 'Test account',
                 'svcKindReward' => 'Invite reward',
+                'svcKindSvc' => 'My services',
+                'svcKindCvol' => 'Custom volume',
+                'svcKindPayg' => 'Hourly plan',
+                'svcKindSvcHint' => 'When the customer taps «Get config» in «My services» or changes the link. Mode 1: each config on its own, its name quoted above it (with a QR when on). Mode 2: the config page with buttons, as before.',
+                'svcKindPaygHint' => 'After an hourly plan is made. Mode 1: the hourly service screen, then each config on its own (with the panel\'s «Send config»). Mode 2: the config page instead of the service screen.',
+                'svcSharedBuy' => 'The mode and QR belong to this place; the buttons and order below are shared with «Purchase».',
                 'svcMode1' => 'Mode 1 — full message',
+                'svcMode1Svc' => 'Mode 1 — each config on its own',
+                'svcMode1Payg' => 'Mode 1 — service screen',
                 'svcMode2' => 'Mode 2 — config page',
                 'svcMode2Off' => 'Send config is off for this panel; mode 2 does nothing',
                 'svcElements' => 'Config page buttons and columns',

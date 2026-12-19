@@ -1239,6 +1239,9 @@ if (!function_exists('bottext_item_menu_payload')) {
         if ($bt_key === 'users.status.getConfigHintBuy') {
             $bt_extra_note = "\nℹ️ این پیام بعد از دریافت کانفیگِ یک سرویسِ خریداری‌شده (نه اکانت تست) نشون داده می‌شه - جدا و مستقل از پیام مشابه اکانت تست.\n💡 توکن‌های قابل استفاده تو متن: <code>{time}</code> (مدت زمان سرویس) و <code>{volume}</code> (حجم سرویس).\n💡 ترتیب و رنگ دکمه‌های زیرش از دکمه‌ی پایین همین صفحه قابل تنظیمه (مستقل از اکانت تست).\n";
         }
+        if ($bt_key === 'users.status.configItem') {
+            $bt_extra_note = "\nℹ️ پیامی که هر کانفیگ جدا باهاش فرستاده می‌شه (زیر عکس QR، یا تنها وقتی QR خاموشه): حالت ۱ «📌 نحوه‌ی نمایش کانفیگ»، دکمه‌های کانفیگ توی صفحه‌ی کانفیگ و «دریافت همه».\n🔗 مشترک بین همه‌ی بخش‌ها: خرید، اکانت تست، هدیه‌ی دعوت، حجم دلخواه، اشتراک ساعتی و سرویس‌های من.\n💡 پیش‌فرض: اسم کانفیگ توی نقل‌قول، یه خط فاصله، بعد خود کانفیگ.\n";
+        }
         if ($bt_key === 'keyboard.infoRefreshed') {
             $bt_extra_note = "\nℹ️ این متن به‌صورت یه پاپ‌آپ کوچیک (Alert) نشون داده می‌شه، نه یه پیام معمولی - وقتی کاربر داخل جزئیات سرویس روی «♻️ بروزرسانی اطلاعات» بزنه.\n";
         }
@@ -1309,7 +1312,7 @@ if (!function_exists('bottext_item_menu_payload')) {
         foreach (($textbotlang['bottext']['items'] ?? []) as $bt_it) {
             if (($bt_it['key'] ?? '') === $bt_key) {
                 $bt_label = $bt_it['label'];
-                $bt_item_group = $bt_it['group'] ?? '';
+                $bt_item_group = bt_item_page($bt_it);
                 break;
             }
         }
@@ -4862,8 +4865,11 @@ if (!function_exists('panel_feature_keyboard')) {
         $tst_label = $textbotlang['keyboard']['showTestAccount'] . ($tst_ready ? '' : ' — ⚙️ اینباند تنظیم نشده');
         $rows[] = [$btn($panel['TestAccount'] == 'ONTestAccount', $tst_label, "editpanel-statustest-{$panel['TestAccount']}-{$code}")];
         $rows[] = [['text' => $textbotlang['keyboard']['autoDeleteExpiredTest'], 'callback_data' => "editpanel-delusertestmenu-x-{$code}"]];
+        // 🔙 one step back, to the panel menu this screen was opened from
+        $back = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => 'pfs_back', 'style' => 'danger']];
         // ibsng / mikrotik support only the three toggles above
         if (in_array($type, ["ibsng", "mikrotik"], true)) {
+            $rows[] = $back;
             return $rows;
         }
         $rows[] = [$btn($panel['status_extend'] == 'on_extend', $textbotlang['keyboard']['renewalStatus'], "editpanel-stautsextend-{$panel['status_extend']}-{$code}")];
@@ -4888,6 +4894,7 @@ if (!function_exists('panel_feature_keyboard')) {
             $rows[] = [$btn($cv_on, $textbotlang['Admin']['Cvol']['btn'], "editpanel-cvol-" . ($cv_on ? '1' : '0') . "-{$code}")];
             $rows[] = [['text' => $textbotlang['Admin']['Cvol']['featureSettingsBtn'], 'callback_data' => "cvh|{$code}|m|f", 'style' => 'primary']];
         }
+        $rows[] = $back;
         return $rows;
     }
 }
@@ -7295,24 +7302,25 @@ if (preg_match('/^cfgcolbtrw-(getfirst|namefirst)-([a-z]{2})$/', $datain, $cc_m)
     Editmessagetext($from_id, $message_id, $cc_info, $cc_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|msg\|([a-z]{2})\|([^|]+)\|([bur])\|(ap|at|cb|ct|ar|cr)$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
-    $cd_keyMap = ['ap' => 'textbot.afterPay', 'at' => 'textbot.afterText', 'cb' => 'textbot.getConfigHintBuy', 'ct' => 'textbot.getConfigHintTest', 'ar' => 'users.affiliates.rewardAfterPay', 'cr' => 'users.affiliates.rewardConfigHint'];
+if (preg_match('/^cfgdeliv\|msg\|([a-z]{2})\|([^|]+)\|([burshc])\|(ap|at|cb|ct|ar|cr|cs|ci)$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+    // cs: the config page of «دریافت کانفیگ» in 🛍; ci: the message of one config (mode 1)
+    $cd_keyMap = ['ap' => 'textbot.afterPay', 'at' => 'textbot.afterText', 'cb' => 'textbot.getConfigHintBuy', 'ct' => 'textbot.getConfigHintTest', 'ar' => 'users.affiliates.rewardAfterPay', 'cr' => 'users.affiliates.rewardConfigHint', 'cs' => 'users.status.getConfigHintBuy', 'ci' => 'users.status.configItem'];
     $cd_back = "cfgdeliv|p|{$cd_m[1]}|{$cd_m[2]}|{$cd_m[3]}";
     list($cd_text, $cd_kb) = bottext_item_menu_payload($cd_keyMap[$cd_m[4]], $cd_m[1], $textbotlang, $cd_back);
     Editmessagetext($from_id, $message_id, $cd_text, $cd_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|list\|([a-z]{2})\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|list\|([a-z]{2})\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     list($cd_text, $cd_kb) = config_delivery_panels_payload($cd_m[1], $cd_m[2]);
     Editmessagetext($from_id, $message_id, $cd_text, $cd_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|p\|([a-z]{2})\|([^|]+)\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|p\|([a-z]{2})\|([^|]+)\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     list($cd_text, $cd_kb) = config_delivery_panel_payload($cd_m[1], $cd_m[2], $cd_m[3]);
     Editmessagetext($from_id, $message_id, $cd_text, $cd_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|set\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw)\|(1|2)\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|set\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw|svc|cvol|payg)\|(1|2)\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     config_delivery_set_mode($cd_m[3], $cd_m[2], $cd_m[4], $cd_m[1]);
     list($cd_text, $cd_kb) = config_delivery_panel_payload($cd_m[1], $cd_m[2], $cd_m[5]);
     Editmessagetext($from_id, $message_id, $cd_text, $cd_kb, 'HTML');
@@ -7331,7 +7339,7 @@ if (preg_match('/^admperm\|(open|test|buy|affrw)\|([a-z]{2})$/', $datain, $ap_m)
     Editmessagetext($from_id, $message_id, $ap_text, $ap_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|qr\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw)\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|qr\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw|svc|cvol|payg)\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     // mode 2 sends the config page only - there is no message for a QR to ride
     // on, so it cannot be switched on there (only off, if an old setting has it)
     if (config_delivery_mode($cd_m[3], $cd_m[2], $cd_m[1]) === '2' && !config_delivery_qr_on($cd_m[3], $cd_m[2], $cd_m[1])) {
@@ -7348,7 +7356,7 @@ if (preg_match('/^cfgdeliv\|qr\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw)\|
     Editmessagetext($from_id, $message_id, $cd_text, $cd_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|rst\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw)\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|rst\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw|svc|cvol|payg)\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     config_delivery_panel_reset($cd_m[2], $cd_m[3], $cd_m[1]);
     list($cd_text, $cd_kb) = config_delivery_panel_payload($cd_m[1], $cd_m[2], $cd_m[4]);
     // names the mode the reset actually restores - config_delivery_default_mode()
@@ -7357,7 +7365,7 @@ if (preg_match('/^cfgdeliv\|rst\|([a-z]{2})\|([^|]+)\|(purchase|usertest|affrw)\
     Editmessagetext($from_id, $message_id, "🔁 این پنل به حالت پیش‌فرض (حالت " . config_delivery_mode_fa(config_delivery_default_mode()) . "، QR کد روشن) برگشت.\n\n" . $cd_text, $cd_kb, 'HTML');
     return;
 }
-if (preg_match('/^cfgdeliv\|cfgcol\|([a-z]{2})\|([^|]+)\|([bur])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
+if (preg_match('/^cfgdeliv\|cfgcol\|([a-z]{2})\|([^|]+)\|([burshc])$/', $datain, $cd_m) && $adminrulecheck['rule'] == "administrator") {
     // the flow this screen belongs to: test account ('u'), 🎁 gift ('r') or purchase
     $cd_colKind = ['u' => 'usertest', 'r' => 'affrw'][$cd_m[3]] ?? 'buy';
     cfgcol_back_set($from_id, $cd_colKind, "cfgdeliv|p|{$cd_m[1]}|{$cd_m[2]}|{$cd_m[3]}");
@@ -9525,6 +9533,8 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
         $bt_prompt .= "• آیدی عددی: <code>{userid}</code>";
     }
     $bt_serviceGuides = [
+        'users.status.configItem' => "• اسم کانفیگ (از خود کانفیگ؛ اگه اسم نداشته باشه نقل‌قولش حذف می‌شه): <code>{name}</code>\n"
+            . "• خود کانفیگ: <code>{config}</code>",
         'users.status.infoFull' => "• نام کاربری سرویس: <code>{username}</code>\n"
             . "• وضعیت اشتراک: <code>{status}</code>\n"
             . "• حجم کل: <code>{traffic}</code>\n"
@@ -21556,6 +21566,24 @@ if ($datain == "linkappsetting") {
     $pm_panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
     $pm_kb = $panel_menu_top[$pm_panel['type'] ?? ''] ?? $panel_menu_top['marzban'];
     sendmessage($from_id, sprintf($textbotlang['Admin']['PanelMenu']['panelCaption'], htmlspecialchars((string) ($pm_panel['name_panel'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')), $pm_kb, 'HTML');
+} elseif ($datain === 'pfs_back' && $adminrulecheck['rule'] == "administrator") {
+    // ⚙️ وضعیت قابلیت‌های پنل's 🔙: the panel menu it was opened from (the
+    // part of it the admin was in, or its top). A new message - a keyboard
+    // under the text box cannot be put on this one - and this one goes.
+    deletemessage($from_id, $message_id);
+    $pm_panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+    $pm_sub = (string) ($user['panel_submenu'] ?? '');
+    $pm_kb = null;
+    if ($pm_sub !== '') {
+        $pm_flat = $panel_menu_flat[$pm_panel['type'] ?? ''] ?? $panel_menu_flat['marzban'];
+        $pm_kb = panel_menu_submenu_json($pm_flat, $pm_sub, $textbotlang);
+    }
+    if ($pm_kb !== null) {
+        sendmessage($from_id, sprintf($textbotlang['Admin']['PanelMenu']['submenuCaption'], $pm_sub), $pm_kb, 'HTML');
+    } else {
+        $pm_kb = $panel_menu_top[$pm_panel['type'] ?? ''] ?? $panel_menu_top['marzban'];
+        sendmessage($from_id, sprintf($textbotlang['Admin']['PanelMenu']['panelCaption'], htmlspecialchars((string) ($pm_panel['name_panel'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')), $pm_kb, 'HTML');
+    }
 } elseif ($text == $textbotlang['keyboard']['panelFeatureStatus'] && $adminrulecheck['rule'] == "administrator") {
     $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
     if (!in_array($panel['subvip'], ['offsubvip', 'onsubvip'])) {

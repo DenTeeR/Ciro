@@ -1790,6 +1790,22 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             '{volume}' => $nameloc['Volume'] ?? '',
         ]);
     }
+    // 📌 نحوه‌ی نمایش کانفیگ (🛍 سرویس‌های من), per panel: mode 1 sends every
+    // config on a message of its own (🧾 its name in a quote, its QR when on),
+    // under the service screen, which stays; mode 2 is the config page
+    $cc_panel = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+    $cc_lang = $user['lang'] ?? 'fa';
+    $cc_links = array_values(array_filter(array_map(fn($c) => trim((string) $c), $DataUserOut['links']), 'strlen'));
+    if ($cc_links && config_delivery_mode('svc', $cc_panel['code_panel'] ?? null, $cc_lang) === '1') {
+        if (!empty($callback_query_id)) {
+            telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id]);
+        }
+        $cc_qr = config_delivery_qr_on('svc', $cc_panel['code_panel'] ?? null, $cc_lang);
+        foreach ($cc_links as $cc_i => $cc_link) {
+            config_send_one($from_id, $cc_link, $cc_qr, 'images.jpg', "{$from_id}{$nameloc['id_invoice']}_c{$cc_i}.png", $cc_lang);
+        }
+        return;
+    }
     Editmessagetext($from_id, $message_id, $cc_hintText, keyboard_config($DataUserOut['links'], $nameloc['id_invoice'], true, $cc_kind));
 } elseif (preg_match('/configget_(.*)_(.*)/', $datain, $dataget)) {
     $id_invoice = $dataget[1];
@@ -1810,36 +1826,19 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
         sendmessage($from_id, $textbotlang['users']['status']['error'], null, 'html');
         return;
     }
-    $config = "";
-    if ($dataget[2] == "1520") {
-        for ($i = 0; $i < count($DataUserOut['links']); ++$i) {
-            $randomString = bin2hex(random_bytes(3));
-            $urlimage = "$from_id$randomString.png";
-            $qrCode = createqrcode($DataUserOut['links'][$i]);
-            file_put_contents($urlimage, $qrCode->getString());
-            addBackgroundImage($urlimage, $qrCode, 'images.jpg');
-            telegram('sendphoto', [
-                'chat_id' => $from_id,
-                'photo' => new CURLFile($urlimage),
-                'caption' => "<code>{$DataUserOut['links'][$i]}</code>",
-                'parse_mode' => "HTML",
-            ]);
-            unlink($urlimage);
-        }
+    // each config with its QR, 🧾 its name in a quote above it (config_send_one)
+    $cg_links = is_array($DataUserOut['links'] ?? null) ? array_values($DataUserOut['links']) : [];
+    $cg_pick = $dataget[2] == "1520" ? $cg_links : (isset($cg_links[(int) $dataget[2]]) ? [$cg_links[(int) $dataget[2]]] : []);
+    // a config page from before the link changed can name a config that is
+    // gone: said so, rather than a button that spins and sends nothing
+    if (!$cg_pick) {
+        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'show_alert' => true,
+            'text' => mb_substr(strip_tags(bottext_resolve_key('users.status.configGone', $user['lang'] ?? 'fa')), 0, 200)]);
         return;
     }
-    $randomString = bin2hex(random_bytes(3));
-    $urlimage = "$from_id$randomString.png";
-    $qrCode = createqrcode($DataUserOut['links'][$dataget[2]]);
-    file_put_contents($urlimage, $qrCode->getString());
-    addBackgroundImage($urlimage, $qrCode, 'images.jpg');
-    telegram('sendphoto', [
-        'chat_id' => $from_id,
-        'photo' => new CURLFile($urlimage),
-        'caption' => "<code>{$DataUserOut['links'][$dataget[2]]}</code>",
-        'parse_mode' => "HTML",
-    ]);
-    unlink($urlimage);
+    foreach ($cg_pick as $cg_link) {
+        config_send_one($from_id, (string) $cg_link, true, 'images.jpg', "$from_id" . bin2hex(random_bytes(3)) . ".png", $user['lang'] ?? 'fa');
+    }
 } elseif (preg_match('/confirmaccountdisable_(\w+)/', $datain, $dataget)) {
     // 💡 itself no longer asks (it is handled before this chain); this answers
     // the confirm button of a message sent before that change
@@ -2438,7 +2437,15 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             ]
         ]
     ]);
-    if ($marzban_list_get['config'] == "onconfig") {
+    // 📌 (🛍 سرویس‌های من) mode 1: the result, then each new config on its own
+    $cl_links = is_array($DataUserOut['configs'] ?? null) ? array_values(array_filter(array_map(fn($c) => trim((string) $c), $DataUserOut['configs']), 'strlen')) : [];
+    if ($marzban_list_get['config'] == "onconfig" && $cl_links && config_delivery_mode('svc', $marzban_list_get['code_panel'] ?? null, $user['lang'] ?? 'fa') === '1') {
+        Editmessagetext($from_id, $message_id, $textconfig, $bakinfos);
+        $cl_qr = config_delivery_qr_on('svc', $marzban_list_get['code_panel'] ?? null, $user['lang'] ?? 'fa');
+        foreach ($cl_links as $cl_i => $cl_link) {
+            config_send_one($from_id, $cl_link, $cl_qr, 'images.jpg', "{$from_id}{$nameloc['id_invoice']}_l{$cl_i}.png", $user['lang'] ?? 'fa');
+        }
+    } elseif ($marzban_list_get['config'] == "onconfig") {
         Editmessagetext($from_id, $message_id, $textconfig, keyboard_config($DataUserOut['configs'], $nameloc['id_invoice'], true));
     } else {
         Editmessagetext($from_id, $message_id, $textconfig, $bakinfos);
@@ -3588,8 +3595,27 @@ if (preg_match('/^paygmk_(.+)$/', (string) $datain, $pg_m)) {
         deletemessage($from_id, $message_id);
         return;
     }
+    // 📌 نحوه‌ی نمایش کانفیگ (⏱), per panel: mode 2 is the config page in
+    // place of the screen (which stays in 🛍 سرویس‌های من); mode 1 the screen,
+    // with its QR as set, then each config on its own («ارسال کانفیگ» on)
+    $pg_panel = is_array($pg_res['panel'] ?? null) ? $pg_res['panel'] : null;
+    $pg_lang = $user['lang'] ?? 'fa';
+    $pg_code = $pg_panel['code_panel'] ?? null;
+    $pg_cfgs = (($pg_panel['config'] ?? '') === 'onconfig' && is_array($pg_res['out']['configs'] ?? null))
+        ? array_values(array_filter(array_map(fn($c) => trim((string) $c), $pg_res['out']['configs']), 'strlen'))
+        : [];
+    if ($pg_cfgs && config_delivery_mode('payg', $pg_code, $pg_lang) === '2') {
+        deletemessage($from_id, $message_id);
+        $pg_hint = bottext_resolve_key('textbot.getConfigHintBuy', $pg_lang);
+        sendmessage($from_id, $pg_hint !== '' ? $pg_hint : lang_tab_texts($pg_lang)['hardcoded']['getConfigHint'], keyboard_config($pg_cfgs, $pg_res['id_invoice'], false, 'buy', $pg_lang), 'HTML');
+        return;
+    }
+    $pg_qr = config_delivery_qr_on('payg', $pg_code, $pg_lang);
     [$pg_text, $pg_kb] = payg_service_screen($pg_new, $textbotlang, null, null, (string) ($pg_res['out']['subscription_url'] ?? ''));
-    svc_send_status_screen($from_id, $message_id, $pg_text, $pg_kb, (string) ($pg_res['out']['subscription_url'] ?? ''), true);
+    svc_send_status_screen($from_id, $message_id, $pg_text, $pg_kb, $pg_qr ? (string) ($pg_res['out']['subscription_url'] ?? '') : '', true);
+    foreach ($pg_cfgs as $pg_i => $pg_link) {
+        config_send_one($from_id, $pg_link, $pg_qr, 'images.jpg', "{$from_id}{$pg_res['id_invoice']}_h{$pg_i}.png", $pg_lang);
+    }
     return;
 }
 // the service's own buttons: 🔄 💡 ⏩ 🗑 - each for its owner only (the check

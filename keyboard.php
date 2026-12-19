@@ -2244,22 +2244,16 @@ function keyboard_config($config_split, $id_invoice, $back_active = true, $kind 
     $cc_headerName = $cc_hName['btn'];
     $keyboard_config['inline_keyboard'][] = $cc_nameFirst ? [$cc_headerName, $cc_headerConfig] : [$cc_headerConfig, $cc_headerName];
     for ($i = 0; $i < count($config_split); $i++) {
-        $config = $config_split[$i];
-        $split_config = explode("://", $config);
-        $type_prtocol = $split_config[0];
-        $split_config = $split_config[1];
-        if (isBase64($split_config)) {
-            $split_config = base64_decode($split_config);
-        }
-        if ($type_prtocol == "vmess") {
-            $split_config = json_decode($split_config, true)['ps'];
-        } elseif ($type_prtocol == "ss") {
-            $split_config = explode("#", $split_config)[1];
-        } else {
-            $split_config = explode("#", $split_config)[1];
+        $config = (string) $config_split[$i];
+        // a config with no name (no #name, a vmess without "ps") used to get a
+        // button with no text, and Telegram refused the whole page for it: it
+        // is called by its protocol and place instead (TROJAN 2)
+        $cc_name = config_link_name($config);
+        if ($cc_name === '') {
+            $cc_name = strtoupper(explode('://', $config, 2)[0] ?: 'config') . ' ' . ($i + 1);
         }
         $cc_getBtn = array_merge($cc_get['btn'], ['callback_data' => "configget_{$id_invoice}_$i"]);
-        $cc_nameBtn = ['text' => urldecode($split_config), 'callback_data' => "none"];
+        $cc_nameBtn = ['text' => $cc_name, 'callback_data' => "none"];
         $keyboard_config['inline_keyboard'][] = $cc_nameFirst ? [$cc_nameBtn, $cc_getBtn] : [$cc_getBtn, $cc_nameBtn];
 
     }
@@ -2543,8 +2537,38 @@ function keyboard_list_text($lang, $groupFilter = null)
             $keyboard_text['inline_keyboard'][] = [['text' => $textbotlang['bottext']['saLayRow'], 'callback_data' => "salay|{$lang}", 'style' => subapp_layout_changed($lang) ? 'success' : 'primary'],
                 ['text' => $textbotlang['bottext']['saLinksRow'], 'callback_data' => "salinks|{$lang}", 'style' => subapp_links($lang) ? 'success' : 'primary']];
         }
+        // ♻️'s messages (renewal, extra volume, transfer, location ...) were all
+        // on one screen: about a hundred buttons, Telegram's limit for one
+        // message, so on a real bot it refused the page. Its sections are pages
+        // of their own now: 'msmore' is their index, 'msmore:<section>' one of
+        // them (bt_item_page() sends an item's 🔙 back to its own page)
+        $bt_list_items = $bt_grouped[$groupFilter] ?? [];
+        if ($groupFilter === 'msmore') {
+            $bt_ms_secs = [];
+            foreach (($bt_grouped['msmore'] ?? []) as $bt_g) {
+                $bt_ms_secs[$bt_g['section'] ?? ''][] = $bt_g;
+            }
+            $bt_ms_order = array_flip(bt_msmore_sections());
+            uksort($bt_ms_secs, fn($a, $b) => ($bt_ms_order[$a] ?? 99) <=> ($bt_ms_order[$b] ?? 99));
+            foreach ($bt_ms_secs as $bt_s => $bt_s_items) {
+                $bt_s_custom = false;
+                foreach ($bt_s_items as $bt_g) {
+                    list(, $bt_g_style) = $bt_decorate($bt_g['key'], $bt_g['label']);
+                    if ($bt_g_style !== '') {
+                        $bt_s_custom = true;
+                        break;
+                    }
+                }
+                $bt_s_label = $bt_s !== '' ? bt_section_meta($bt_s)['label'] : '💬 پیام‌های دیگر';
+                $keyboard_text['inline_keyboard'][] = [['text' => $bt_s_label . '  (' . strtr((string) count($bt_s_items), ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']) . ')', 'callback_data' => "bt_group|$lang|msmore:$bt_s", 'style' => $bt_s_custom ? 'success' : 'primary']];
+            }
+            $bt_list_items = [];
+        } elseif (strpos((string) $groupFilter, 'msmore:') === 0) {
+            $bt_ms_sec = substr($groupFilter, strlen('msmore:'));
+            $bt_list_items = array_values(array_filter($bt_grouped['msmore'] ?? [], fn($it) => (string) ($it['section'] ?? '') === $bt_ms_sec));
+        }
         $bt_cur_section = null;
-        foreach (($bt_grouped[$groupFilter] ?? []) as $data) {
+        foreach ($bt_list_items as $data) {
             // Items a group screen no longer lists because they moved onto a
             // sub-screen of their own. Declared here, in one place, so the
             // renderer and the reachability audit read the same list instead of
@@ -2606,6 +2630,9 @@ function keyboard_list_text($lang, $groupFilter = null)
                 // a full independent clone of usertest's "🗂 تنظیم نمایش و کپشن
                 // کانفیگ" (function.php: config_col_order_payload($kind='buy'))
                 $keyboard_text['inline_keyboard'][] = [['text' => '🗂 تنظیم ترتیب و رنگ دکمه‌های دریافت کانفیگ', 'callback_data' => "btact|cfgcolbuy|{$lang}|users.status.getConfigHintBuy", 'style' => 'primary']];
+                // 📌 like a purchase and a test account: per panel, mode 1 (each
+                // config on its own) or 2 (the config page), and the QR
+                $keyboard_text['inline_keyboard'][] = [['text' => '📌 نحوه‌ی نمایش کانفیگ (دریافت کانفیگ و تغییر لینک)', 'callback_data' => "cfgdeliv|list|{$lang}|s", 'style' => config_delivery_touched('svc', $lang) ? 'success' : 'primary']];
             }
             if ($groupFilter === 'buyflow' && $data['key'] === 'users.sell.serviceSelectFirst') {
                 // the 3 sub-screens BtnStyle's own hub offered are exposed
@@ -2673,6 +2700,8 @@ function keyboard_list_text($lang, $groupFilter = null)
                 }
                 $keyboard_text['inline_keyboard'][] = [['text' => $textbotlang['bottext']['groupCvolPiecesLabel'], 'callback_data' => "bt_group|$lang|cvolpieces", 'style' => $bt_cp_custom ? 'success' : 'primary']];
             }
+            // 📌 how its configs reach the buyer, like a purchase's (its own setting)
+            $keyboard_text['inline_keyboard'][] = [['text' => '📌 نحوه‌ی نمایش کانفیگ (حجم دلخواه)', 'callback_data' => "cfgdeliv|list|{$lang}|c", 'style' => config_delivery_touched('cvol', $lang) ? 'success' : 'primary']];
             $keyboard_text['inline_keyboard'][] = [['text' => $textbotlang['bottext']['cvolSettingsRow'], 'callback_data' => 'cvl', 'style' => 'primary']];
         }
         if ($groupFilter === 'buyflow') {
@@ -2695,6 +2724,8 @@ function keyboard_list_text($lang, $groupFilter = null)
                 }
                 $keyboard_text['inline_keyboard'][] = [['text' => $bt_sub_meta['label'], 'callback_data' => "bt_group|$lang|$bt_sub", 'style' => $bt_sub_custom ? 'success' : 'primary']];
             }
+            // 📌 how its configs reach the buyer, like a purchase's (its own setting)
+            $keyboard_text['inline_keyboard'][] = [['text' => '📌 نحوه‌ی نمایش کانفیگ (اشتراک ساعتی)', 'callback_data' => "cfgdeliv|list|{$lang}|h", 'style' => config_delivery_touched('payg', $lang) ? 'success' : 'primary']];
             $keyboard_text['inline_keyboard'][] = [['text' => '⚙️ تنظیمات اکانت ساعتی', 'callback_data' => "paygsec:{$lang}", 'style' => 'primary']];
         }
         if ($groupFilter === 'topup') {
@@ -2783,6 +2814,8 @@ function keyboard_list_text($lang, $groupFilter = null)
             // the service actions' messages are a page of 🛍 سرویس‌های من
             if ($groupFilter === 'msmore') {
                 $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|$lang|myservices", 'style' => 'danger']];
+            } elseif (strpos((string) $groupFilter, 'msmore:') === 0) {
+                $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|$lang|msmore", 'style' => 'danger']];
             }
             // 👤's screen goes back to 👤 مدیریت کاربر, on this same tab
             $keyboard_text['inline_keyboard'][] = $groupFilter === 'usermgmt'
@@ -2808,6 +2841,10 @@ function keyboard_list_text($lang, $groupFilter = null)
             'cvolpieces' => 'groupCvolPiecesCaption',
         ][$groupFilter] ?? 'groupBuyflowCaption';
         $bt_caption_tpl = isset($bt_payg_subs[$groupFilter]) ? $bt_payg_subs[$groupFilter]['caption'] : $textbotlang['bottext'][$bt_captionKey];
+        if (strpos((string) $groupFilter, 'msmore:') === 0) {
+            $bt_ms_meta = bt_section_meta(substr($groupFilter, strlen('msmore:')));
+            $bt_caption_tpl = strtr($textbotlang['bottext']['groupMsMoreSectionCaption'], ['{section}' => $bt_ms_meta['label'] ?? '', '{about}' => htmlspecialchars((string) ($bt_ms_meta['alert'] ?? ''), ENT_NOQUOTES)]);
+        }
         $bt_caption = strtr($bt_caption_tpl, ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);
         // the card-to-card previews moved onto that gateway's own screen, next
         // to the buttons that actually edit them
