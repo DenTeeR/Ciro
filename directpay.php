@@ -159,7 +159,7 @@ if (!function_exists('dpay_cfg')) {
         }
         dpay_mark_invoice($invoiceId);
         $price = sf_round($price, $userRow);
-        sf_ctx_save($from_id, ['t' => 'direct', 'inv' => $invoiceId, 'need' => $price, 'price' => $price, 'at' => time()]);
+        sf_ctx_save($from_id, ['t' => 'direct', 'inv' => $invoiceId, 'need' => $price, 'price' => $price, 'back' => $backCallback ?? "dpb|{$invoiceId}", 'at' => time()]);
         update("user", "Processing_value", $price, "id", $from_id);
         update("user", "Processing_value_one", (string) $username, "id", $from_id);
         update("user", "Processing_value_tow", "getconfigafterpay", "id", $from_id);

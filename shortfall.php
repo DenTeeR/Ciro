@@ -6,13 +6,18 @@
 // lack (the way a renewal always did). Once it is paid the purchase is made
 // by itself: the amount is credited, the price comes off, what is left stays.
 //
-// The gateway's «حداقل / حداکثر افزایش موجودی» still holds. When what is
-// lacking is below the minimum (or above the maximum) of the method they
-// picked, no invoice of that amount is made: they go the way every top-up goes
-// (ready amounts, «مبلغ دلخواه»), with a quote under the caption saying why,
-// and the purchase still completes by itself after they pay - whatever the
-// amount, as long as it covers the price. Short again, they are told what is
-// left.
+// The gateway's «حداقل / حداکثر افزایش موجودی» still holds, and a method tap
+// still ends in an invoice: below the minimum of the method they picked, the
+// invoice is for that minimum (the purchase is made and the rest stays in the
+// wallet); above its maximum, for the maximum (once it is paid they are told
+// what is left, with the button that goes on). A popup says which and why. It
+// used to send them to the method's ready amounts and «مبلغ دلخواه» instead,
+// which is not where «💰 افزایش موجودی» says it goes.
+//
+// The method list is the wallet top-up's own (🗂 categories, the 🎨 look of
+// every button), its close row replaced by a way back; every way back to it
+// (a category's 🔙, an invoice's «بازگشت به روش پرداخت») comes back to this
+// list and this amount, not to an ordinary top-up.
 //
 // What carries it: the user's Processing_value_one / _tow (the same pair a
 // payment's id_invoice is made of - «getconfigafterpay|username», «getextenduser
@@ -65,6 +70,16 @@ if (!function_exists('sf_ctx_get')) {
         $v = round((float) $amount, $dec);
         return $dec > 0 ? $v : (int) $v;
     }
+    // ...up (a minimum is not met by rounding below it) or down (nor a maximum)
+    function sf_round_dir($amount, $userRow, $up)
+    {
+        $cur = function_exists('currency_get') ? currency_get(currency_for_user($userRow)) : null;
+        $dec = (int) ($cur['decimals'] ?? 0);
+        $f = pow(10, $dec);
+        $x = round((float) $amount * $f, 6);
+        $v = ($up ? ceil($x) : floor($x)) / $f;
+        return $dec > 0 ? $v : (int) $v;
+    }
     // a customer text, in the customer's language and with 🎨's edits
     function sf_text($key, $lang)
     {
@@ -94,7 +109,10 @@ if (!function_exists('sf_ctx_get')) {
     }
 
     // «what is lacking is outside this method's range» - the quote under the
-    // amount screens' caption, '' when it is inside it (or nothing is pending)
+    // amount screens' caption, '' when it is inside it (or nothing is pending).
+    // A method tap no longer leads there while something is pending (sf_guard
+    // makes the invoice); it is for a customer who was already on such a
+    // screen when the bot was updated.
     function sf_range_note($userRow, $gatewayKey)
     {
         if (!sf_active($userRow)) {
@@ -128,32 +146,6 @@ if (!function_exists('sf_ctx_get')) {
     {
         $row = select("user", "*", "id", $userId, "select");
         return sf_range_note($row, $gatewayKey);
-    }
-
-    // The "ready amounts" screen of a gateway (its packages and «مبلغ دلخواه»),
-    // the one the customer gets from 💰 افزایش موجودی ← a method.
-    function topup_pkg_screen_show($chatId, $messageId, $lang, $key, $textbotlang)
-    {
-        $kb = ['inline_keyboard' => []];
-        foreach (array_chunk(topup_packages_for($lang, $key, true), topup_columns_for($lang, $key), true) as $row) {
-            $kbRow = [];
-            foreach ($row as $i => $p) {
-                $kbRow[] = topup_package_button($p, $lang, "toppick:{$i}");
-            }
-            $kb['inline_keyboard'][] = $kbRow;
-        }
-        $customStyle = topup_btnstyle_for($lang, $key, 'custom', true);
-        $backStyle = topup_btnstyle_for($lang, $key, 'back', true);
-        $customBackRow = [
-            topup_styled_button($textbotlang['users']['Balance']['customAmountBtn'], $customStyle, 'topup_custom_start', 'primary'),
-            topup_styled_button($textbotlang['users']['Balance']['backToMethodBtn'], $backStyle, 'topup_back_methods', 'danger'),
-        ];
-        if (topup_custom_back_swapped($lang, $key)) {
-            $customBackRow = array_reverse($customBackRow);
-        }
-        $kb['inline_keyboard'][] = $customBackRow;
-        step("topup_pkg:{$key}", $chatId);
-        Editmessagetext($chatId, $messageId, topup_caption_for($lang, $key, $textbotlang['users']['Balance']['pkgPromptTitle']) . topup_disc_caption_block($chatId, $lang, $key, $textbotlang) . sf_range_note_for($chatId, $key), json_encode($kb), 'HTML');
     }
 
     // ---- the purchase side ----
@@ -205,8 +197,45 @@ if (!function_exists('sf_ctx_get')) {
         step('home', $from_id);
     }
 
-    // The payment-method list a pending purchase is paid from: the same list
-    // the renewal uses, its ❌ close row replaced by a way back to the message.
+    // The pending purchase or renewal this customer is paying for from the
+    // payment methods - a shortfall, or 💳 a direct payment - or null.
+    // Processing_value_tow is what says so: every ordinary top-up clears it.
+    function sf_pending_ctx($userRow)
+    {
+        if (!is_array($userRow) || !in_array((string) ($userRow['Processing_value_tow'] ?? ''), ['getconfigafterpay', 'getextenduser'], true)) {
+            return null;
+        }
+        $ctx = sf_ctx_get($userRow);
+        return ($ctx !== null && in_array($ctx['t'] ?? '', ['buy', 'renew', 'direct'], true) && (string) ($ctx['inv'] ?? '') !== '') ? $ctx : null;
+    }
+    // where its 🔙 goes: the «موجودی کافی نیست» message, the renewal invoice or
+    // the plan list (a context saved before 'back' was kept works it out)
+    function sf_ctx_back(array $ctx, $userRow)
+    {
+        if ((string) ($ctx['back'] ?? '') !== '') {
+            return (string) $ctx['back'];
+        }
+        $inv = (string) ($ctx['inv'] ?? '');
+        if ((string) ($userRow['Processing_value_tow'] ?? '') === 'getextenduser') {
+            return "rn_reshow_{$inv}";
+        }
+        return ($ctx['t'] ?? '') === 'direct' ? "dpb|{$inv}" : "sfb|{$inv}";
+    }
+    // the 🔙 itself: a renewal's is the renewal invoice's own third button
+    // (🎨 ← 📜 فاکتور تمدید سرویس), a purchase's is «shortBackBtn»
+    function sf_back_button($callback, $lang)
+    {
+        if (strpos((string) $callback, 'rn_reshow_') === 0) {
+            return genbtn_render(genbtn_defs('rn', lang_tab_texts($lang))[2], genbtn_override($lang, 'users.extend.invoiceCreated', 2), $callback);
+        }
+        return ['text' => sf_text('shortBackBtn', $lang), 'callback_data' => $callback, 'style' => 'danger'];
+    }
+
+    // The payment-method list a pending purchase is paid from: the wallet
+    // top-up's own list - its 🎨 look and 🗂 categories - with its ❌ close row
+    // replaced by a way back to where it began. It used to be the plain list,
+    // so with categories on the customer saw other buttons here than in
+    // 💰 شارژ کیف پول.
     function sf_payment_keyboard($backCallback, $lang, $textbotlang, $amount = null)
     {
         global $step_payment;
@@ -224,8 +253,69 @@ if (!function_exists('sf_ctx_get')) {
                 $rows[] = $row;
             }
         }
-        $rows[] = [['text' => sf_text('shortBackBtn', $lang), 'callback_data' => $backCallback, 'style' => 'danger']];
-        return json_encode(['inline_keyboard' => $rows]);
+        if (function_exists('topup_group_methods_on') && topup_group_methods_on($lang)) {
+            $rows = topup_group_method_rows($rows, $lang, $textbotlang, $textbotlang['textbot']['cartToCart'] ?? null);
+        }
+        $rows[] = [sf_back_button($backCallback, $lang)];
+        return json_encode(['inline_keyboard' => array_values($rows)]);
+    }
+    // The caption over it after «💰 افزایش موجودی» of a purchase: «💳 یک روش
+    // پرداخت انتخاب کن» (users.sell.noCredit), the message 🎨 opens from the
+    // «موجودی کافی نیست» item as the one that follows it - with the top-up
+    // gifts the wallet's method screen announces under it. It used to be the
+    // wallet screen's own first line, which 🎨 does not offer, so the premium
+    // emoji the admin put in this message never showed here.
+    function sf_methods_caption($userId, $lang, $textbotlang)
+    {
+        $full = topup_disc_method_caption($userId, $lang, $textbotlang);
+        $base = function_exists('bottext_resolve_key') ? (string) bottext_resolve_key('users.sell.noCredit', $lang) : '';
+        if (trim($base) === '') {
+            $base = (string) (lang_tab_texts($lang)['users']['sell']['noCredit'] ?? '');
+        }
+        if (trim($base) === '') {
+            return $full;
+        }
+        $plain = (string) ($textbotlang['users']['Balance']['selectPaymentGrouped'] ?? '');
+        if ($plain !== '' && strpos($full, $plain) === 0) {
+            return $base . substr($full, strlen($plain));
+        }
+        return $base;
+    }
+    // [caption, keyboard] of the method list a pending payment is at, null
+    // when nothing is pending
+    function sf_methods_view($userRow)
+    {
+        global $textbotlang;
+        $ctx = sf_pending_ctx($userRow);
+        if ($ctx === null) {
+            return null;
+        }
+        $lang = $userRow['lang'] ?? 'fa';
+        $back = sf_ctx_back($ctx, $userRow);
+        if ($ctx['t'] === 'direct') {
+            return dpay_methods_view($userRow, (float) ($ctx['price'] ?? 0), $back);
+        }
+        $caption = $ctx['t'] === 'buy'
+            ? sf_methods_caption($userRow['id'], $lang, $textbotlang)
+            : topup_disc_method_caption($userRow['id'], $lang, $textbotlang);
+        return [$caption, sf_payment_keyboard($back, $lang, $textbotlang, (float) ($ctx['need'] ?? 0))];
+    }
+    // «🔙 بازگشت به روش پرداخت» (a category's own screen, an invoice) while a
+    // payment is pending: back to ITS list and ITS amount. It used to open the
+    // ordinary top-up list, where a method tap shows ready amounts - and the
+    // amount there was no longer what the purchase lacks. true when handled.
+    function sf_back_to_methods()
+    {
+        global $from_id, $user, $message_id;
+        $view = sf_methods_view($user);
+        if ($view === null) {
+            return false;
+        }
+        $ctx = sf_pending_ctx($user);
+        update("user", "Processing_value", $ctx['need'], "id", $from_id);
+        step('get_step_payment', $from_id);
+        Editmessagetext($from_id, $message_id, $view[0], $view[1], 'HTML');
+        return true;
     }
 
     // ✅ the taps of the message above. true when handled.
@@ -281,24 +371,25 @@ if (!function_exists('sf_ctx_get')) {
             return true;
         }
         $need = sf_round($need, $user);
-        sf_ctx_save($from_id, ['t' => 'buy', 'inv' => $m[2], 'need' => $need, 'price' => $price, 'at' => time()]);
+        sf_ctx_save($from_id, ['t' => 'buy', 'inv' => $m[2], 'need' => $need, 'price' => $price, 'back' => "sfb|{$m[2]}", 'at' => time()]);
         update("user", "Processing_value", $need, "id", $from_id);
         update("user", "Processing_value_one", (string) $inv['username'], "id", $from_id);
         update("user", "Processing_value_tow", "getconfigafterpay", "id", $from_id);
         step('get_step_payment', $from_id);
-        Editmessagetext($from_id, $message_id, topup_disc_method_caption($from_id, $lang, $textbotlang), sf_payment_keyboard("sfb|{$m[2]}", $lang, $textbotlang, $need), 'HTML');
+        Editmessagetext($from_id, $message_id, sf_methods_caption($from_id, $lang, $textbotlang), sf_payment_keyboard("sfb|{$m[2]}", $lang, $textbotlang, $need), 'HTML');
         return true;
     }
 
     // ---- the gateway's range ----
 
     // At the top of the checkout (topup_gateway_dispatch.php): what is lacking,
-    // taken straight to a method, is held to that method's own range. Outside it
-    // the customer goes the usual way instead of the invoice being refused.
-    // true when it took over.
+    // taken straight to a method, is held to that method's own range by moving
+    // the amount into it - up to its minimum, down to its maximum - so the tap
+    // always ends in an invoice, as it does inside the range. A popup says what
+    // the invoice is for and why. The checkout always goes on: false.
     function sf_guard()
     {
-        global $from_id, $user, $datain, $message_id, $textbotlang;
+        global $from_id, $user, $datain, $callback_query_id, $textbotlang;
         if (!sf_active($user) || (string) ($user['step'] ?? '') !== 'get_step_payment') {
             return false;
         }
@@ -312,23 +403,40 @@ if (!function_exists('sf_ctx_get')) {
             return false;
         }
         $lang = $user['lang'] ?? 'fa';
+        // the very numbers the checkout holds the amount to right after this
         [$min, $max] = topup_checkout_limits($lang, $key);
-        if (!topup_amount_out_of_range($user['Processing_value'], $min, $max)) {
+        // these two refuse anything under 5,000 before their range is read
+        if (in_array($key, ['zarinpal', 'aqayepardakht'], true) && ($min === null || (float) $min < 5000)) {
+            $min = 5000;
+        }
+        $amount = (float) $user['Processing_value'];
+        if (!topup_amount_out_of_range($amount, $min, $max)) {
             return false;
         }
+        // a range with nothing in it (minimum above maximum) is the admin's to
+        // fix: the checkout's own refusal quotes it
+        if ($min !== null && $max !== null && (float) $min > (float) $max) {
+            return false;
+        }
+        $raised = $min !== null && $amount < (float) $min;
+        $new = sf_round_dir($raised ? (float) $min : (float) $max, $user, $raised);
+        update("user", "Processing_value", $new, "id", $from_id);
+        // the checkout reads this very row
+        $user['Processing_value'] = $new;
         $ctx = sf_ctx_get($user);
-        if (is_array($ctx)) {
-            $ctx['need'] = (float) $user['Processing_value'];
-            sf_ctx_save($from_id, $ctx);
+        $cur = currency_for_user($user);
+        $note = strtr(sf_text($raised ? 'shortRaisedAlert' : 'shortCappedAlert', $lang), [
+            '{need}' => money((float) ($ctx['need'] ?? $amount), $cur),
+            '{amount}' => money($new, $cur),
+            '{min}' => $min === null ? '—' : money((float) $min, $cur),
+            '{max}' => $max === null ? '—' : money((float) $max, $cur),
+            '{price}' => money((float) ($ctx['price'] ?? 0), $cur),
+        ]);
+        $note = trim(html_entity_decode(strip_tags($note), ENT_QUOTES, 'UTF-8'));
+        if ($note !== '' && !empty($callback_query_id)) {
+            telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => mb_substr($note, 0, 200), 'show_alert' => true]);
         }
-        // the note reads the stored amount; the screens below are drawn from the
-        // row as it is now, so it is passed on in memory as well
-        if (empty(topup_packages_for($lang, $key))) {
-            topup_custom_screen_show($from_id, $message_id, $lang, $key, $textbotlang, false);
-        } else {
-            topup_pkg_screen_show($from_id, $message_id, $lang, $key, $textbotlang);
-        }
-        return true;
+        return false;
     }
 
     // ---- after the payment ----

@@ -2291,30 +2291,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", $Balance_prim, "id", $from_id);
     // 💰 what it lacks, for the amount screens' quote and for the payment to finish the renewal (shortfall.php);
     // a direct payment pays the whole price and lacks nothing
-    sf_ctx_save($from_id, ['t' => $rn_direct ? 'direct' : 'renew', 'need' => sf_round($Balance_prim, $user), 'price' => $pricelastextend, 'inv' => $id_invoice, 'at' => time()]);
-    // decode the shared step_payment as a LOCAL copy only - never touch how
-    // $step_payment/$noCreditText themselves get built (keyboard.php), so
-    // every other call site of that shared picker keeps its own unmodified
-    // copy. Drop the shared close ("❌ بستن") row and add our own red
-    // back-to-invoice button instead.
-    // a gateway whose own floor is above this renewal's amount is left out
-    $extendPaymentKb = json_decode(step_payment_for_amount($step_payment, $Balance_prim, $user['lang'] ?? 'fa'), true);
-    if (is_array($extendPaymentKb) && isset($extendPaymentKb['inline_keyboard'])) {
-        $extendPaymentKb['inline_keyboard'] = array_values(array_filter($extendPaymentKb['inline_keyboard'], function ($row) {
-            foreach ($row as $btn) {
-                if (($btn['callback_data'] ?? '') === 'colselist') {
-                    return false;
-                }
-            }
-            return true;
-        }));
-        $rnBackDef = genbtn_defs('rn', $textbotlang)[2];
-        $rnBackOv = genbtn_override($user['lang'] ?? 'fa', 'users.extend.invoiceCreated', 2);
-        $extendPaymentKb['inline_keyboard'][] = [genbtn_render($rnBackDef, $rnBackOv, "rn_reshow_" . $id_invoice)];
-        $extendPaymentKbJson = json_encode($extendPaymentKb);
-    } else {
-        $extendPaymentKbJson = step_payment_for_amount($step_payment, $Balance_prim, $user['lang'] ?? 'fa');
-    }
+    sf_ctx_save($from_id, ['t' => $rn_direct ? 'direct' : 'renew', 'need' => sf_round($Balance_prim, $user), 'price' => $pricelastextend, 'inv' => $id_invoice, 'back' => "rn_reshow_{$id_invoice}", 'at' => time()]);
+    // the method list every pending payment is paid from (shortfall.php): the
+    // wallet top-up's own buttons and 🗂 categories, a gateway whose own floor
+    // is above this amount left out, and the renewal invoice's red 🔙 in place
+    // of the shared close row
+    $extendPaymentKbJson = sf_payment_keyboard("rn_reshow_{$id_invoice}", $user['lang'] ?? 'fa', $textbotlang, $Balance_prim);
     if ($rn_direct) {
         Editmessagetext($from_id, $message_id, dpay_methods_view($user, $Balance_prim, 'rn_reshow_' . $id_invoice)[0], $extendPaymentKbJson, 'HTML');
     } else {
@@ -5565,14 +5547,19 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
 // 'get_step_payment' is included because the confirm-before-invoice screen is
 // rendered AFTER that step is set - without it, the back button on that screen
 // matched nothing and simply did nothing when tapped
-} elseif (preg_match('/^topupmgrp:([a-z]+)$/', $datain, $tg_m) && $user['step'] === 'topup_pick_method') {
+} elseif (preg_match('/^topupmgrp:([a-z]+)$/', $datain, $tg_m) && ($user['step'] === 'topup_pick_method'
+    || ($user['step'] === 'get_step_payment' && sf_pending_ctx($user) !== null))) {
     // one family's own screen. Its rows come from the ungrouped keyboard, so
-    // the buttons keep the styling and the layout the admin gave them.
+    // the buttons keep the styling and the layout the admin gave them. 💰 A
+    // pending purchase's list (shortfall.php) has the same families, left on
+    // its own step so a method tap still makes its invoice.
     if (!isset(gateway_groups()[$tg_m[1]])) {
         return;
     }
     $tg_lang = $user['lang'] ?? 'fa';
-    $tg_flat = json_decode(topup_method_keyboard($step_payment), true)['inline_keyboard'] ?? [];
+    $tg_ctx = $user['step'] === 'get_step_payment' ? sf_pending_ctx($user) : null;
+    $tg_src = $tg_ctx !== null ? step_payment_for_amount($step_payment, (float) ($tg_ctx['need'] ?? 0), $tg_lang) : $step_payment;
+    $tg_flat = json_decode(topup_method_keyboard($tg_src), true)['inline_keyboard'] ?? [];
     $tg_rows = topup_group_screen_rows($tg_flat, $tg_m[1], $tg_lang, $textbotlang, $textbotlang['textbot']['cartToCart'] ?? null);
     Editmessagetext($from_id, $message_id, strtr(
         topup_group_caption_for($tg_lang, $textbotlang['users']['Balance']['groupMethodCaption']),
@@ -5583,6 +5570,11 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     if ($step_payment_none) {
         step('home', $from_id);
         sendmessage($from_id, $noCreditText, null, 'HTML');
+        return;
+    }
+    // 💰 a pending purchase / renewal / 💳 direct payment: back to ITS list and
+    // amount - the ordinary top-up list would send a method tap to ready amounts
+    if (sf_back_to_methods()) {
         return;
     }
     step('topup_pick_method', $from_id);

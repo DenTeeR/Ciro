@@ -456,6 +456,8 @@ Use the button below to top up exactly that; once it is paid, the purchase is ma
 Pick one of the options below or «Custom amount» (at least {min}). Once it is paid, the purchase is made automatically and the extra stays in your balance.',
                         'shortOverMax' => '💡 The maximum top-up with this method is <b>{max}</b>, but you are <b>{need}</b> short for this purchase, so an invoice for exactly that cannot be made.
 Pick one of the options below or «Custom amount». If you are still short after topping up, we will show you what is left.',
+                        'shortRaisedAlert' => 'ℹ️ You are {need} short, but the minimum top-up with this method is {min}, so the invoice is for {amount}. Once it is paid, your order goes through and the rest stays in your balance.',
+                        'shortCappedAlert' => 'ℹ️ You are {need} short, but the maximum top-up with this method is {max}, so the invoice is for {amount}. Once it is paid, we will show you what is left.',
                         'shortCharged' => '✅ <b>{amount}</b> was added to your balance; current balance: <b>{balance}</b>
 ⚠️ You are still <b>{need}</b> short for this purchase.',
                         'shortGone' => '⛔️ This purchase is no longer valid. Please start again.',

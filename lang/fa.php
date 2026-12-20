@@ -1529,8 +1529,9 @@ return array (
       'dp_1' => array ('label' => '💳 متن مرحلهٔ «پرداخت مستقیم» (بالای لیست روش‌های پرداخت)', 'key' => 'users.Balance.directPayCaption', 'group' => 'buyflow', 'section' => 'confirm'),
       'dp_2' => array ('label' => '⛔️ پرداخت مستقیم الان در دسترس نیست', 'key' => 'users.Balance.directPayGone', 'group' => 'buyflow', 'section' => 'confirm'),
       'dp_3' => array ('label' => '💰 سرویس این پرداخت قبلاً تحویل شده (مبلغ به کیف پول رفت)', 'key' => 'users.Balance.paidInvoiceTaken', 'group' => 'topup', 'section' => 'topup_done'),
-      'sf_2' => array ('label' => '💡 نقل‌قول «کمبود کمتر از حداقل شارژ است»', 'key' => 'users.Balance.shortUnderMin', 'group' => 'topup', 'section' => 'topup_flow'),
-      'sf_3' => array ('label' => '💡 نقل‌قول «کمبود بیشتر از حداکثر شارژ است»', 'key' => 'users.Balance.shortOverMax', 'group' => 'topup', 'section' => 'topup_flow'),
+      // a shortfall outside the method's range is invoiced at its minimum / maximum, with this popup
+      'sf_2' => array ('label' => '💡 پاپ‌آپ «فاکتور با حداقل شارژ درگاه ساخته شد»', 'key' => 'users.Balance.shortRaisedAlert', 'group' => 'topup', 'section' => 'topup_flow'),
+      'sf_3' => array ('label' => '💡 پاپ‌آپ «فاکتور با حداکثر شارژ درگاه ساخته شد»', 'key' => 'users.Balance.shortCappedAlert', 'group' => 'topup', 'section' => 'topup_flow'),
       'sf_4' => array ('label' => '⚠️ بعد از شارژ، هنوز برای خرید کم است', 'key' => 'users.Balance.shortCharged', 'group' => 'topup', 'section' => 'topup_done'),
       'sf_5' => array ('label' => '⛔️ این خرید دیگه معتبر نیست', 'key' => 'users.Balance.shortGone', 'group' => 'topup', 'section' => 'topup_errors'),
       'sf_6' => array ('label' => '✅ موجودی الان برای این خرید کافیه', 'key' => 'users.Balance.shortEnough', 'group' => 'topup', 'section' => 'topup_errors'),
@@ -2295,6 +2296,8 @@ return array (
 یکی از گزینه‌های زیر یا «مبلغ دلخواه» رو انتخاب کن (حداقل {min}). بعد از پرداخت، خرید خودکار انجام می‌شه و مبلغ اضافه توی موجودی‌ت می‌مونه.',
       'shortOverMax' => '💡 حداکثر افزایش موجودی با این روش <b>{max}</b> است، ولی برای این خرید <b>{need}</b> کم داری؛ برای همین فاکتور هم‌مبلغ ساخته نمی‌شه.
 یکی از گزینه‌های زیر یا «مبلغ دلخواه» رو انتخاب کن. اگه بعد از شارژ هنوز کم بود، دوباره کمبود رو نشونت می‌دیم.',
+      'shortRaisedAlert' => 'ℹ️ کمبودت {need} بود، ولی حداقل شارژ با این روش {min} هست؛ برای همین فاکتور {amount} ساخته شد. بعد از پرداخت، سفارشت خودکار انجام می‌شه و باقیش توی موجودی‌ت می‌مونه.',
+      'shortCappedAlert' => 'ℹ️ کمبودت {need} بود، ولی حداکثر شارژ با این روش {max} هست؛ برای همین فاکتور {amount} ساخته شد. بعد از پرداخت، باقی کمبود رو نشونت می‌دیم.',
       'shortCharged' => '✅ <b>{amount}</b> به موجودی‌ت اضافه شد؛ موجودی فعلی: <b>{balance}</b>
 ⚠️ برای این خرید هنوز <b>{need}</b> کم داری.',
       'shortGone' => '⛔️ این خرید دیگه معتبر نیست. از اول شروعش کن.',

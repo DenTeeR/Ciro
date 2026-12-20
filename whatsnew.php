@@ -1628,4 +1628,32 @@ return [
             . "• The «✏️ ویرایش کپشن» guide in 🎨 said premium emoji only at the start of the text; they stay wherever you put them.\n"
             . "• The pre-invoice and the delivery message of a service with unlimited time no longer say «Unlimited days».</blockquote>",
     ],
+    [
+        'n' => 98,
+        'date' => '2026-12-20',
+        'fa' => "<blockquote>🛠 <b>رفع اشکال: «💰 افزایش موجودی» وقتی موجودی برای خرید کافی نیست</b>\n"
+            . "وقتی مشتری سرویس آماده یا 🧩 حجم دلخواه می‌خرید و موجودیش کم بود، با «💰 افزایش موجودی» و انتخاب درگاه گاهی به‌جای فاکتور، صفحه‌ی بسته‌های آماده و «مبلغ دلخواه» و «بازگشت به روش پرداخت» باز می‌شد. حالا انتخاب درگاه همیشه مستقیم فاکتور می‌سازه:\n"
+            . "• کمبود داخل حداقل/حداکثر درگاه باشه: فاکتور دقیقاً به اندازه‌ی کمبود.\n"
+            . "• کمبود کمتر از حداقل درگاه باشه: فاکتور به اندازه‌ی همون حداقل. مثلاً ۲۰,۰۰۰ کم داره و حداقل کارت‌به‌کارت ۵۰,۰۰۰ هست: فاکتور ۵۰,۰۰۰ ساخته می‌شه، بعد از تأیید، خرید انجام می‌شه و ۳۰,۰۰۰ توی کیف پولش می‌مونه.\n"
+            . "• کمبود بیشتر از حداکثر درگاه باشه: فاکتور به اندازه‌ی حداکثر؛ بعد از پرداخت، باقی کمبود رو با دکمه‌ی «افزایش موجودی» بهش می‌گیم.\n"
+            . "یه پاپ‌آپ کوتاه به مشتری می‌گه چرا مبلغ فاکتور با کمبودش فرق داره. همین برای ♻️ تمدید سرویس و 💳 پرداخت مستقیم هم درسته.\n"
+            . "• لیست درگاه‌ها توی این مسیر حالا دقیقاً همون لیست «💰 افزایش موجودی» کیف پوله: دسته‌بندی درگاه‌ها (🗂) و ظاهر دکمه‌ها (ایموجی پریمیوم، رنگ، چیدمان). «بازگشت به روش پرداخت» (توی فاکتور درگاه‌ها یا صفحه‌ی یه دسته) هم برمی‌گرده به همین لیست و همین مبلغ، نه به شارژ معمولی.\n"
+            . "• کپشن بالای این لیست حالا همون پیامیه که توی 🎨 به اسم «💳 پیام «یک روش پرداخت انتخاب کن»» هست؛ قبلاً یه متن دیگه نشون داده می‌شد و ایموجی پریمیومی که اونجا گذاشته بودی دیده نمی‌شد.\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات ← 🛒 پیام‌ها و ظاهر مراحل خرید ← 🧾 تأیید خرید ← «💳 پیام «یک روش پرداخت انتخاب کن»»\n"
+            . "2️⃣ متن پاپ‌آپ‌ها: 🎨 ← 💰 پیام‌ها و ظاهر افزایش موجودی ← ⏳ در جریان پرداخت ← «💡 پاپ‌آپ «فاکتور با حداقل شارژ درگاه ساخته شد»» و «… حداکثر …»\n"
+            . "3️⃣ حداقل و حداکثر هر درگاه از همون جای قبلی (💎 مالی یا 🏦 بسته‌های شارژ ← حداقل و حداکثر مبلغ دلخواه) خونده می‌شه؛ لازم نیست چیزی رو عوض کنی.\n"
+            . "🌐 پنل وب: متن‌های ربات ← همین سه پیام (توی دسته‌های «مراحل خرید» و «افزایش موجودی»)</blockquote>",
+        'en' => "<blockquote>🛠 <b>Fix: «💰 افزایش موجودی» when the balance is short for a purchase</b>\n"
+            . "When a customer bought a ready plan or a 🧩 custom plan with too little balance, tapping «💰 افزایش موجودی» and picking a gateway sometimes opened the ready amounts, «مبلغ دلخواه» and «بازگشت به روش پرداخت» instead of an invoice. Picking a gateway now always makes the invoice straight away:\n"
+            . "• The shortfall is inside the gateway's min/max: the invoice is exactly the shortfall.\n"
+            . "• Below the gateway's minimum: the invoice is for that minimum. For example 20,000 short with a card-to-card minimum of 50,000: a 50,000 invoice is made; once it is approved the purchase is made and 30,000 stays in the wallet.\n"
+            . "• Above the gateway's maximum: the invoice is for the maximum; after the payment the customer is told what is still lacking, with the «افزایش موجودی» button.\n"
+            . "A short popup tells the customer why the invoice differs from the shortfall. The same holds for ♻️ renewals and 💳 direct payments.\n"
+            . "• The gateway list on this path is now exactly the wallet's «💰 افزایش موجودی» list: gateway categories (🗂) and the buttons' look (premium emoji, colour, layout). «بازگشت به روش پرداخت» (on gateway invoices or a category's screen) comes back to this list and this amount, not to an ordinary top-up.\n"
+            . "• The caption above this list is now the message 🎨 calls «💳 پیام «یک روش پرداخت انتخاب کن»»; before, another text was shown and the premium emoji you put there did not appear.\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات → 🛒 پیام‌ها و ظاهر مراحل خرید → 🧾 تأیید خرید → «💳 پیام «یک روش پرداخت انتخاب کن»»\n"
+            . "2️⃣ The popups: 🎨 → 💰 پیام‌ها و ظاهر افزایش موجودی → ⏳ در جریان پرداخت → «💡 پاپ‌آپ «فاکتور با حداقل شارژ درگاه ساخته شد»» and «… حداکثر …»\n"
+            . "3️⃣ Each gateway's minimum and maximum are read from the same place as before (💎 مالی or 🏦 بسته‌های شارژ → the custom amount's min and max); nothing needs changing.\n"
+            . "🌐 Web panel: bot texts → these three messages (in the «purchase» and «top-up» groups)</blockquote>",
+    ],
 ];
