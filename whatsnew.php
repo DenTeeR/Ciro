@@ -1704,4 +1704,28 @@ return [
             . "2️⃣ The popups are the purchase's two: 🎨 → 💰 پیام‌ها و ظاهر افزایش موجودی → ⏳ در جریان پرداخت → «💡 پاپ‌آپ فاکتور با حداقل / حداکثر…»\n"
             . "🌐 Web panel: bot texts → these two popups</blockquote>",
     ],
+    [
+        'n' => 101,
+        'date' => '2026-12-20',
+        'fa' => "<blockquote>📰 <b>جدید: صفحه‌ی «👤 حساب کاربری» به صورت مقاله (جدول کادردار)</b>\n"
+            . "تلگرام یه نوع پیام جدید آورده به اسم «مقاله» (Rich Message) که می‌تونه جدول کادردار، تیتر و لیست داشته باشه. حالا صفحه‌ی حساب کاربری رو می‌تونی این‌طوری نشون بدی، مثلاً:\n"
+            . "یه تیتر «👤 حساب کاربری» و زیرش یه جدول با چهار ردیفِ نام کاربری، آیدی عددی، سرویس‌های فعال و موجودی کیف پول، با همون دکمه‌های همیشگی زیرش.\n"
+            . "• پیش‌فرض <b>خاموشه</b> و برای هر زبان جداست؛ تا روشنش نکنی، هیچ مشتری‌ای فرقی نمی‌بینه.\n"
+            . "• متن و جدولش رو خودت عوض می‌کنی، با تگ‌های مقاله (راهنماش موقع ویرایش نشون داده می‌شه) و جای‌گذاری‌هایی مثل <code>{username}</code> و <code>{balance}</code>.\n"
+            . "• اگه تلگرام مقاله رو قبول نکنه (مثلاً یه تگ اشتباه)، مشتری همون کپشن معمولی رو می‌بینه و دلیلش روی صفحه‌ی همین مورد نوشته می‌شه.\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات ← 👤 پیام و دکمه‌های حساب کاربری ← «📰 حساب کاربری به صورت مقاله (جدول)»\n"
+            . "2️⃣ اول «👁 پیش‌نمایش مقاله (برای خودت)» رو بزن تا ببینی چطوری نشون داده می‌شه؛ اگه خواستی با «✏️ ویرایش کپشن» عوضش کن.\n"
+            . "3️⃣ دکمه‌ی «❌ نمایش به صورت مقاله خاموشه» رو بزن تا سبز و روشن بشه.\n"
+            . "🌐 پنل وب: متن‌های ربات ← حساب کاربری ← «حساب کاربری به صورت مقاله» (متن و تیک «نمایش به صورت مقاله»)</blockquote>",
+        'en' => "<blockquote>📰 <b>New: the «👤 حساب کاربری» page as an article (a bordered table)</b>\n"
+            . "Telegram has a new kind of message, the «article» (Rich Message), which can hold bordered tables, headings and lists. The account page can now be shown that way, for example:\n"
+            . "a heading «👤 User account» with a table under it - username, user ID, active services and wallet balance - and the usual buttons below.\n"
+            . "• <b>Off</b> by default, and separate per language; until you turn it on no customer sees any difference.\n"
+            . "• You write the text and the table yourself, with the article tags (the guide is shown when you edit) and placeholders such as <code>{username}</code> and <code>{balance}</code>.\n"
+            . "• If Telegram refuses the article (a wrong tag, say), the customer gets the usual caption and the reason is written on this item's screen.\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات → 👤 پیام و دکمه‌های حساب کاربری → «📰 حساب کاربری به صورت مقاله (جدول)»\n"
+            . "2️⃣ Tap «👁 پیش‌نمایش مقاله (برای خودت)» first to see how it looks; change it with «✏️ ویرایش کپشن» if you like.\n"
+            . "3️⃣ Tap «❌ نمایش به صورت مقاله خاموشه» so it turns green and on.\n"
+            . "🌐 Web panel: bot texts → account → «show as an article» (the text and its tick box)</blockquote>",
+    ],
 ];

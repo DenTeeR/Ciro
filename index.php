@@ -4332,7 +4332,19 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     $tp_usernameDisplay = (!empty($user['username']) && $user['username'] !== 'none') ? ('@' . $user['username']) : $textbotlang['users']['account']['usernameNotSet'];
     $text_account = sprintf($textbotlang['users']['account']['infoSimple'], $tp_usernameDisplay, $from_id, $countorder, money($user['Balance'], currency_for_user($user)));
-    if ($datain == "account") {
+    // 📰 the page as an article (🎨 → 👤 → 📰), where this language has it
+    // on - same buttons, same sticker. When Telegram refuses it, the ordinary
+    // page below goes out as it always has.
+    $ac_lang = $user['lang'] ?? 'fa';
+    $ac_rich = false;
+    if (bt_item_enabled('users.account.richHtml', $ac_lang)) {
+        bottext_send_extras($from_id, $text_account);
+        $ac_vars = account_rich_vars($user, $textbotlang, htmlspecialchars_decode($first_name), $countorder, $countpayment);
+        $ac_rich = rich_show($from_id, $datain == "account" ? $message_id : 0, rich_fill($textbotlang['users']['account']['richHtml'], $ac_vars), $keyboardPanel, $ac_lang, 'account');
+    }
+    if ($ac_rich) {
+        // on screen as an article
+    } elseif ($datain == "account") {
         Editmessagetext($from_id, $message_id, $text_account, $keyboardPanel);
     } else {
         sendmessage($from_id, $text_account, $keyboardPanel, 'HTML');

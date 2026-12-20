@@ -781,6 +781,14 @@ return array (
         'group' => 'account',
         'section' => 'account_main',
       ),
+      // the same page as an article (a table) - off until a tab turns it on
+      'account_rich' =>
+      array (
+        'label' => '📰 حساب کاربری به صورت مقاله (جدول)',
+        'key' => 'users.account.richHtml',
+        'group' => 'account',
+        'section' => 'account_main',
+      ),
       'account_topupbtn' =>
       array (
         'label' => '💰 دکمه افزایش موجودی (حساب کاربری)',
@@ -2382,6 +2390,17 @@ return array (
 
 ✔️ برای افزایش موجودی از دکمهٔ زیر استفاده کنید.',
       'usernameNotSet' => 'تنظیم نشده',
+      // 📰 the same page as a Telegram rich message («مقاله», Bot API 10.1),
+      // sent instead of infoSimple once 🎨 → 👤 turns it on for this language.
+      // HTML of rich messages, not of sendMessage: it has tables and headings.
+      'richHtml' => '<h3>👤 حساب کاربری</h3>
+<table bordered striped>
+<tr><td>👤 نام کاربری</td><td>{username}</td></tr>
+<tr><td>🆔 آیدی عددی</td><td><code>{id}</code></td></tr>
+<tr><td>🛍 سرویس‌های فعال</td><td>{services} عدد</td></tr>
+<tr><td>💰 موجودی کیف پول</td><td><b>{balance}</b></td></tr>
+</table>
+<p>✔️ برای افزایش موجودی از دکمهٔ زیر استفاده کنید.</p>',
     ),
     'affiliates' => 
     array (
@@ -11099,6 +11118,8 @@ nowpayments.io
     'saEntryBtnsLink' => 'ظاهر دکمه‌ها ← سابسکریپشن و افزودن به برنامه',
     'acTopupBtnHint' => 'اسم، ایموجی، رنگ، جا و مخفی بودنِ دکمه‌ی «افزایش موجودی» زیر صفحه‌ی حساب کاربری (برای هر زبان جدا):',
     'acTopupBtnLink' => 'ظاهر دکمه‌ها ← افزایش موجودی (حساب کاربری)',
+    'btRichHint' => 'مقاله (قابلیت جدید تلگرام): این متن با تگ‌های مقاله نوشته می‌شه - جدول &lt;table bordered&gt;، تیتر &lt;h3&gt;، پاراگراف &lt;p&gt;، لیست، نقل‌قول. جای‌گذاری‌ها: {username} {name} {id} {services} {balance} {payments} {group} {joined}. وقتی تیک «نمایش به صورت مقاله» بخوره، مشتری‌های همین زبان این جدول رو به‌جای کپشن معمولی می‌بینن؛ اگه تلگرام قبولش نکنه، همون کپشن معمولی می‌ره. برای دیدنش قبل از روشن کردن، توی ربات: 🎨 ← 👤 ← 📰 ← 👁 پیش‌نمایش مقاله.',
+    'btRichLastErr' => 'آخرین باری که تلگرام مقاله رو قبول نکرد (%s): %s - اون مشتری کپشن معمولی رو دید.',
     'ulOpenProfile' => 'باز کردن پروفایل کاربر',
     'ulProfile' => 'پروفایل',
     'userOpenPv' => 'باز کردن پی‌وی تلگرام',

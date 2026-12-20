@@ -48,6 +48,18 @@ function rig_refusal(array $p)
             return "reply markup is too long ($n buttons, 100 at most)";
         }
     }
+    // ordinary HTML has Telegram's few tags only: a <table> or <h3> that
+    // leaked into a sendMessage (an article's HTML) is refused by Telegram
+    foreach (['text', 'caption'] as $field) {
+        if (isset($p[$field]) && is_string($p[$field]) && strtolower((string) ($p['parse_mode'] ?? '')) === 'html'
+            && preg_match_all('~<(/?)([a-zA-Z][a-zA-Z0-9-]*)~', $p[$field], $tm)) {
+            foreach ($tm[2] as $tag) {
+                if (!in_array(strtolower($tag), ['b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'span', 'tg-spoiler', 'a', 'tg-emoji', 'code', 'pre', 'blockquote', 'tg-time', 'br'], true)) {
+                    return "can't parse entities: Unsupported start tag \"" . strtolower($tag) . "\"";
+                }
+            }
+        }
+    }
     foreach (['text' => 4096, 'caption' => 1024] as $field => $max) {
         if (!isset($p[$field]) || !is_string($p[$field])) {
             continue;
@@ -70,6 +82,42 @@ if (in_array(strtolower($method), ['sendmessage', 'editmessagetext', 'sendphoto'
     exit;
 }
 $chat = $params['chat_id'] ?? 0;
+// 📰 rich messages (Bot API 10.1). The ids sent as articles are kept, and with
+// rich_strict (a file next to the log) Telegram's least forgiving reading is
+// played: an article is never edited into a plain message, nor a plain one
+// into an article - so the bot's way around both gets tested.
+$richIds = dirname($log) . '/tg_rich_ids.txt';
+$richStrict = is_file(dirname($log) . '/rich_strict');
+$isRich = function ($mid) use ($richIds) {
+    return in_array((string) (int) $mid, array_filter(explode("\n", (string) @file_get_contents($richIds))), true);
+};
+$richRefuse = function ($why) use ($log, $method, $params) {
+    file_put_contents(dirname($log) . '/tg_refused.log', json_encode(['m' => $method, 'why' => $why, 'text' => mb_substr((string) ($params['rich_message'] ?? $params['text'] ?? ''), 0, 80)], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+    echo json_encode(['ok' => false, 'error_code' => 400, 'description' => 'Bad Request: ' . $why]);
+    exit;
+};
+if (in_array(strtolower($method), ['sendrichmessage', 'editmessagetext'], true) && isset($params['rich_message'])) {
+    $rm = json_decode((string) $params['rich_message'], true);
+    $parts = is_array($rm) ? count(array_intersect(array_keys($rm), ['html', 'markdown', 'blocks'])) : 0;
+    if ($parts !== 1) {
+        $richRefuse('RICH_MESSAGE_INVALID (exactly one of html, markdown, blocks)');
+    }
+    if (isset($rm['html']) && (trim((string) $rm['html']) === '' || strpos((string) $rm['html'], 'RIG_REFUSE') !== false)) {
+        $richRefuse('RICH_MESSAGE_HTML_INVALID');
+    }
+    if (strtolower($method) === 'editmessagetext' && $richStrict && !$isRich($params['message_id'] ?? 0)) {
+        $richRefuse("message can't be edited to a rich message");
+    }
+}
+if (strtolower($method) === 'editmessagetext' && !isset($params['rich_message']) && $richStrict && $isRich($params['message_id'] ?? 0)) {
+    $richRefuse("rich message can't be edited to a plain message");
+}
+if (strtolower($method) === 'sendrichmessage') {
+    file_put_contents($richIds, $id . "\n", FILE_APPEND | LOCK_EX);
+}
+if (strtolower($method) === 'editmessagetext' && isset($params['rich_message'])) {
+    file_put_contents($richIds, (int) ($params['message_id'] ?? 0) . "\n", FILE_APPEND | LOCK_EX);
+}
 switch (strtolower($method)) {
     case 'getme': $r = ['id' => 999, 'is_bot' => true, 'first_name' => 'RigBot', 'username' => 'rigbot']; break;
     case 'getchatmember': $r = ['status' => 'member', 'user' => ['id' => (int) ($params['user_id'] ?? 0)]]; break;

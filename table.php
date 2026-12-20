@@ -1518,6 +1518,8 @@ addFieldToTable("setting", "topup_disc_groups", '{}', "TEXT");
 addFieldToTable("user", "menu_sticker_id", "0", "VARCHAR(50)");
 addFieldToTable("user", "menu_tap_id", "0", "VARCHAR(50)");
 addFieldToTable("user", "topup_disc_msg_id", "0", "VARCHAR(50)");
+// 📰 the customer's open article (rich message), see rich_track()
+addFieldToTable("user", "rich_msg_id", "0", "VARCHAR(50)");
 addFieldToTable("user", "tp_edit_origin", "", "VARCHAR(20)");
 addFieldToTable("user", "bt_sticker_id", "0", "VARCHAR(50)");
 addFieldToTable("user", "bt_sticker_owner", "0", "VARCHAR(50)");

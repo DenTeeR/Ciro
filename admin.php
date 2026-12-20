@@ -1281,7 +1281,14 @@ if (!function_exists('bottext_item_menu_payload')) {
         if ($bt_key === 'users.account.infoSimple') {
             $bt_extra_note = "\nℹ️ کپشن صفحه‌ی 👤 حساب کاربریه.\n"
                 . "💡 این متن با <code>%s</code> کار می‌کنه نه اسم متغیر - ترتیبشون رو عوض نکن.\n"
-                . "💡 دکمه‌ی ❌ بستنِ همین صفحه هم توی همین منوئه، درست زیر همین مورد.\n";
+                . "💡 دکمه‌ی ❌ بستنِ همین صفحه هم توی همین منوئه، درست زیر همین مورد.\n"
+                . "📰 اگه «حساب کاربری به صورت مقاله» برای این زبان روشن باشه، به‌جای این متن جدول مقاله نشون داده می‌شه؛ این متن فقط وقتی میاد که مقاله خاموشه یا تلگرام قبولش نکنه.\n";
+        }
+        if ($bt_key === 'users.account.richHtml') {
+            $bt_extra_note = "\n📰 <b>مقاله</b> قابلیت جدید تلگرامه (Rich Message): متن می‌تونه جدول کادردار، تیتر، لیست و بخش جمع‌شو داشته باشه - مثل صفحهٔ پروفایل بعضی ربات‌ها.\n"
+                . "💡 وقتی روشنش کنی، مشتری‌های همین زبان با زدن «👤 حساب کاربری» این جدول رو می‌بینن، با همون دکمه‌ها و همون استیکرِ «👤 کپشن حساب کاربری».\n"
+                . "🛟 اگه تلگرام مقاله رو قبول نکنه (مثلاً یه تگ اشتباه توی متن باشه)، همون کپشن معمولی فرستاده می‌شه و دلیلش همین‌جا نوشته می‌شه.\n"
+                . "👁 قبل از روشن کردن، با «پیش‌نمایش مقاله» ببین برای خودت چطوری نشون داده می‌شه.\n";
         }
         if ($bt_key === 'users.help.categoryCaption') {
             $bt_extra_note = "\nℹ️ کپشن اولین صفحه‌ی بخش 📚 آموزشه - همون‌جایی که لیست دسته‌بندی آموزش‌ها نشون داده می‌شه.\n"
@@ -1450,6 +1457,11 @@ if (!function_exists('bottext_item_menu_payload')) {
             $info .= "🔌 " . bt_item_switch_label($bt_key) . ": "
                 . (bt_item_enabled($bt_key, $bt_lang) ? "روشن ✅" : "خاموش ❌") . "\n";
         }
+        // 📰 why customers of this tab still got the ordinary page
+        if (in_array($bt_key, bt_rich_keys(), true) && ($bt_rich_err = rich_last_error('account', $bt_lang)) !== null) {
+            $info .= "⚠️ آخرین باری که تلگرام مقاله رو قبول نکرد (" . format_datetime('Y/m/d H:i', $bt_rich_err['time'], 'fa') . "):\n<code>" . htmlspecialchars($bt_rich_err['reason']) . "</code>\n"
+                . "↩️ اون مشتری کپشن معمولی رو دید. متن رو درست کن و با «👁 پیش‌نمایش مقاله» دوباره امتحان کن.\n";
+        }
         if (in_array($bt_key, notice_section_keys(), true)) {
             // the shipped text next to the tab's own, so a change can be read
             // against what it replaced
@@ -1581,6 +1593,12 @@ if (!function_exists('bottext_item_menu_payload')) {
             // the reply button under them - one look for all the admin's
             // messages to a customer ('ma', owned by messageFromAdminAlt)
             $kb['inline_keyboard'][] = [$bt_live_row(genbtn_row_label('users.support.messageFromAdminAlt', $bt_lang), '↩️ ویرایش دکمه پاسخ', "gbs|hub|{$bt_lang}|ma", is_array($bt_be) && !empty($bt_be[$bt_lang]['users.support.messageFromAdminAlt']))];
+        } elseif ($bt_key === 'users.account.richHtml') {
+            $kb['inline_keyboard'][] = [['text' => '👁 پیش‌نمایش مقاله (برای خودت)', 'callback_data' => "richpv|{$bt_lang}|account", 'style' => 'primary']];
+            $kb['inline_keyboard'][] = [['text' => '👤 کپشن معمولی (وقتی مقاله خاموشه)', 'callback_data' => "bt_edit|{$bt_lang}|users.account.infoSimple", 'style' => $bt_is_customized('users.account.infoSimple') ? 'success' : 'primary']];
+        } elseif ($bt_key === 'users.account.infoSimple') {
+            $bt_rich_on = bt_item_enabled('users.account.richHtml', $bt_lang);
+            $kb['inline_keyboard'][] = [['text' => '📰 نمایش به صورت مقاله (جدول): ' . ($bt_rich_on ? 'روشن ✅' : 'خاموش ❌'), 'callback_data' => "bt_edit|{$bt_lang}|users.account.richHtml", 'style' => $bt_rich_on ? 'success' : 'primary']];
         } elseif ($bt_key === 'users.extend.invoiceCreated') {
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های تأیید تمدید/بازگشت', 'callback_data' => "gbs|hub|{$bt_lang}|rn", 'style' => 'primary']];
             $kb['inline_keyboard'][] = [$bt_live_row($bt_balance_live(), '💰 ویرایش دکمه‌ی افزایش موجودی', "bt_edit|{$bt_lang}|users.Balance.insufficientBalanceSimple", is_array($bt_be) && !empty($bt_be[$bt_lang]['users.Balance.insufficientBalanceSimple']))];
@@ -1730,6 +1748,15 @@ if (!function_exists('bt_current_text_quote')) {
         $txt = bottext_resolve_key($key, $lang);
         if (trim((string) $txt) === '') {
             return topup_packages_caption_preview_quote('⚠️ متن پیدا نشد.');
+        }
+        // 📰 an article's HTML (<table>, <h3>...) is not HTML an ordinary
+        // message may carry: Telegram would refuse this whole screen. Its
+        // source is shown instead; 👁 پیش‌نمایش مقاله shows how it looks.
+        if (function_exists('bt_rich_keys') && in_array($key, bt_rich_keys(), true)) {
+            if (mb_strlen($txt) > $limit) {
+                $txt = mb_substr($txt, 0, $limit) . '…';
+            }
+            return '<pre>' . htmlspecialchars($txt, ENT_QUOTES, 'UTF-8') . '</pre>';
         }
         if (mb_strlen($txt) > $limit) {
             // cut on the raw string, so a tag split in half cannot leak an
@@ -9526,12 +9553,25 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
         [['text' => '❌ انصراف', 'callback_data' => "btact|cancel|{$btm[1]}|{$btm[2]}"]],
     ]]);
     $bt_prompt = "✏️ کپشن جدید رو بفرست ✍️\n\n🗑 برای برگشت به کپشن پیش‌فرض، دکمه ریست رو بزن";
-    $bt_prompt .= "\n\n" . bt_html_guide();
+    // 📰 an article has its own tags (tables, headings), not sendMessage's
+    $bt_is_rich = in_array($btm[2], bt_rich_keys(), true);
+    $bt_prompt .= "\n\n" . ($bt_is_rich ? bt_rich_guide() : bt_html_guide());
     $bt_prompt .= "\n\n🔹 ایموجی پریمیوم\n";
     // get_new_text keeps every premium emoji where it is (each custom_emoji
     // entity becomes a <tg-emoji> tag at its own offset); «only at the start»
     // was true of a button's icon, not of a text
     $bt_prompt .= "• مستقیم توی متن بفرستش؛ هر جای متن باشه (اول، وسط یا آخر) همون‌طور می‌مونه.";
+    if ($btm[2] === 'users.account.richHtml') {
+        $bt_prompt .= "\n\n🔹 اطلاعات کاربر\n"
+            . "• نام کاربری تلگرام (یا «تنظیم نشده»): <code>{username}</code>\n"
+            . "• اسم تلگرام: <code>{name}</code>\n"
+            . "• آیدی عددی: <code>{id}</code>\n"
+            . "• تعداد سرویس‌های فعال: <code>{services}</code>\n"
+            . "• موجودی کیف پول (با واحد پول همین زبان): <code>{balance}</code>\n"
+            . "• تعداد پرداخت‌های موفق: <code>{payments}</code>\n"
+            . "• گروه کاربری (عادی / نماینده): <code>{group}</code>\n"
+            . "• تاریخ عضویت: <code>{joined}</code>";
+    }
     if (in_array($btm[2], ['users.text_start', 'textbot.testExpired', 'textbot.preInvoice', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
         $bt_prompt .= "\n\n🔹 اطلاعات کاربر\n";
         $bt_prompt .= "• نام کاربری تلگرام: <code>{tg_username}</code>\n";
@@ -24602,6 +24642,35 @@ if ($datain == "linkappsetting") {
         list($btm_text, $btm_kb) = bottext_item_menu_payload($bt_key, $bt_lang, $textbotlang);
         Editmessagetext($from_id, $message_id, $btm_text, $btm_kb, 'HTML');
     }
+} elseif (preg_match('/^richpv\|([a-z]{2})\|account$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
+    // 👁 پیش‌نمایش مقاله: this tab's article, filled in with the admin's own
+    // account in this tab's language and currency, sent as a new message
+    $rp_lang = in_array($dataget[1], panel_langs(), true) ? $dataget[1] : 'fa';
+    $rp_user = $user;
+    $rp_user['lang'] = $rp_lang;
+    $rp_user['currency'] = '';
+    $rp_html = rich_compact(rich_fill(bottext_resolve_key('users.account.richHtml', $rp_lang), account_rich_vars($rp_user, lang_tab_texts($rp_lang), (string) ($first_name ?? ''))));
+    $rp_res = rich_too_long($rp_html)
+        ? ['ok' => false, 'description' => 'RICH_MESSAGE_TOO_LONG (32768)']
+        : telegram('sendRichMessage', [
+            'chat_id' => $from_id,
+            'rich_message' => rich_payload($rp_html, $rp_lang),
+            'reply_markup' => json_encode(['inline_keyboard' => [[['text' => '🗑 حذف پیش‌نمایش', 'callback_data' => 'richpv|del', 'style' => 'danger']]]]),
+        ]);
+    if (!empty($rp_res['ok'])) {
+        // the text goes through now: an old refusal no longer describes it
+        rich_note_error('account', $rp_lang, null);
+        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => '👁 پیش‌نمایش مقاله پایین همین پیام فرستاده شد.']);
+    } else {
+        $rp_why = (string) ($rp_res['description'] ?? 'refused');
+        rich_note_error('account', $rp_lang, $rp_why);
+        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => "❌ تلگرام این مقاله رو قبول نکرد:\n" . $rp_why . "\n\nتا درستش نکنی، مشتری‌ها کپشن معمولی رو می‌بینن.", 'show_alert' => true]);
+    }
+    // the screen shows the result too (the ⚠️ line comes and goes)
+    list($btm_text, $btm_kb) = bottext_item_menu_payload('users.account.richHtml', $rp_lang, $textbotlang);
+    Editmessagetext($from_id, $message_id, $btm_text, $btm_kb, 'HTML');
+} elseif ($datain === 'richpv|del' && $adminrulecheck['rule'] == "administrator") {
+    deletemessage($from_id, $message_id);
 } elseif (preg_match('/^bt_edit\|([^|]+)\|(.+)$/', $datain, $dataget)) {
     $bt_lang = $dataget[1];
     $bt_key = subapps_legacy_key($dataget[2]);

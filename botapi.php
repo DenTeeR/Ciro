@@ -8,6 +8,10 @@ function premium_emoji_in(array $datas)
             return true;
         }
     }
+    // 📰 an article carries its HTML inside rich_message
+    if (isset($datas['rich_message']) && stripos((string) $datas['rich_message'], 'tg-emoji') !== false) {
+        return true;
+    }
     $markup = $datas['reply_markup'] ?? null;
     return strpos(is_string($markup) ? $markup : (string) json_encode($markup), 'icon_custom_emoji_id') !== false;
 }
@@ -20,6 +24,16 @@ function premium_emoji_strip(array $datas)
             $plain = preg_replace('#<tg-emoji\b[^>]*>(.*?)</tg-emoji>#isu', '$1', $datas[$k]);
             if ($plain !== null) {
                 $datas[$k] = $plain;
+            }
+        }
+    }
+    if (isset($datas['rich_message']) && is_string($datas['rich_message'])) {
+        $rm = json_decode($datas['rich_message'], true);
+        if (is_array($rm) && isset($rm['html']) && is_string($rm['html'])) {
+            $plain = preg_replace('#<tg-emoji\b[^>]*>(.*?)</tg-emoji>#isu', '$1', $rm['html']);
+            if ($plain !== null) {
+                $rm['html'] = $plain;
+                $datas['rich_message'] = json_encode($rm, JSON_UNESCAPED_UNICODE);
             }
         }
     }
@@ -426,7 +440,21 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
 
     ]);
     if (!empty($emt_res['ok'])) {
+        // an article edited into an ordinary message is not an article any more
+        if (function_exists('rich_tracked') && rich_tracked($chat_id, $message_id)) {
+            rich_track($chat_id, 0);
+        }
         return $emt_res;
+    }
+    // 📰 an article (rich message, see rich_show): every button under it ends
+    // in an edit like this one, and Telegram may not turn an article back
+    // into an ordinary message. So the article is replaced by a new message
+    // instead - unless the edit only failed for being the same, or too fast.
+    if (function_exists('rich_tracked') && rich_tracked($chat_id, $message_id)
+        && !preg_match('/not modified|Too Many Requests|retry after/i', (string) ($emt_res['description'] ?? ''))) {
+        deletemessage($chat_id, $message_id);
+        rich_track($chat_id, 0);
+        return sendmessage($chat_id, $text, $keyboard, $parse_mode);
     }
     // The service screen carries the subscription QR now, so it is a PHOTO
     // message - and Telegram refuses a text edit on one with exactly this
@@ -449,6 +477,10 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
 'chat_id' => $chat_id, 
 'message_id' => $message_id,
 ]);
+  // 📰 a deleted article is not the customer's open article any more
+  if (function_exists('rich_tracked') && rich_tracked($chat_id, $message_id)) {
+      rich_track($chat_id, 0);
+  }
  }
 function getFileddire($photoid){
   return telegram('getFile', [

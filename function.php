@@ -23199,6 +23199,9 @@ if (!function_exists('bt_nosticker_keys')) {
             // a button label and a popup, not messages
             'users.affiliates.verifyChannelBtn',
             'users.affiliates.verifyNotYet',
+            // 📰 the article version of 👤 حساب کاربری: the page's sticker and
+            // reaction are the ones of its ordinary caption, sent either way
+            'users.account.richHtml',
             // temporary text replaced within seconds - its sticker stayed behind
             'users.sell.creating',
             // temporary too, and reworded per gateway so it rarely even matched
@@ -23669,6 +23672,9 @@ if (!function_exists('bt_item_enabled')) {
             'volpct.time' => true,
             'volpct.timeend' => true,
             'volpct.volend' => true,
+            // 📰 👤 حساب کاربری as an article (a Telegram rich message): new,
+            // so off until a tab turns it on
+            'users.account.richHtml' => false,
         ];
     }
     // What the switch says on the item's own screen - each one names what it
@@ -23686,6 +23692,7 @@ if (!function_exists('bt_item_enabled')) {
             'volpct.time' => 'ارسال این پیام‌ها',
             'volpct.timeend' => 'ارسال این پیام',
             'volpct.volend' => 'ارسال این پیام',
+            'users.account.richHtml' => 'نمایش به صورت مقاله',
         ][$key] ?? 'این قابلیت';
     }
     function bt_item_switch_map($fresh = false)
@@ -23723,6 +23730,240 @@ if (!function_exists('bt_item_enabled')) {
         $m[$key][$lang] = $on ? '1' : '0';
         update("setting", "bt_item_lang", json_encode($m, JSON_UNESCAPED_UNICODE), null, null);
         bt_item_switch_map(true);
+    }
+}
+if (!function_exists('rich_show')) {
+    // 📰 «مقاله»: Telegram's rich messages (Bot API 10.1). Headings, lists and
+    // bordered tables, which the ordinary HTML of sendMessage does not have.
+    // Sent with sendRichMessage, edited in place with editMessageText's
+    // rich_message, with the same inline keyboard as any other message.
+    //
+    // Everything here gives way to the ordinary message: an old app, a Bot
+    // API that does not know the method, or a typo in the admin's HTML is
+    // refused by Telegram, and then the caller shows its usual caption. The
+    // reason is kept per language for the item's 🎨 screen, so the admin can
+    // see why customers still get the old page.
+    // the tags of an article, for the ✏️ prompt in 🎨 (the ordinary
+    // bt_html_guide lists sendMessage's, which has no tables)
+    function bt_rich_guide()
+    {
+        $c = function ($x) {
+            return '<code>' . htmlspecialchars($x, ENT_NOQUOTES, 'UTF-8') . '</code>';
+        };
+        return "📌 راهنمای مقاله (تگ‌های مقاله‌ی تلگرام)\n"
+            . "به\u{200C}جای X متن دلخواه خودت رو بذار:\n\n"
+            . "🔹 تیتر: " . $c('<h3>X</h3>') . " (از h1 بزرگ تا h6 کوچیک)\n"
+            . "🔹 پاراگراف: " . $c('<p>X</p>') . "\n"
+            . "🔹 جدول کادردار: " . $c('<table bordered>') . " … " . $c('</table>') . "\n"
+            . "• هر ردیف: " . $c('<tr>') . " … " . $c('</tr>') . "\n"
+            . "• هر خونه: " . $c('<td>X</td>') . " و خونه‌ی سرستون: " . $c('<th>X</th>') . "\n"
+            . "• " . $c('striped') . " ردیف‌ها یکی\u{200C}درمیون رنگی، " . $c('compact') . " جمع\u{200C}وجورتر: " . $c('<table bordered striped>') . "\n"
+            . "• عنوان جدول: " . $c('<caption>X</caption>') . "\n"
+            . "🔹 لیست: " . $c('<ul><li>X</li></ul>') . " و شماره\u{200C}دار: " . $c('<ol><li>X</li></ol>') . "\n"
+            . "🔹 نقل\u{200C}قول: " . $c('<blockquote>X</blockquote>') . "\n"
+            . "🔹 بخش جمع\u{200C}شو: " . $c('<details><summary>عنوان</summary>X</details>') . "\n"
+            . "🔹 خط جداکننده: " . $c('<hr/>') . "\n"
+            . "🔹 داخل متن: " . $c('<b>X</b>') . " پررنگ، " . $c('<i>X</i>') . " کج، " . $c('<u>X</u>') . " زیرخط، " . $c('<code>X</code>') . " قابل کپی، " . $c('<mark>X</mark>') . " هایلایت، " . $c('<tg-spoiler>X</tg-spoiler>') . " مخفی\n"
+            . "\n"
+            . "⚠️ داخل خونه‌های جدول فقط قالب داخل متن (پررنگ، کد، ایموجی) کار می‌کنه.\n"
+            . "⚠️ جدول حداکثر ۲۰ ستون داره.";
+    }
+    function bt_rich_keys()
+    {
+        return ['users.account.richHtml'];
+    }
+    function rich_is_rtl($lang)
+    {
+        return in_array((string) $lang, ['fa', 'ar', 'ckb', 'ku', 'ur', 'he'], true);
+    }
+    // the admin's HTML with the values put in; the values are escaped, the
+    // template is the admin's own markup
+    function rich_fill($tpl, array $vars)
+    {
+        $map = [];
+        foreach ($vars as $k => $v) {
+            $map['{' . $k . '}'] = htmlspecialchars((string) $v, ENT_NOQUOTES, 'UTF-8');
+        }
+        return strtr((string) $tpl, $map);
+    }
+    // white space next to a block tag is the layout of the admin's source,
+    // not text: a line break between two <tr> is not a line of the table
+    function rich_compact($html)
+    {
+        $blocks = 'table|caption|tr|td|th|h[1-6]|p|ul|ol|li|blockquote|details|summary|hr|footer|aside|figure|figcaption|tg-button-row';
+        $out = preg_replace('~\s*(</?(?:' . $blocks . ')\b[^>]*>)\s*~i', '$1', trim((string) $html));
+        return $out === null ? trim((string) $html) : $out;
+    }
+    // Telegram's limit is 32768 characters of text, tags not counted
+    function rich_too_long($html)
+    {
+        return mb_strlen(html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'UTF-8') > 32768;
+    }
+    function rich_payload($html, $lang)
+    {
+        return json_encode(['html' => (string) $html, 'is_rtl' => rich_is_rtl($lang)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+    // user.rich_msg_id: the customer's open article, so an edit that Telegram
+    // will not make on it (Editmessagetext) can replace it instead. table.php
+    // adds the column; this adds it on first use too, for a bot that has not
+    // run table.php since the update.
+    function rich_col_ready()
+    {
+        static $ok = null;
+        if ($ok !== null) {
+            return $ok;
+        }
+        global $user;
+        if (is_array($user) && array_key_exists('rich_msg_id', $user)) {
+            return $ok = true;
+        }
+        ob_start();
+        try {
+            addFieldToTable("user", "rich_msg_id", "0", "VARCHAR(50)");
+            $ok = true;
+        } catch (Throwable $e) {
+            $ok = false;
+        }
+        ob_end_clean();
+        return $ok;
+    }
+    function rich_track($chat_id, $message_id)
+    {
+        global $user, $from_id;
+        if (!rich_col_ready()) {
+            return;
+        }
+        update("user", "rich_msg_id", (string) intval($message_id), "id", $chat_id);
+        if (is_array($user) && (string) $chat_id === (string) ($from_id ?? $user['id'] ?? '')) {
+            $user['rich_msg_id'] = (string) intval($message_id);
+        }
+    }
+    // only the current customer's own article: nothing else is ever shown as one
+    function rich_tracked($chat_id, $message_id)
+    {
+        global $user, $from_id;
+        if (!is_array($user) || (string) $chat_id !== (string) ($from_id ?? $user['id'] ?? '')) {
+            return false;
+        }
+        $id = (string) ($user['rich_msg_id'] ?? '0');
+        return $id !== '0' && $id !== '' && $id === (string) intval($message_id);
+    }
+    // the last reason Telegram gave for refusing this article, per language:
+    // "unix|reason", '' once it went through again
+    function rich_note_error($what, $lang, $reason)
+    {
+        $key = 'rich_err_' . $what;
+        $cur = (string) feature_setting_value($key, $lang, '');
+        if ($reason === null) {
+            if ($cur !== '') {
+                feature_setting_set($key, $lang, '');
+            }
+            return;
+        }
+        $reason = mb_substr(trim((string) $reason), 0, 300);
+        // the same refusal again within the hour: nothing new to write down
+        if ($cur !== '' && substr($cur, strpos($cur, '|') + 1) === $reason && time() - (int) strtok($cur, '|') < 3600) {
+            return;
+        }
+        feature_setting_set($key, $lang, time() . '|' . $reason);
+    }
+    function rich_last_error($what, $lang)
+    {
+        $cur = (string) feature_setting_value('rich_err_' . $what, $lang, '');
+        if ($cur === '' || strpos($cur, '|') === false) {
+            return null;
+        }
+        return ['time' => (int) strtok($cur, '|'), 'reason' => substr($cur, strpos($cur, '|') + 1)];
+    }
+    // Shows $html as an article: in place of $message_id when there is one,
+    // otherwise as a new message. true when it is on screen; false when
+    // Telegram refused it - $message_id is then untouched and the caller shows
+    // its ordinary message there. $what names the article for its error note.
+    function rich_show($chat_id, $message_id, $html, $keyboard, $lang, $what, $track = true)
+    {
+        $html = rich_compact($html);
+        if ($html === '') {
+            rich_note_error($what, $lang, 'RICH_MESSAGE_EMPTY');
+            return false;
+        }
+        if (rich_too_long($html)) {
+            rich_note_error($what, $lang, 'RICH_MESSAGE_TOO_LONG (32768)');
+            return false;
+        }
+        $payload = rich_payload($html, $lang);
+        $res = null;
+        if (intval($message_id) > 0) {
+            $res = telegram('editMessageText', [
+                'chat_id' => $chat_id,
+                'message_id' => intval($message_id),
+                'rich_message' => $payload,
+                'reply_markup' => $keyboard,
+            ]);
+            if (empty($res['ok']) && preg_match('/not modified/i', (string) ($res['description'] ?? ''))) {
+                $res = ['ok' => true];
+            }
+            // an edit keeps the message's own id
+            if (!empty($res['ok'])) {
+                $res['result'] = ['message_id' => intval($message_id)];
+            }
+        }
+        // a new message when there is nothing to edit, or Telegram would not
+        // turn that one into an article; the old one goes only once the new
+        // one is there
+        if (empty($res['ok'])) {
+            $res = telegram('sendRichMessage', [
+                'chat_id' => $chat_id,
+                'rich_message' => $payload,
+                'reply_markup' => $keyboard,
+            ]);
+            if (!empty($res['ok']) && intval($message_id) > 0) {
+                deletemessage($chat_id, intval($message_id));
+            }
+        }
+        if (empty($res['ok'])) {
+            rich_note_error($what, $lang, (string) ($res['description'] ?? 'refused'));
+            return false;
+        }
+        rich_note_error($what, $lang, null);
+        if ($track) {
+            rich_track($chat_id, (int) ($res['result']['message_id'] ?? 0));
+        }
+        return true;
+    }
+    // {placeholders} of the 👤 حساب کاربری article. Counts the caller already
+    // has are passed in; null ones are counted here (the 🎨 preview).
+    function account_rich_vars(array $u, $textbotlang, $name = '', $services = null, $payments = null)
+    {
+        global $pdo;
+        $uid = (string) ($u['id'] ?? '');
+        if ($services === null) {
+            $st = $pdo->prepare("SELECT COUNT(*) FROM invoice WHERE id_user = :id_user AND name_product != :mp1 AND (status = 'active' OR status = 'end_of_time' OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold')");
+            $st->bindValue(':mp1', (string) ($textbotlang['common']['labels']['testServiceName'] ?? ''), PDO::PARAM_STR);
+            $st->bindValue(':id_user', $uid);
+            $st->execute();
+            $services = (int) $st->fetchColumn();
+        }
+        if ($payments === null) {
+            $st = $pdo->prepare("SELECT COUNT(*) FROM Payment_report WHERE id_user = :id_user AND payment_Status = 'paid'");
+            $st->execute([':id_user' => $uid]);
+            $payments = (int) $st->fetchColumn();
+        }
+        $roles = $textbotlang['common']['roles'] ?? [];
+        $group = [
+            'f' => $roles['normalAlt'] ?? '',
+            'n' => $roles['agentAlt'] ?? '',
+            'n2' => $roles['advancedAgentAlt'] ?? '',
+        ][$u['agent'] ?? 'f'] ?? '';
+        return [
+            'name' => (string) $name,
+            'username' => (!empty($u['username']) && $u['username'] !== 'none') ? '@' . $u['username'] : (string) ($textbotlang['users']['account']['usernameNotSet'] ?? ''),
+            'id' => $uid,
+            'services' => (string) $services,
+            'payments' => (string) $payments,
+            'balance' => money($u['Balance'] ?? 0, currency_for_user($u)),
+            'group' => (string) $group,
+            'joined' => (!empty($u['register']) && $u['register'] !== 'none') ? format_datetime('Y/m/d', $u['register'], $u['lang'] ?? 'fa') : '',
+        ];
     }
 }
 if (!function_exists('bt_default_stickers')) {

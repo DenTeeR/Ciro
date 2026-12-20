@@ -13,8 +13,15 @@ function bt_web_field($key, array $v, $lang, array $t, array $isAlert, array $sw
                     <span class="tag tag-warn"><?= $t['bottextChangedLabel'] ?></span>
                 <?php endif; ?>
             </label>
-            <textarea name="texts[<?= $k ?>]" class="textarea" dir="auto" rows="<?= min(8, substr_count($v['current'], "\n") + 1) ?>"><?= htmlspecialchars($v['current']) ?></textarea>
+            <?php $isRich = function_exists('bt_rich_keys') && in_array($key, bt_rich_keys(), true); ?>
+            <textarea name="texts[<?= $k ?>]" class="textarea" dir="<?= $isRich ? 'ltr' : 'auto' ?>"<?= $isRich ? ' style="text-align:left"' : '' ?> rows="<?= $isRich ? min(14, substr_count($v['current'], "\n") + 1) : min(8, substr_count($v['current'], "\n") + 1) ?>"><?= htmlspecialchars($v['current']) ?></textarea>
             <?php if (isset($isAlert[$key])): ?><div class="field-hint">⟦i:triangle-alert:warn⟧ <?= $t['btAlertHint'] ?></div><?php endif; ?>
+            <?php if ($isRich): ?>
+                <div class="field-hint">⟦i:table⟧ <?= $t['btRichHint'] ?></div>
+                <?php if (($richErr = rich_last_error('account', $lang)) !== null): ?>
+                    <div class="field-hint" style="color:var(--warn)">⟦i:triangle-alert:warn⟧ <?= sprintf($t['btRichLastErr'], htmlspecialchars(format_datetime('Y/m/d H:i', $richErr['time'], 'fa')), '<code dir="ltr">' . htmlspecialchars($richErr['reason']) . '</code>') ?></div>
+                <?php endif; ?>
+            <?php endif; ?>
             <?php if ($v['textChanged']): ?>
                 <div class="field-hint" style="display:flex;align-items:flex-start;gap:8px">
                     <span style="flex:1;white-space:pre-wrap"><?= $t['bottextDefaultLabel'] ?> <?= htmlspecialchars($v['default']) ?></span>

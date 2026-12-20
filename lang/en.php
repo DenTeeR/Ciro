@@ -1032,6 +1032,14 @@ Wallet balance: %s
 
 ✔️ Use the button below to top up your balance.',
                         'usernameNotSet' => 'Not set',
+                        'richHtml' => '<h3>👤 User account</h3>
+<table bordered striped>
+<tr><td>👤 Username</td><td>{username}</td></tr>
+<tr><td>🆔 User ID</td><td><code>{id}</code></td></tr>
+<tr><td>🛍 Active services</td><td>{services}</td></tr>
+<tr><td>💰 Wallet balance</td><td><b>{balance}</b></td></tr>
+</table>
+<p>✔️ Use the button below to top up your balance.</p>',
                 ],
                 'affiliates' => [
                         'affiliateedago' => '❌ You have previously been another user\'s referral, so you cannot become a referral again',
@@ -5429,6 +5437,8 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'saEntryBtnsLink' => 'Button looks → subscription and app buttons',
                 'acTopupBtnHint' => 'The name, emoji, colour, side and hiding of the «Top up balance» button under the account page (separate per language):',
                 'acTopupBtnLink' => 'Button looks → top-up (account page)',
+                'btRichHint' => 'Article (a new Telegram feature): this text is written with the tags of rich messages - a table &lt;table bordered&gt;, a heading &lt;h3&gt;, a paragraph &lt;p&gt;, lists, quotes. Placeholders: {username} {name} {id} {services} {balance} {payments} {group} {joined}. With «show as an article» ticked, customers of this language get this table instead of the usual caption; if Telegram refuses it, the usual caption goes out. To see it before turning it on, in the bot: 🎨 → 👤 → 📰 → 👁 preview.',
+                'btRichLastErr' => 'The last time Telegram refused the article (%s): %s - that customer got the usual caption.',
                 'ulOpenProfile' => 'Open the user\'s profile',
                 'ulProfile' => 'Profile',
                 'userOpenPv' => 'Open the Telegram chat',
