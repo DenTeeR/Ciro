@@ -1680,4 +1680,28 @@ return [
             . "1️⃣ Admin panel → 🎨 نمایش و ظاهر فروشگاه → 🌐 مدیریت نمایش بر اساس زبان\n"
             . "2️⃣ 🎨 ظاهر نمایش درگاه ها → 🗂 دسته‌بندی درگاه‌ها → on</blockquote>",
     ],
+    [
+        'n' => 100,
+        'date' => '2026-12-20',
+        'fa' => "<blockquote>🛠 <b>رفع اشکال: حجم اضافه و زمان اضافه وقتی کمبود از حداقل شارژ درگاه کمتره</b>\n"
+            . "اگه مشتری برای «➕ حجم اضافه» یا «⏳ زمان اضافه» موجودی کم داشت و کمبودش از حداقل شارژ درگاه کمتر بود (مثلاً ۱۰,۰۰۰ کم داشت و حداقل کارت‌به‌کارت ۵۰,۰۰۰ بود)، درگاه فاکتور نمی‌ساخت و مشتری گیر می‌کرد. حالا مثل خرید سرویس:\n"
+            . "• فاکتور مستقیم با حداقل شارژ همون درگاه ساخته می‌شه (اینجا ۵۰,۰۰۰) و یه پاپ‌آپ دلیلش رو به مشتری می‌گه.\n"
+            . "• بعد از پرداخت، حجم یا زمان اضافه می‌شه و باقی مبلغ (اینجا ۴۰,۰۰۰) توی کیف پولش می‌مونه. قبلاً بعد از هر پرداختِ حجم/زمان اضافه، کیف پول صاف صفر می‌شد؛ حالا فقط قیمت خود حجم/زمان کم می‌شه.\n"
+            . "• کمبود بیشتر از حداکثر درگاه باشه: فاکتور با حداکثر ساخته می‌شه؛ بعد از پرداخت مبلغ به کیف پول اضافه می‌شه و باقی کمبود رو با دکمه‌ی «افزایش موجودی» و «بازگشت به سرویس» بهش می‌گیم.\n"
+            . "• «بازگشت به روش پرداخت» برمی‌گرده به همون لیست، با همون مبلغی که کم داره.\n"
+            . "پیام موفقیت و گزارش فروش، قیمت خود حجم/زمان رو نشون می‌دن، نه مبلغ کل پرداخت. پرداخت‌هایی که قبل از این آپدیت شروع شدن مثل قبل تموم می‌شن.\n"
+            . "1️⃣ لازم نیست چیزی رو روشن کنی؛ حداقل و حداکثر هر درگاه از همون جای قبلی خونده می‌شه (💎 مالی یا 🏦 بسته‌های شارژ).\n"
+            . "2️⃣ متن پاپ‌آپ‌ها همون دو تای خریده: 🎨 ← 💰 پیام‌ها و ظاهر افزایش موجودی ← ⏳ در جریان پرداخت ← «💡 پاپ‌آپ فاکتور با حداقل / حداکثر…»\n"
+            . "🌐 پنل وب: متن‌های ربات ← همین دو پاپ‌آپ</blockquote>",
+        'en' => "<blockquote>🛠 <b>Fix: extra volume and extra time when the shortfall is under a gateway's minimum</b>\n"
+            . "When a customer was short of balance for «➕ حجم اضافه» or «⏳ زمان اضافه» and the shortfall was under the gateway's minimum top-up (for example 10,000 short with a card-to-card minimum of 50,000), the gateway made no invoice and the customer was stuck. Now it works like a purchase:\n"
+            . "• The invoice is made straight away for that gateway's minimum (50,000 here), and a popup tells the customer why.\n"
+            . "• Once it is paid the volume or time is added and the rest (40,000 here) stays in the wallet. Before, every extra volume / time payment set the wallet to exactly zero; now only the extra's own price comes off.\n"
+            . "• Above the gateway's maximum: the invoice is for the maximum; once it is paid the amount goes into the wallet and the customer is told what is still lacking, with «افزایش موجودی» and «back to the service».\n"
+            . "• «بازگشت به روش پرداخت» comes back to the same list with the amount still lacking.\n"
+            . "The success message and the sales line show the extra's own price, not the whole payment. Payments started before this update finish as they always did.\n"
+            . "1️⃣ Nothing to switch on; each gateway's minimum and maximum are read from the same place as before (💎 مالی or 🏦 بسته‌های شارژ).\n"
+            . "2️⃣ The popups are the purchase's two: 🎨 → 💰 پیام‌ها و ظاهر افزایش موجودی → ⏳ در جریان پرداخت → «💡 پاپ‌آپ فاکتور با حداقل / حداکثر…»\n"
+            . "🌐 Web panel: bot texts → these two popups</blockquote>",
+    ],
 ];

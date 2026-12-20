@@ -912,10 +912,13 @@ function direct_pay_gift($paymentReport, $userRow)
 // Extra volume / extra time empty the wallet before the panel is called (the
 // balance and the payment together made the price), so when the panel refuses
 // both go back to the wallet - the same way a failed renewal gives them back.
-function direct_pay_refund($paymentReport, $userRow)
+// $left: what the settlement already left in the wallet (an extra volume / time
+// paid with more than it lacked keeps the rest there) - the refund tops it up to
+// what the customer had plus what they paid, never past it
+function direct_pay_refund($paymentReport, $userRow, $left = 0)
 {
     $back = round((float) ($userRow['Balance'] ?? 0) + (float) $paymentReport['price'], 2);
-    balance_add($paymentReport['id_user'], $back);
+    balance_add($paymentReport['id_user'], round($back - (float) $left, 2));
     $texts = payer_texts($paymentReport['id_user']);
     $cur = currency_for_user($userRow);
     $balance = (select("user", "Balance", "id", $paymentReport['id_user'], "select", ['cache' => false]) ?: [])['Balance'] ?? $back;
@@ -1415,9 +1418,22 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
         $volume = $steppay[1];
         $nameloc = select("invoice", "*", "username", $steppay[0], "select");
         $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-        $Balance_Low_user = 0;
+        // 💰 the price travels with the payment («username%amount%price»,
+        // shortfall.php): what was paid comes on top of what the customer had and
+        // the price comes off both, the rest staying in the wallet. Too little
+        // (an invoice held to a gateway's maximum) and it is a top-up, with what
+        // is still lacking. A payment made before the price travelled was for
+        // exactly what was lacking: the wallet ends at zero, as it always did.
+        $ex_price = (isset($steppay[2]) && is_numeric($steppay[2])) ? (float) $steppay[2] : null;
+        if ($ex_price !== null && !sf_covers($Balance_id, $Payment_report['price'], $ex_price)) {
+            sf_settle_short($order_id, $Payment_report, $Balance_id, $ex_price, 'Add_Balance', [[['text' => $ct['users']['status']['backservice'], 'callback_data' => "product_" . $nameloc['id_invoice']]]]);
+            return;
+        }
+        $Balance_Low_user = $ex_price === null ? 0 : max(0, round((float) $Balance_id['Balance'] + (float) $Payment_report['price'] - $ex_price, 2));
+        // what the extra itself cost, for its messages and its sales line
+        $ex_cost = $ex_price ?? (float) $Payment_report['price'];
         $inboundid = $marzban_list_get['inboundid'];
-        if ($nameloc['inboundid'] != null) {
+        if (($nameloc['inboundid'] ?? null) != null) {
             $inboundid = $nameloc['inboundid'];
         }
         update("user", "Balance", $Balance_Low_user, "id", $Balance_id['id']);
@@ -1442,7 +1458,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
                     'parse_mode' => "HTML"
                 ]);
             }
-            direct_pay_refund($Payment_report, $Balance_id);
+            direct_pay_refund($Payment_report, $Balance_id, $Balance_Low_user);
             return;
         }
         $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username,value,type,time,price,output) VALUES (:id_user,:username,:value,:type,:time,:price,:output)");
@@ -1451,8 +1467,8 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
         $stmt->bindParam(':value', $data_for_database);
         $stmt->bindParam(':type', $type);
         $stmt->bindParam(':time', $dateacc);
-        $stmt->bindParam(':price', $Payment_report['price']);
-        $stmt->bindParam(':output', json_encode($extra_volume));
+        $stmt->bindParam(':price', $ex_cost);
+        $stmt->bindValue(':output', json_encode($extra_volume));
         $stmt->execute();
         $keyboardextrafnished = json_encode([
             'inline_keyboard' => [
@@ -1461,7 +1477,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
                 ]
             ]
         ]);
-        $volumesformat = number_format($Payment_report['price'], 0);
+        $volumesformat = number_format($ex_cost, 0);
         if (score_on($Balance_id['lang'] ?? 'fa', $setting) and !in_array($Balance_id['id'], $admin_ids)) {
             sendmessage($Balance_id['id'], payer_texts($Balance_id['id'])['users']['affiliates']['pointsEarned1Alt'], null, 'html');
             $scorenew = $Balance_id['score'] + 1;
@@ -1475,7 +1491,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
             Editmessagetext($from_id, $message_id, $textconfrom, $Confirm_pay);
         }
         update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
-        $text_report = sprintf($textbotlang['hardcoded']['extraVolumeReportAdminFn'], $Balance_id['id'], $volumes, $Payment_report['price'], $steppay[0], wallet_amount_text($Balance_id));
+        $text_report = sprintf($textbotlang['hardcoded']['extraVolumeReportAdminFn'], $Balance_id['id'], $volumes, $ex_cost, $steppay[0], wallet_amount_text($Balance_id));
         if (strlen($setting['Channel_Report']) > 0) {
             telegram('sendmessage', [
                 'chat_id' => $setting['Channel_Report'],
@@ -1490,9 +1506,22 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
         $tmieextra = $steppay[1];
         $nameloc = select("invoice", "*", "username", $steppay[0], "select");
         $marzban_list_get = select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-        $Balance_Low_user = 0;
+        // 💰 the price travels with the payment («username%amount%price»,
+        // shortfall.php): what was paid comes on top of what the customer had and
+        // the price comes off both, the rest staying in the wallet. Too little
+        // (an invoice held to a gateway's maximum) and it is a top-up, with what
+        // is still lacking. A payment made before the price travelled was for
+        // exactly what was lacking: the wallet ends at zero, as it always did.
+        $ex_price = (isset($steppay[2]) && is_numeric($steppay[2])) ? (float) $steppay[2] : null;
+        if ($ex_price !== null && !sf_covers($Balance_id, $Payment_report['price'], $ex_price)) {
+            sf_settle_short($order_id, $Payment_report, $Balance_id, $ex_price, 'Add_Balance', [[['text' => $ct['users']['status']['backservice'], 'callback_data' => "product_" . $nameloc['id_invoice']]]]);
+            return;
+        }
+        $Balance_Low_user = $ex_price === null ? 0 : max(0, round((float) $Balance_id['Balance'] + (float) $Payment_report['price'] - $ex_price, 2));
+        // what the extra itself cost, for its messages and its sales line
+        $ex_cost = $ex_price ?? (float) $Payment_report['price'];
         $inboundid = $marzban_list_get['inboundid'];
-        if ($nameloc['inboundid'] != false) {
+        if (($nameloc['inboundid'] ?? false) != false) {
             $inboundid = $nameloc['inboundid'];
         }
         update("user", "Balance", $Balance_Low_user, "id", $Balance_id['id']);
@@ -1519,7 +1548,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
                     'parse_mode' => "HTML"
                 ]);
             }
-            direct_pay_refund($Payment_report, $Balance_id);
+            direct_pay_refund($Payment_report, $Balance_id, $Balance_Low_user);
             return;
         }
         $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username,value,type,time,price,output) VALUES (:id_user,:username,:value,:type,:time,:price,:output)");
@@ -1528,8 +1557,8 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
         $stmt->bindParam(':value', $data_for_database);
         $stmt->bindParam(':type', $type);
         $stmt->bindParam(':time', $dateacc);
-        $stmt->bindParam(':price', $Payment_report['price']);
-        $stmt->bindParam(':output', json_encode($extra_time));
+        $stmt->bindParam(':price', $ex_cost);
+        $stmt->bindValue(':output', json_encode($extra_time));
         $stmt->execute();
         $keyboardextrafnished = json_encode([
             'inline_keyboard' => [
@@ -1538,7 +1567,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
                 ]
             ]
         ]);
-        $volumesformat = number_format($Payment_report['price']);
+        $volumesformat = number_format($ex_cost);
         if (score_on($Balance_id['lang'] ?? 'fa', $setting) and !in_array($Balance_id['id'], $admin_ids)) {
             sendmessage($Balance_id['id'], payer_texts($Balance_id['id'])['users']['affiliates']['pointsEarned1Alt'], null, 'html');
             $scorenew = $Balance_id['score'] + 1;
@@ -1552,7 +1581,7 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
             Editmessagetext($from_id, $message_id, $textconfrom, $Confirm_pay);
         }
         update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
-        $text_report = sprintf($textbotlang['hardcoded']['extraTimeReportAdminFn'], $Balance_id['id'], $volumes, $Payment_report['price'], $steppay[0]);
+        $text_report = sprintf($textbotlang['hardcoded']['extraTimeReportAdminFn'], $Balance_id['id'], $volumes, $ex_cost, $steppay[0]);
         if (strlen($setting['Channel_Report']) > 0) {
             telegram('sendmessage', [
                 'chat_id' => $setting['Channel_Report'],
@@ -7355,9 +7384,10 @@ if (!function_exists('topup_checkout_limits')) {
         if (strpos($origin, 'topup_custom:') === 0) {
             return topup_effective_limits($lang, $key);
         }
-        // 💰 what a purchase or renewal lacks (shortfall.php) is an amount the
-        // bot worked out for the customer: held to the same range as a typed one
-        if (function_exists('sf_active') && sf_active($GLOBALS['user'] ?? null)) {
+        // 💰 what a purchase, a renewal or an extra volume / time lacks
+        // (shortfall.php) is an amount the bot worked out for the customer: held
+        // to the same range as a typed one
+        if (function_exists('sf_active') && (sf_active($GLOBALS['user'] ?? null) || sf_extra_pending($GLOBALS['user'] ?? null))) {
             return topup_effective_limits($lang, $key);
         }
         return [topup_gateway_min($lang, $key), topup_gateway_max($lang, $key)];

@@ -2528,10 +2528,14 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             }
             $Balance_prim = $volume - $user['Balance'];
             update("user", "Processing_value", $Balance_prim, "id", $from_id);
+            // what it lacks and what it costs (shortfall.php): the invoice may be
+            // held to a gateway's range, and the payment settles against the price
+            sf_ctx_save($from_id, ['t' => 'extra', 'need' => sf_round($Balance_prim, $user), 'price' => $volume, 'at' => time()]);
             // 🗂 the wallet top-up's categories too (shortfall.php)
             Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($Balance_prim, $user['lang'] ?? 'fa', $textbotlang));
             step('get_step_payment', $from_id);
-            update("user", "Processing_value_one", "{$nameloc['username']}%{$valuevolume}", "id", $from_id);
+            // username % GB % price - the price is what the payment settles against
+            update("user", "Processing_value_one", "{$nameloc['username']}%{$valuevolume}%{$volume}", "id", $from_id);
             update("user", "Processing_value_tow", "getextravolumeuser", "id", $from_id);
             return;
         }
@@ -3121,10 +3125,13 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             if (intval($pricelasttime) != 0) {
                 $Balance_prim = $pricelasttime - $user['Balance'];
                 update("user", "Processing_value", $Balance_prim, "id", $from_id);
+                // what it lacks and what it costs (shortfall.php), as for extra volume
+                sf_ctx_save($from_id, ['t' => 'extra', 'need' => sf_round($Balance_prim, $user), 'price' => $pricelasttime, 'at' => time()]);
                 // 🗂 the wallet top-up's categories too (shortfall.php)
                 Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($Balance_prim, $user['lang'] ?? 'fa', $textbotlang));
                 step('get_step_payment', $from_id);
-                update("user", "Processing_value_one", "{$nameloc['username']}%{$valuetime}", "id", $from_id);
+                // username % days % price - the price is what the payment settles against
+                update("user", "Processing_value_one", "{$nameloc['username']}%{$valuetime}%{$pricelasttime}", "id", $from_id);
                 update("user", "Processing_value_tow", "getextratimeuser", "id", $from_id);
                 return;
             }
@@ -5563,7 +5570,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $tg_lang = $user['lang'] ?? 'fa';
     $tg_ctx = $user['step'] === 'get_step_payment' ? sf_pending_ctx($user) : null;
     $tg_src = $tg_ctx !== null ? step_payment_for_amount($step_payment, (float) ($tg_ctx['need'] ?? 0), $tg_lang)
-        : (sf_extra_pending($user) ? step_payment_for_amount($step_payment, $user['Processing_value'], $tg_lang) : $step_payment);
+        : (sf_extra_pending($user) ? step_payment_for_amount($step_payment, sf_extra_need($user), $tg_lang) : $step_payment);
     $tg_flat = json_decode(topup_method_keyboard($tg_src), true)['inline_keyboard'] ?? [];
     $tg_rows = topup_group_screen_rows($tg_flat, $tg_m[1], $tg_lang, $textbotlang, $textbotlang['textbot']['cartToCart'] ?? null);
     Editmessagetext($from_id, $message_id, strtr(

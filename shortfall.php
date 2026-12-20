@@ -304,13 +304,26 @@ if (!function_exists('sf_ctx_get')) {
         return [$caption, sf_payment_keyboard($back, $lang, $textbotlang, (float) ($ctx['need'] ?? 0))];
     }
     // ➕ حجم اضافه / ⏳ زمان اضافه paid from a gateway (Processing_value_tow says
-    // which; Processing_value is the amount). Their payment completes for that
-    // exact amount (the wallet is set to zero), so nothing here changes it.
+    // which; Processing_value is the amount; short_ctx {t: extra, need, price}
+    // what is lacking and what it costs). The price also travels in the
+    // payment itself («…|username%amount%price»), so the payment completes the
+    // way a purchase does: credited, the price taken off, the rest kept - and
+    // the invoice can be held to the gateway's range like a purchase's.
     function sf_extra_pending($userRow)
     {
         return is_array($userRow)
             && (string) ($userRow['step'] ?? '') === 'get_step_payment'
             && in_array((string) ($userRow['Processing_value_tow'] ?? ''), ['getextravolumeuser', 'getextratimeuser'], true);
+    }
+    // what an extra lacks, as it was when its methods were first shown (the
+    // checkout may have moved Processing_value into a gateway's range since)
+    function sf_extra_need($userRow)
+    {
+        $ctx = sf_ctx_get($userRow);
+        if (is_array($ctx) && ($ctx['t'] ?? '') === 'extra' && is_numeric($ctx['need'] ?? null)) {
+            return (float) $ctx['need'];
+        }
+        return (float) ($userRow['Processing_value'] ?? 0);
     }
     // their method list: the shared one with its ❌ close row, grouped into the
     // wallet top-up's 🗂 categories when this language has them on
@@ -335,7 +348,9 @@ if (!function_exists('sf_ctx_get')) {
     {
         global $from_id, $user, $message_id, $textbotlang, $noCreditText;
         if (sf_extra_pending($user)) {
-            Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($user['Processing_value'], $user['lang'] ?? 'fa', $textbotlang), 'HTML');
+            $need = sf_extra_need($user);
+            update("user", "Processing_value", $need, "id", $from_id);
+            Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($need, $user['lang'] ?? 'fa', $textbotlang), 'HTML');
             return true;
         }
         $view = sf_methods_view($user);
@@ -421,7 +436,12 @@ if (!function_exists('sf_ctx_get')) {
     function sf_guard()
     {
         global $from_id, $user, $datain, $callback_query_id, $textbotlang;
-        if (!sf_active($user) || (string) ($user['step'] ?? '') !== 'get_step_payment') {
+        if (!(sf_active($user) || sf_extra_pending($user)) || (string) ($user['step'] ?? '') !== 'get_step_payment') {
+            return false;
+        }
+        // an extra whose payment was started before its price travelled with it
+        // would complete for exactly the amount: left as it is
+        if (sf_extra_pending($user) && !is_numeric(explode('%', (string) ($user['Processing_value_one'] ?? ''))[2] ?? null)) {
             return false;
         }
         // a package or a typed amount was chosen by the customer: the checkout's
@@ -455,6 +475,9 @@ if (!function_exists('sf_ctx_get')) {
         // the checkout reads this very row
         $user['Processing_value'] = $new;
         $ctx = sf_ctx_get($user);
+        if (!is_array($ctx) || !isset($ctx['need']) || (sf_extra_pending($user) && ($ctx['t'] ?? '') !== 'extra')) {
+            $ctx = ['need' => $amount];
+        }
         $cur = currency_for_user($user);
         $note = strtr(sf_text($raised ? 'shortRaisedAlert' : 'shortCappedAlert', $lang), [
             '{need}' => money((float) ($ctx['need'] ?? $amount), $cur),
