@@ -1278,6 +1278,7 @@ You can now use the bot ✔️',
                         'captionRenew' => "♻️ <b>Renew with a custom plan</b>\n👤 Service: <code>{service}</code>\n\n📦 Volume: <b>{volume}</b>\n📅 Duration: <b>{days}</b>\n💰 Price: <b>{price}</b>\n{discount_lines}\n👛 Your balance: {balance}\n{short_line}\n<i>Pick the renewal's volume and duration with the buttons below.</i>",
                         'unitGb' => '{n} GB',
                         'unitDay' => '{n} days',
+                        'unitDayUnlimited' => '♾ Unlimited',
                         'countLine' => '🔢 Quantity: {count} services · Total: <b>{total}</b>',
                         'tierLine' => '🎁 Volume discount: <b>{pct}%</b> (from {gb} GB up)',
                         'tierNext' => '💡 From {gb} GB up, the volume costs {pct}% less.',
@@ -3226,6 +3227,19 @@ Send another one, or use «forward to everyone».',
                         'started' => '✅ The operation has begun. You will be notified when it finishes.',
                         'canceled' => '📌 Message sending was canceled.',
                         'askTextOrImage' => '📌 Send your text or image',
+                        'askTextOrImageExtra' => '
+🖼 A photo works too; its caption takes the same formatting.
+📏 At most (with the 🎨 «message from the admin» wrapping): <b>4096</b> characters for a text and <b>1024</b> for a photo caption.',
+                        'htmlTooLongUser' => '❌ The %2$s is <b>%1$s</b> characters; Telegram takes at most <b>%3$s</b> (the 🎨 «message from the admin» wrapping counts too).
+
+Make it shorter and send it again.',
+                        'lenWhatText' => 'message text',
+                        'lenWhatCaption' => 'photo caption',
+                        'textOrPhotoOnly' => '❌ Only a text or a photo (with or without a caption) can be sent to the user; send it again.',
+                        'sendFailedUser' => '❌ The message did not reach the user; Telegram said:
+<code>%s</code>
+
+(This usually means the user blocked the bot or deleted their account.)',
                         'askAllowReply' => '📌 Can the user reply or not?
 1 - Yes, they can reply 
 2 - No, they cannot reply
@@ -6280,7 +6294,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cvDaysMax' => 'Maximum days',
                 'cvDaysStart' => 'Starting days',
                 'cvDaysFixed' => 'Fixed days',
-                'cvDaysFixedHint' => 'Every service gets these days and the customer picks only the volume («Volume only» mode).',
+                'cvDaysFixedHint' => 'Every service gets these days and the customer picks only the volume («Volume only» mode). 0 = ♾ unlimited: the service is made with no end date and only its volume is priced.',
                 'cvPricesTitle' => 'Prices — %s',
                 'cvPricesSub' => 'In %s. Price = volume × price per GB + days × price per day',
                 'cvShow' => 'Shown to users of this language',

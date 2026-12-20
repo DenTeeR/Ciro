@@ -86,7 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : ['min' => $t['cvDaysMin'], 'max' => $t['cvDaysMax'], 'start' => $t['cvDaysStart'], 'fixed' => $t['cvDaysFixed']];
             foreach ($fields as $k => $label) {
                 $v = $number($_POST[$k] ?? '');
-                if (!ctype_digit($v) || (int) $v < 1) {
+                // only the fixed days can be 0: ♾, plans with no end date
+                if (!ctype_digit($v) || (int) $v < ($sec === 'days' && $k === 'fixed' ? 0 : 1)) {
                     $err = sprintf($t['cvErrBad'], $label);
                     break;
                 }
@@ -506,7 +507,9 @@ echo web_lang_assets();
     return c.sym === '' ? s : (c.before ? c.sym + s : s + ' ' + c.sym);
   }
   function allowed(c, gb, days) {
-    if (!(gb >= 1 && Math.floor(gb) === gb && days >= 1 && Math.floor(days) === days)) return false;
+    // a fixed 0 days is ♾ (only in «فقط حجم»): only the volume is paid for
+    var inf = c.mode === 'vol' && c.days.fixed === 0;
+    if (!(gb >= 1 && Math.floor(gb) === gb && (days >= 1 || inf) && Math.floor(days) === days)) return false;
     if (c.mode === 'days' ? gb !== c.vol.fixed : (gb < c.vol.min || gb > c.vol.max)) return false;
     if (c.mode === 'vol') return days === c.days.fixed;
     if (c.days.pick === 'list') return c.days.list.indexOf(days) !== -1;
@@ -525,7 +528,7 @@ echo web_lang_assets();
       var lv = row.getAttribute('data-lv'), out = row.querySelector('.v'), text = '', mute = true;
       var rg = rate('gb', lv), rd = rate('day', lv);
       if (!c.levels[lv] || show === false) text = L.hidden;
-      else if (rg !== rg || rd !== rd || ((rg || 0) <= 0 && (rd || 0) <= 0)) text = L.noPrice;
+      else if (rg !== rg || rd !== rd || ((rg || 0) <= 0 && ((rd || 0) <= 0 || (c.mode === 'vol' && c.days.fixed === 0)))) text = L.noPrice;
       else if (!allowed(c, gb, days)) text = L.bad;
       else {
         var tier = 0;

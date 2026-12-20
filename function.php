@@ -1183,6 +1183,9 @@ function DirectPayment_settle($order_id, $image = 'images.jpg')
         $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
         $textcreatuser = str_replace('{day}', $get_invoice['Service_time'], $textcreatuser);
         $textcreatuser = str_replace('{volume}', $get_invoice['Volume'], $textcreatuser);
+        if ($get_invoice['Service_time'] === $ct['users']['status']['unlimited']) {
+            $textcreatuser = text_drop_day_unit($textcreatuser, $get_invoice['Service_time'], $ct);
+        }
         $textcreatuser = str_replace('{time_human}', service_days_text(intval($get_invoice['Service_time']), $ct), $textcreatuser);
         $textcreatuser = str_replace('{volume_human}', service_volume_text((float) $get_invoice['Volume'] * 1024, $ct), $textcreatuser);
         $textcreatuser = str_replace('{config}', "<code>{$output_config_link}</code>", $textcreatuser);
@@ -16202,9 +16205,27 @@ if (!function_exists('render_extend_invoice_from_product')) {
         } else {
             $pricelastextend = $product['price_product'];
         }
-        $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated'], $nameloc['username'], $product['name_product'], $pricelastextend, $product['Service_time'], $product['Volume_constraint'], $product['note'], wallet_amount_text($user));
+        // 0 days is a renewal with no end date (🧩's ♾ fixed days): «نامحدود», not «0 روز»
+        $rn_days = $product['Service_time'];
+        $rn_inf = (int) $rn_days === 0 ? (string) ($textbotlang['users']['status']['unlimited'] ?? '∞') : null;
+        $textextend = sprintf($textbotlang['users']['extend']['invoiceCreated'], $nameloc['username'], $product['name_product'], $pricelastextend, $rn_inf ?? $rn_days, $product['Volume_constraint'], $product['note'], wallet_amount_text($user));
+        if ($rn_inf !== null) {
+            $textextend = text_drop_day_unit($textextend, $rn_inf, $textbotlang);
+        }
         $keyboardextend = extend_invoice_kb($user['lang'] ?? 'fa', $textbotlang, "confirmserivce", "product_" . $nameloc['id_invoice'], "rn_topup_" . $nameloc['id_invoice']);
         return [$textextend, $keyboardextend];
+    }
+}
+if (!function_exists('text_drop_day_unit')) {
+    // «نامحدود روز» → «نامحدود»: a text that says «%s روز» with no days at all
+    // (only right after the word itself, so nothing else in the text changes)
+    function text_drop_day_unit($text, $word, $textbotlang)
+    {
+        $u = $textbotlang['common']['units'] ?? [];
+        foreach (array_unique(array_filter([(string) ($u['dayMany'] ?? ''), (string) ($u['dayShort'] ?? ''), (string) ($u['dayOne'] ?? '')])) as $w) {
+            $text = preg_replace('/' . preg_quote((string) $word, '/') . '[ \x{00A0}]+' . preg_quote($w, '/') . '(?![\p{L}\x{200C}])/u', (string) $word, $text) ?? $text;
+        }
+        return $text;
     }
 }
 if (!function_exists('notify_test_expired')) {
@@ -20549,13 +20570,14 @@ if (!function_exists('cfgcol_back_set')) {
     // actions on them, which only redraw the same screen
     function bt_origin_is_screen($data)
     {
-        // (a ♻️ page is "msmore:<section>")
-        return (bool) preg_match('/^(bt_group\|[a-z]{2}\|[\w:]+$|bt_edit\||gbs\|hub\||btact\|cfgcolbuy\||btact\|cfgcol\||topupgw:[a-z]{2}:[a-z0-9]+$|topupgwlist:|topupset:|cfgdeliv\|(list|p)\||volpct\|(hub|sec)\||(status|buy|test|ref)btn\|list\||bt_btnsettings\||btnset_open:|chnbtn_hub:|help_lang:|bt_lang:|btact\|back\|)/', (string) $data);
+        // (a ♻️ page is "msmore:<section>"; cvh|<panel>|m is 🧩's hub in 🏬,
+        // which opens 🎨 ← 🧩 حجم دلخواه)
+        return (bool) preg_match('/^(cvh\|[^|]+\|m(\|[spf])?$|bt_group\|[a-z]{2}\|[\w:]+$|bt_edit\||gbs\|hub\||btact\|cfgcolbuy\||btact\|cfgcol\||topupgw:[a-z]{2}:[a-z0-9]+$|topupgwlist:|topupset:|cfgdeliv\|(list|p)\||volpct\|(hub|sec)\||(status|buy|test|ref)btn\|list\||bt_btnsettings\||btnset_open:|chnbtn_hub:|help_lang:|bt_lang:|btact\|back\|)/', (string) $data);
     }
     // the screens that go back the way they were opened
     function bt_origin_is_target($data)
     {
-        return (bool) preg_match('/^(bt_edit\|[a-z]{2}\|.+|bt_group\|[a-z]{2}\|subapps|gbs\|hub\|[a-z]{2}\|\w+(\|u)?|btact\|cfgcolbuy\|[a-z]{2}\|.+|(status|buy|test|ref)btn\|list\|[a-z]{2})$/', (string) $data);
+        return (bool) preg_match('/^(bt_edit\|[a-z]{2}\|.+|bt_group\|[a-z]{2}\|(subapps|cvol)|gbs\|hub\|[a-z]{2}\|\w+(\|u)?|btact\|cfgcolbuy\|[a-z]{2}\|.+|(status|buy|test|ref)btn\|list\|[a-z]{2})$/', (string) $data);
     }
     // a tap on a 🎨 message: notes the way back of the screen it opens, and the
     // screen the message shows from now on. $keyboard is the message's own

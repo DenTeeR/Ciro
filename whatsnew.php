@@ -1592,4 +1592,40 @@ return [
             . "<blockquote>👁 <b>The broadcast preview is fixed</b>\n"
             . "The preview showed premium emoji and Telegram's formatting as plain, though users got them right. It now shows exactly what users get, in that language's 🎨 broadcast frame.</blockquote>",
     ],
+    [
+        'n' => 97,
+        'date' => '2026-12-20',
+        'fa' => "<blockquote>♾ <b>حجم دلخواه با مدت نامحدود</b>\n"
+            . "توی حالت «📦 فقط حجم»، حالا می‌تونی مدت ثابت رو <b>0</b> بذاری: سرویس‌ها بدون تاریخ انقضا ساخته می‌شن و قیمت فقط از حجم حساب می‌شه (حجم × قیمت هر گیگ). مثلاً «هر چقدر گیگ بخوای، تا تموم شدن حجم». مشتری توی صفحه‌ی حجم دلخواه، پیش‌فاکتور، پیام تحویل و فاکتور تمدید «♾ نامحدود» می‌بینه.\n"
+            . "تا وقتی خودت 0 نذاری چیزی عوض نمی‌شه. «قیمت هر گیگ» باید تعیین شده باشه؛ وگرنه هاب هشدار می‌ده و دکمه به مشتری نشون داده نمی‌شه.\n"
+            . "1️⃣ پنل ادمین ← 🏬 تنظیمات فروشگاه ← 🧩 حجم دلخواه ← پنل\n"
+            . "2️⃣ 🎛 حالت انتخاب ← «📦 فقط حجم»\n"
+            . "3️⃣ «📌 مدت ثابت» رو بزن و <code>0</code> بفرست.\n"
+            . "✏️ کلمه‌ی «♾ نامحدود» برای هر زبان جدا از 🎨 ← 🛒 ← 🧩 حجم دلخواه ← «🧱 تکه‌های متن کپشن و پاپ‌آپ‌ها» ← «♾ مدت نامحدود» عوض می‌شه.\n"
+            . "🌐 پنل وب: حجم دلخواه ← کارت مدت ← «مدت ثابت» = 0</blockquote>\n\n"
+            . "<blockquote>✍️ <b>پیام به یک کاربر، مثل پیام همگانی</b>\n"
+            . "«✍️ ارسال پیام به کاربر» حالا مثل 📣 پیام همگانی کار می‌کنه: تگ‌های HTML (راهنماش زیر سؤال میاد)، قالب‌بندی خود تلگرام و ایموجی پریمیوم هر جای متن، برای متن و کپشن عکس. پیش‌نمایش دقیقاً همونیه که کاربر می‌گیره (برای عکس، خود عکس). تگ بسته‌نشده یا متن بیشتر از ۴۰۹۶ کاراکتر (کپشن عکس ۱۰۲۴) قبل از ارسال گفته می‌شه؛ و اگه پیام به کاربر نرسه (مثلاً ربات رو بلاک کرده باشه) دیگه «✅ ارسال شد» نمیاد و دلیلش رو می‌گه.\n"
+            . "1️⃣ پنل ادمین ← 👤 مدیریت کاربر ← کاربر\n"
+            . "2️⃣ «✍️ ارسال پیام به کاربر» ← متن یا عکس رو بفرست.</blockquote>\n\n"
+            . "<blockquote>🛠 <b>رفع اشکال</b>\n"
+            . "• 🏬 تنظیمات فروشگاه ← 🧩 حجم دلخواه ← «🎨 ظاهر و متن‌ها»: دکمه‌های بازگشت به‌جای منوی 🎨 شخصی‌سازی، حالا برمی‌گردن به همون منوی حجم دلخواه.\n"
+            . "• راهنمای «✏️ ویرایش کپشن» توی 🎨 می‌گفت ایموجی پریمیوم فقط اول متن؛ درستش اینه که هر جای متن بذاری همون‌طور می‌مونه.\n"
+            . "• پیش‌فاکتور و پیام تحویل سرویسِ با زمان نامحدود دیگه «نامحدود روز» نمی‌نویسه.</blockquote>",
+        'en' => "<blockquote>♾ <b>Custom volume with unlimited time</b>\n"
+            . "In «📦 volume only» mode the fixed days can now be <b>0</b>: services are made with no end date and priced by volume alone (volume × price per GB). For example «as many GB as you like, until they are used up». The customer sees «♾ Unlimited» on the custom volume screen, the pre-invoice, the delivery message and the renewal invoice.\n"
+            . "Nothing changes until you set 0 yourself. A price per GB must be set; otherwise the hub warns you and the button is not shown to customers.\n"
+            . "1️⃣ Admin panel → 🏬 تنظیمات فروشگاه → 🧩 حجم دلخواه → the panel\n"
+            . "2️⃣ 🎛 حالت انتخاب → «📦 فقط حجم»\n"
+            . "3️⃣ Tap «📌 مدت ثابت» and send <code>0</code>.\n"
+            . "✏️ The word «♾ Unlimited» can be changed per language in 🎨 → 🛒 → 🧩 حجم دلخواه → «🧱 تکه‌های متن کپشن و پاپ‌آپ‌ها» → «♾ مدت نامحدود».\n"
+            . "🌐 Web panel: Custom volume → the days card → «Fixed days» = 0</blockquote>\n\n"
+            . "<blockquote>✍️ <b>A message to one user, like a broadcast</b>\n"
+            . "«✍️ ارسال پیام به کاربر» now works like 📣 broadcasts: typed HTML tags (the guide is under the question), Telegram's own formatting and premium emoji anywhere in the text, for a text or a photo caption. The preview is exactly what the user gets (the photo itself for a photo). A tag left open, or more than 4096 characters (1024 for a photo caption), is pointed out before sending; and if the message does not reach the user (for example they blocked the bot) you get the reason instead of «✅ sent».\n"
+            . "1️⃣ Admin panel → 👤 مدیریت کاربر → the user\n"
+            . "2️⃣ «✍️ ارسال پیام به کاربر» → send the text or the photo.</blockquote>\n\n"
+            . "<blockquote>🛠 <b>Fixes</b>\n"
+            . "• 🏬 تنظیمات فروشگاه → 🧩 حجم دلخواه → «🎨 ظاهر و متن‌ها»: the back buttons went to the 🎨 customization menu; they now go back to the custom volume menu.\n"
+            . "• The «✏️ ویرایش کپشن» guide in 🎨 said premium emoji only at the start of the text; they stay wherever you put them.\n"
+            . "• The pre-invoice and the delivery message of a service with unlimited time no longer say «Unlimited days».</blockquote>",
+    ],
 ];

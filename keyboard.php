@@ -2807,9 +2807,16 @@ function keyboard_list_text($lang, $groupFilter = null)
             if ($bt_sa_from !== null) {
                 $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => $bt_sa_from, 'style' => 'danger']];
             }
-            // 🧩's screens go back up the same way: the pieces to the screens, those to 🛒
+            // 🧩's screens go back up the same way: the pieces to the screens, those
+            // to 🛒 - or, opened from 🧩's hub in 🏬 تنظیمات فروشگاه, back to that
+            // hub, with no way out into 🎨's list it was never in
+            $bt_cv_from = ($groupFilter === 'cvol' || $groupFilter === 'cvolpieces') ? bt_origin_get($from_id, "bt_group|$lang|cvol") : null;
+            if ($bt_cv_from !== null && strpos($bt_cv_from, 'cvh|') !== 0) {
+                $bt_cv_from = null;
+            }
             if ($groupFilter === 'cvol' || $groupFilter === 'cvolpieces') {
-                $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|$lang|" . ($groupFilter === 'cvol' ? 'buyflow' : 'cvol'), 'style' => 'danger']];
+                $bt_cv_back = $groupFilter === 'cvolpieces' ? "bt_group|$lang|cvol" : ($bt_cv_from ?? "bt_group|$lang|buyflow");
+                $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => $bt_cv_back, 'style' => 'danger']];
             }
             // the service actions' messages are a page of 🛍 سرویس‌های من
             if ($groupFilter === 'msmore') {
@@ -2818,9 +2825,11 @@ function keyboard_list_text($lang, $groupFilter = null)
                 $keyboard_text['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|$lang|msmore", 'style' => 'danger']];
             }
             // 👤's screen goes back to 👤 مدیریت کاربر, on this same tab
-            $keyboard_text['inline_keyboard'][] = $groupFilter === 'usermgmt'
-                ? [['text' => '🔙 بازگشت به مدیریت کاربر', 'callback_data' => "umlang:$lang", 'style' => 'danger']]
-                : [['text' => $textbotlang['bottext']['backToListLabel'], 'callback_data' => "btact|back|$lang", 'style' => 'danger']];
+            if ($bt_cv_from === null) {
+                $keyboard_text['inline_keyboard'][] = $groupFilter === 'usermgmt'
+                    ? [['text' => '🔙 بازگشت به مدیریت کاربر', 'callback_data' => "umlang:$lang", 'style' => 'danger']]
+                    : [['text' => $textbotlang['bottext']['backToListLabel'], 'callback_data' => "btact|back|$lang", 'style' => 'danger']];
+            }
         }
         $keyboard_text['inline_keyboard'][] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']];
         $bt_captionKey = [

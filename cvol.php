@@ -148,7 +148,8 @@ if (!function_exists('cvol_cfg')) {
             'max' => $dmax,
             'steps' => cvol_steps_clean($dsteps, 3650),
             'start' => $abs($int($t['start'] ?? null, $d['days']['start']), 3650),
-            'fixed' => $abs($int($t['fixed'] ?? null, $d['days']['fixed']), 3650),
+            // 0 is ♾: the plans are made with no end date (only in «📦 فقط حجم»)
+            'fixed' => max(0, min(3650, $int($t['fixed'] ?? null, $d['days']['fixed']))),
             'pick' => $pick,
             'list' => $list,
         ];
@@ -367,7 +368,17 @@ if (!function_exists('cvol_cfg')) {
     // a price that is not zero for both - a free service is never on offer
     function cvol_lang_priced(array $c, $lang, $level = 'f')
     {
-        return (cvol_rate($c, $lang, 'gb', $level) ?? 0) > 0 || (cvol_rate($c, $lang, 'day', $level) ?? 0) > 0;
+        $gb = (cvol_rate($c, $lang, 'gb', $level) ?? 0) > 0;
+        // ♾ days have no price of their own: only the volume can be paid for
+        if (cvol_days_unlimited($c)) {
+            return $gb;
+        }
+        return $gb || (cvol_rate($c, $lang, 'day', $level) ?? 0) > 0;
+    }
+    // «📦 فقط حجم» with a fixed 0 days: every plan is made with no end date
+    function cvol_days_unlimited(array $c)
+    {
+        return ($c['mode'] ?? '') === 'vol' && (int) ($c['days']['fixed'] ?? 1) === 0;
     }
     function cvol_user_lang($userRow)
     {
@@ -548,11 +559,11 @@ if (!function_exists('cvol_cfg')) {
         if (!cvol_check($c, $gb, $days)) {
             return null;
         }
-        $rg = cvol_rate($c, $lang, 'gb', $level) ?? 0.0;
-        $rd = cvol_rate($c, $lang, 'day', $level) ?? 0.0;
-        if ($rg <= 0 && $rd <= 0) {
+        if (!cvol_lang_priced($c, $lang, $level)) {
             return null;
         }
+        $rg = cvol_rate($c, $lang, 'gb', $level) ?? 0.0;
+        $rd = cvol_rate($c, $lang, 'day', $level) ?? 0.0;
         $gb = (int) $gb;
         $days = (int) $days;
         $tier = cvol_tier_pct($c, $gb);
@@ -586,7 +597,7 @@ if (!function_exists('cvol_cfg')) {
     // but not messages - no sticker, no message to react to
     function cvol_fragment_keys()
     {
-        return ['title', 'unitGb', 'unitDay', 'countLine', 'tierLine', 'tierNext', 'saleLine', 'saleUntil', 'userDiscLine', 'shortLine', 'nudgeLine',
+        return ['title', 'unitGb', 'unitDay', 'unitDayUnlimited', 'countLine', 'tierLine', 'tierNext', 'saleLine', 'saleUntil', 'userDiscLine', 'shortLine', 'nudgeLine',
             'typeHowBoth', 'typeHowVol', 'typeHowDays', 'rangeVol', 'rangeDays', 'rangeDaysList', 'atMax', 'atMin', 'expired', 'unavailable'];
     }
     function cvol_tx($lang)
@@ -998,6 +1009,7 @@ if (!function_exists('cvol_state_all')) {
             return strtr($tx['unitDay'], ['{n}' => cvol_num($n)]);
         };
         $lines = [];
+        $daysText = $d > 0 ? $unitD($d) : (string) ($tx['unitDayUnlimited'] ?? '♾');
         if ($q['tier'] > 0) {
             $lines[] = strtr($tx['tierLine'], ['{pct}' => $q['tier'], '{gb}' => cvol_num(cvol_tier_from($c, $g))]);
         }
@@ -1021,7 +1033,7 @@ if (!function_exists('cvol_state_all')) {
             '{panel}' => htmlspecialchars(cvol_panel_label($panel, $lang)),
             '{service}' => htmlspecialchars((string) ($inv['username'] ?? '')),
             '{volume}' => $unitG($g),
-            '{days}' => $unitD($d),
+            '{days}' => $daysText,
             '{price}' => money($pay, $cur),
             '{per_gb}' => cvol_money_rate($q['rg'], $cur),
             '{per_day}' => cvol_money_rate($q['rd'], $cur),
@@ -1410,6 +1422,12 @@ if (!function_exists('cvol_hub')) {
     {
         return panel_texts()['Admin']['Cvol'];
     }
+    // the fixed days as the admin reads them: «30 روز», or «♾ نامحدود» for 0
+    function cvol_days_label($n)
+    {
+        $t = cvol_atx();
+        return (int) $n > 0 ? strtr($t['daysN'], ['{n}' => (int) $n]) : $t['daysInf'];
+    }
     function cvol_lang_label($l)
     {
         $n = lang_tab_texts('fa')['bottext']['langs'][$l] ?? null;
@@ -1483,13 +1501,13 @@ if (!function_exists('cvol_hub')) {
                 $lv[] = $t['icon_' . $l] . ' ' . $t['lvl_' . $l];
             }
         }
-        $mode = $c['mode'] === 'vol' ? strtr($t['modeVol'], ['{days}' => $c['days']['fixed']]) : ($c['mode'] === 'days' ? strtr($t['modeDays'], ['{gb}' => $c['vol']['fixed']]) : $t['modeBoth']);
+        $mode = $c['mode'] === 'vol' ? strtr($t['modeVol'], ['{days}' => cvol_days_label($c['days']['fixed'])]) : ($c['mode'] === 'days' ? strtr($t['modeDays'], ['{gb}' => $c['vol']['fixed']]) : $t['modeBoth']);
         $volSteps = cvol_steps_text($c['vol']['steps']);
         $vol = $c['mode'] === 'days' ? strtr($t['volFixed'], ['{gb}' => $c['vol']['fixed']])
             : strtr($volSteps !== '' ? $t['volFree'] : $t['volFreeNoStep'], ['{min}' => $c['vol']['min'], '{max}' => $c['vol']['max'], '{steps}' => $volSteps, '{start}' => $c['vol']['start']])
             . ($c['vol']['chips'] ? strtr($t['volChips'], ['{list}' => implode('، ', $c['vol']['chips'])]) : '');
         $daysSteps = cvol_steps_text($c['days']['steps']);
-        $days = $c['mode'] === 'vol' ? strtr($t['daysFixed'], ['{days}' => $c['days']['fixed']])
+        $days = $c['mode'] === 'vol' ? strtr($t['daysFixed'], ['{days}' => cvol_days_label($c['days']['fixed'])])
             : ($c['days']['pick'] === 'list' ? strtr($t['daysList'], ['{list}' => implode('، ', $c['days']['list'])])
                 : strtr($daysSteps !== '' ? $t['daysStep'] : $t['daysStepNo'], ['{min}' => $c['days']['min'], '{max}' => $c['days']['max'], '{steps}' => $daysSteps, '{start}' => $c['days']['start']]));
         $prices = [];
@@ -1505,7 +1523,9 @@ if (!function_exists('cvol_hub')) {
             }
             if (!cvol_lang_priced($c, $l)) {
                 $prices[] = $head . ' ' . $t['priceNone'];
-                $warn[] = strtr($t['warnNoPrice'], ['{lang}' => cvol_lang_label($l)]);
+                // ♾ days: a day price alone is no price at all
+                $noPrice = cvol_days_unlimited($c) && (cvol_rate($c, $l, 'day', 'f') ?? 0) > 0 ? 'warnNoPriceInf' : 'warnNoPrice';
+                $warn[] = strtr($t[$noPrice], ['{lang}' => cvol_lang_label($l)]);
                 continue;
             }
             $prices[] = $head;
@@ -1646,8 +1666,8 @@ if (!function_exists('cvol_hub')) {
             case 'mo':
                 // the number a mode keeps the same for everyone, one tap away
                 $fixedRow = $c['mode'] === 'days' ? [cvol_b(strtr($t['modeFixedVolBtn'], ['{v}' => $c['vol']['fixed']]), $h . 'in|vfixed')]
-                    : ($c['mode'] === 'vol' ? [cvol_b(strtr($t['modeFixedDaysBtn'], ['{v}' => $c['days']['fixed']]), $h . 'in|dfixed')] : null);
-                $out = [strtr($t['mode'], ['{panel}' => $name, '{days}' => $c['days']['fixed'], '{gb}' => $c['vol']['fixed']]), cvol_kb([
+                    : ($c['mode'] === 'vol' ? [cvol_b(strtr($t['modeFixedDaysBtn'], ['{v}' => cvol_days_label($c['days']['fixed'])]), $h . 'in|dfixed')] : null);
+                $out = [strtr($t['mode'], ['{panel}' => $name, '{days}' => cvol_days_label($c['days']['fixed']), '{gb}' => $c['vol']['fixed']]), cvol_kb([
                     [cvol_b($mark($c['mode'] === 'both') . $t['modeBothBtn'], $h . 'ms|both', $c['mode'] === 'both' ? 'success' : 'primary')],
                     [cvol_b($mark($c['mode'] === 'vol') . $t['modeVolBtn'], $h . 'ms|vol', $c['mode'] === 'vol' ? 'success' : 'primary'), cvol_b($mark($c['mode'] === 'days') . $t['modeDaysBtn'], $h . 'ms|days', $c['mode'] === 'days' ? 'success' : 'primary')],
                     $fixedRow,
@@ -1676,8 +1696,9 @@ if (!function_exists('cvol_hub')) {
                 $d = $c['days'];
                 if ($c['mode'] === 'vol') {
                     // «فقط حجم»: the days are the same for everyone
-                    $out = [strtr($t['daysFixedOnly'], ['{panel}' => $name, '{fixed}' => $d['fixed']]), cvol_kb([
-                        [cvol_b(strtr($t['daysFixedBtn'], ['{v}' => $d['fixed']]), $h . 'in|dfixed')],
+                    $out = [strtr($t['daysFixedOnly'], ['{panel}' => $name, '{fixed}' => cvol_days_label($d['fixed']),
+                        '{price_rule}' => (int) $d['fixed'] > 0 ? strtr($t['daysPriceRule'], ['{n}' => (int) $d['fixed']]) : $t['daysPriceRuleInf']]), cvol_kb([
+                        [cvol_b(strtr($t['daysFixedBtn'], ['{v}' => cvol_days_label($d['fixed'])]), $h . 'in|dfixed')],
                         $back,
                     ])];
                     break;
@@ -1853,7 +1874,7 @@ if (!function_exists('cvol_hub')) {
                 : (in_array($f, ['vsadd', 'vsedit'], true) ? 'sp|v' : (in_array($f, ['dsadd', 'dsedit'], true) ? 'sp|d'
                     : ($f === 'gb' || $f === 'day' ? 'pr|' . $a : ($f === 'minbal' ? 'mb|' . $a : ($f === 'tier' ? 'ti' : 'sa'))))));
         $now = ['vmin' => $c['vol']['min'], 'vmax' => $c['vol']['max'], 'vstart' => $c['vol']['start'], 'vfixed' => $c['vol']['fixed'],
-            'dmin' => $c['days']['min'], 'dmax' => $c['days']['max'], 'dstart' => $c['days']['start'], 'dfixed' => $c['days']['fixed']];
+            'dmin' => $c['days']['min'], 'dmax' => $c['days']['max'], 'dstart' => $c['days']['start'], 'dfixed' => (int) $c['days']['fixed'] > 0 ? $c['days']['fixed'] : '0 = ' . cvol_days_label(0)];
         if (isset($now[$f])) {
             $what = $t['f_' . $f];
             $hint = strtr($t['hintNumber'], ['{now}' => $now[$f]]);
@@ -1917,7 +1938,8 @@ if (!function_exists('cvol_hub')) {
             return $c;
         }
         if (isset($map[$f])) {
-            if ($one === null || $one < 1) {
+            // only the fixed days can be 0: ♾, plans with no end date
+            if ($one === null || $one < ($f === 'dfixed' ? 0 : 1)) {
                 return $t['bad'];
             }
             [$sec, $k] = $map[$f];

@@ -4786,6 +4786,9 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     if ((float) $info_product['Volume_constraint'] <= 0) {
         $textin = str_replace($textbotlang['common']['units']['gb'], "", $textin);
     }
+    if ($info_product['Service_time'] === $textbotlang['users']['status']['unlimited']) {
+        $textin = text_drop_day_unit($textin, $info_product['Service_time'], $textbotlang);
+    }
     if (!username_method_is($marzban_list_get['MethodUsername'], 'common.labels.customUsername') && !username_method_is($marzban_list_get['MethodUsername'], 'common.labels.customUsernameRandom')) {
         Editmessagetext($from_id, $message_id, $textin, $dp_confirm_kb);
     } else {
@@ -4886,7 +4889,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     $stmt = $pdo->prepare("INSERT IGNORE INTO invoice (id_user, id_invoice, username,time_sell, Service_location, name_product, price_product, Volume, Service_time,Status,note,refral,notifctions) VALUES (?,  ?, ?, ?, ?, ?, ?,?,?,?,?,?,?)");
     $Status = "unpaid";
-    $stmt->execute([$from_id, $randomString, $username_ac, $date, $marzban_list_get['name_panel'], $info_product['name_product'], $priceproduct, $info_product['Volume_constraint'], $info_product['Service_time'], $Status, $userdate['nameconfig'], $user['affiliates'], $notifctions]);
+    $stmt->execute([$from_id, $randomString, $username_ac, $date, $marzban_list_get['name_panel'], $info_product['name_product'], $priceproduct, $info_product['Volume_constraint'], $info_product['Service_time'], $Status, $userdate['nameconfig'] ?? '', $user['affiliates'], $notifctions]);
     // 🧩 marked, so its renewal and its count in 📊 know what it was
     if ($parts[0] == "customvolume") {
         cvol_mark_invoice($randomString);
@@ -4975,6 +4978,9 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
     $textcreatuser = str_replace('{day}', $info_product['Service_time'], $textcreatuser);
     $textcreatuser = str_replace('{volume}', $info_product['Volume_constraint'], $textcreatuser);
+    if ($info_product['Service_time'] === $textbotlang['users']['status']['unlimited']) {
+        $textcreatuser = text_drop_day_unit($textcreatuser, $info_product['Service_time'], $textbotlang);
+    }
     $textcreatuser = str_replace('{time_human}', service_days_text(intval($info_product['Service_time']), $textbotlang), $textcreatuser);
     $textcreatuser = str_replace('{volume_human}', service_volume_text((float) $info_product['Volume_constraint'] * 1024, $textbotlang), $textcreatuser);
     $textcreatuser = str_replace('{config}', "<code>{$output_config_link}</code>", $textcreatuser);
@@ -5080,7 +5086,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         ]
     ]);
     $timejalali = jdate('Y/m/d H:i:s');
-    $text_report = sprintf($textbotlang['Admin']['reportgroup']['accountCreated'], $textonebuy, $from_id, $username, $username_ac, $first_name, $userdate['name_panel'], $info_product['name_product'], $info_product['Service_time'], $info_product['Volume_constraint'], $balanceformatsellbefore, $balanceformatsell, $randomString, $user['agent'], $user['number'], $info_product['category'], $info_product['price_product'], $priceproduct, $timejalali);
+    $text_report = sprintf($textbotlang['Admin']['reportgroup']['accountCreated'], $textonebuy, $from_id, $username, $username_ac, $first_name, $userdate['name_panel'], $info_product['name_product'], $info_product['Service_time'], $info_product['Volume_constraint'], $balanceformatsellbefore, $balanceformatsell, $randomString, $user['agent'], $user['number'], $info_product['category'] ?? '', $info_product['price_product'], $priceproduct, $timejalali);
     if (strlen($setting['Channel_Report']) > 0) {
         telegram('sendmessage', [
             'chat_id' => $setting['Channel_Report'],
@@ -5361,6 +5367,9 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
         $textcreatuser = str_replace('{day}', $info_product['Service_time'], $textcreatuser);
         $textcreatuser = str_replace('{volume}', $info_product['Volume_constraint'], $textcreatuser);
+        if ($info_product['Service_time'] === $textbotlang['users']['status']['unlimited']) {
+            $textcreatuser = text_drop_day_unit($textcreatuser, $info_product['Service_time'], $textbotlang);
+        }
         $textcreatuser = str_replace('{time_human}', service_days_text(intval($info_product['Service_time']), $textbotlang), $textcreatuser);
         $textcreatuser = str_replace('{volume_human}', service_volume_text((float) $info_product['Volume_constraint'] * 1024, $textbotlang), $textcreatuser);
         $textcreatuser = str_replace('{config}', "<code>{$output_config_link}</code>", $textcreatuser);

@@ -1652,7 +1652,11 @@ if (!function_exists('bottext_item_menu_payload')) {
         }
         // ⏱'s items: «🔙 بازگشت به منوی قبل» only - a second 🔙 to the top of
         // 🎨 sat right under it and was the one that got tapped
-        if (!isset($textbotlang['bottext']['paygSubs'][$bt_item_group])) {
+        // 🧩's items when 🧩 was opened from its hub in 🏬: the way out is back
+        // up to that hub, not into 🎨's list
+        $bt_fromCvolHub = in_array($bt_item_group, ['cvol', 'cvolpieces'], true)
+            && strpos((string) bt_origin_get($from_id, "bt_group|{$bt_lang}|cvol"), 'cvh|') === 0;
+        if (!isset($textbotlang['bottext']['paygSubs'][$bt_item_group]) && !$bt_fromCvolHub) {
             $kb['inline_keyboard'][] = [['text' => '🔙 برگشت به لیست', 'callback_data' => "btact|back|{$bt_lang}", 'style' => 'danger']];
         }
         $kb['inline_keyboard'][] = [['text' => '❌ بستن', 'callback_data' => 'bt_close', 'style' => 'danger']];
@@ -9514,7 +9518,10 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
     $bt_prompt = "✏️ کپشن جدید رو بفرست ✍️\n\n🗑 برای برگشت به کپشن پیش‌فرض، دکمه ریست رو بزن";
     $bt_prompt .= "\n\n" . bt_html_guide();
     $bt_prompt .= "\n\n🔹 ایموجی پریمیوم\n";
-    $bt_prompt .= "• به خاطر محدودیت تلگرام، ایموجی پریمیوم رو فقط ابتدای متن (سمت راست برای فارسی) بفرست";
+    // get_new_text keeps every premium emoji where it is (each custom_emoji
+    // entity becomes a <tg-emoji> tag at its own offset); «only at the start»
+    // was true of a button's icon, not of a text
+    $bt_prompt .= "• مستقیم توی متن بفرستش؛ هر جای متن باشه (اول، وسط یا آخر) همون‌طور می‌مونه.";
     if (in_array($btm[2], ['users.text_start', 'textbot.testExpired', 'textbot.preInvoice', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
         $bt_prompt .= "\n\n🔹 اطلاعات کاربر\n";
         $bt_prompt .= "• نام کاربری تلگرام: <code>{tg_username}</code>\n";
@@ -12238,26 +12245,76 @@ elseif ($datain == "systemsms") {
 } elseif (preg_match('/sendmessageuser_(\w+)/', $datain, $dataget)) {
     $iduser = $dataget[1];
     savedata("clear", "iduser", $iduser);
-    sendmessage($from_id, $textbotlang['Admin']['messageBulk']['askTextOrImage'], $backadmin, 'HTML');
+    // the same guide as 📣 and 🎨: typed tags, Telegram's own formatting and
+    // premium emoji all reach the user as they were sent
+    $sm_t = $textbotlang['Admin']['messageBulk'];
+    sendmessage($from_id, $sm_t['askTextOrImage'] . "\n\n" . bt_html_guide() . ($sm_t['askTextExtra'] ?? '') . "\n" . ($sm_t['askTextOrImageExtra'] ?? ''), $backadmin, 'HTML');
     step('sendmessagetext', $from_id);
 } elseif ($user['step'] == "sendmessagetext") {
-    // ✨ premium emoji kept as <tg-emoji> tags
-    if ($photo) {
-        $caption = premium_emoji_html_from_entities($update['message']['caption'] ?? $caption, $update['message']['caption_entities'] ?? []);
-        savedata("save", "type", "photo");
-        savedata("save", "photoid", $photoid);
-        savedata("save", "text", $caption);
-    } else {
-        $text = topup_caption_text_from_update($text, $update);
-        savedata("save", "text", $text);
-        savedata("save", "type", "text");
+    $sm_t = $textbotlang['Admin']['messageBulk'];
+    $sm_in = $update['message'] ?? [];
+    if (!$photo && trim((string) $text) === '') {
+        // a sticker, a voice, a file...: nothing this message can carry
+        sendmessage($from_id, $sm_t['textOrPhotoOnly'], $backadmin, 'HTML');
+        return;
     }
-    // 👁 as that user will get it (the reply button shows only if allowed)
+    // Like 📣: Telegram's own formatting, the tags the admin typed and premium
+    // emoji, all as HTML. Only premium emoji used to be kept, so a <b> typed
+    // next to a link (Telegram gives links an entity) reached the user as "<b>"
+    // and Telegram's own bold or quote was lost.
+    $sm_raw = $photo ? (string) ($sm_in['caption'] ?? $caption) : (string) ($sm_in['text'] ?? $text);
+    $sm_ents = (array) ($photo ? ($sm_in['caption_entities'] ?? []) : ($sm_in['entities'] ?? []));
+    [$sm_html, $sm_unknown] = entities_to_html($sm_raw, $sm_ents, true);
+    if ($sm_unknown) {
+        // a kind of formatting this bot does not know: as before, premium emoji only
+        $sm_html = $photo ? premium_emoji_html_from_entities($sm_raw, $sm_ents) : topup_caption_text_from_update($text, $update);
+    }
+    // what Telegram would refuse is said now, while the admin can still fix it
+    $sm_bad = tg_html_problem($sm_html);
+    if ($sm_bad !== null) {
+        $sm_tpl = ['unclosed' => $sm_t['htmlUnclosed'], 'stray' => $sm_t['htmlStray'], 'cross' => $sm_t['htmlCross']][$sm_bad[0]];
+        sendmessage($from_id, sprintf($sm_tpl, htmlspecialchars($sm_bad[1]), htmlspecialchars($sm_bad[2] ?? '')), $backadmin, 'HTML');
+        return;
+    }
+    // 👁 as that user will get it, in their language (the reply button shows only if allowed)
     $pv_to = json_decode((string) $user['Processing_value'], true)['iduser'] ?? '';
     $pv_row = select("user", "*", "id", $pv_to, "select");
     $pv_lang = in_array($pv_row['lang'] ?? '', panel_langs(), true) ? $pv_row['lang'] : 'fa';
-    list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.support.messageFromAdminAlt', sprintf(lang_tab_texts($pv_lang)['users']['support']['messageFromAdminAlt'], $photo ? $caption : $text), 'ma', $textbotlang);
-    sendmessage($from_id, $pv_cap, $pv_kb, 'HTML');
+    $pv_msg = sprintf(lang_tab_texts($pv_lang)['users']['support']['messageFromAdminAlt'], $sm_html);
+    $sm_max = $photo ? 1024 : 4096;
+    $sm_len = tg_visible_len($pv_msg);
+    if ($sm_len > $sm_max) {
+        sendmessage($from_id, sprintf($sm_t['htmlTooLongUser'], number_format($sm_len), $photo ? $sm_t['lenWhatCaption'] : $sm_t['lenWhatText'], number_format($sm_max)), $backadmin, 'HTML');
+        return;
+    }
+    if ($photo) {
+        // the picture itself, with the caption the user will get under it
+        list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.support.messageFromAdminAlt', '👇', 'ma', $textbotlang);
+        sendmessage($from_id, $pv_cap, null, 'HTML');
+        $pv_res = telegram('sendphoto', array_filter(['chat_id' => $from_id, 'photo' => $photoid, 'caption' => $pv_msg, 'reply_markup' => $pv_kb, 'parse_mode' => 'HTML'], fn($v) => $v !== null));
+    } else {
+        list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.support.messageFromAdminAlt', $pv_msg, 'ma', $textbotlang);
+        if (tg_visible_len($pv_cap) > 4096) {
+            // the message fits, its preview's header and notes not: it goes on its own
+            list($pv_cap, $pv_kb) = um_preview_payload($pv_lang, 'users.support.messageFromAdminAlt', '👇', 'ma', $textbotlang);
+            sendmessage($from_id, $pv_cap, null, 'HTML');
+            $pv_res = sendmessage($from_id, $pv_msg, $pv_kb, 'HTML');
+        } else {
+            $pv_res = sendmessage($from_id, $pv_cap, $pv_kb, 'HTML');
+        }
+    }
+    if (is_array($pv_res) && empty($pv_res['ok'])) {
+        // Telegram refused it for the admin, so it would for the user
+        sendmessage($from_id, sprintf($sm_t['htmlRefused'], htmlspecialchars((string) ($pv_res['description'] ?? '?'))), $backadmin, 'HTML');
+        return;
+    }
+    if ($photo) {
+        savedata("save", "type", "photo");
+        savedata("save", "photoid", $photoid);
+    } else {
+        savedata("save", "type", "text");
+    }
+    savedata("save", "text", $sm_html);
     $textb = $textbotlang['Admin']['messageBulk']['askAllowReply'];
     sendmessage($from_id, $textb, $backadmin, 'HTML');
     step('sendmessagetid', $from_id);
@@ -12272,6 +12329,7 @@ elseif ($datain == "systemsms") {
     $sm_row = select("user", "*", "id", $userdata['iduser'], "select");
     $sm_lang = in_array($sm_row['lang'] ?? '', panel_langs(), true) ? $sm_row['lang'] : 'fa';
     $textsendadmin = sprintf($sm_texts['users']['support']['messageFromAdminAlt'], $userdata['text']);
+    $Response = null;
     if (intval($text) == "1") {
         $sm_def = genbtn_defs('ma', $sm_texts)[0];
         $Response = json_encode([
@@ -12281,30 +12339,24 @@ elseif ($datain == "systemsms") {
                 ],
             ]
         ]);
-        if ($userdata['type'] == "photo") {
-            telegram('sendphoto', [
-                'chat_id' => $userdata['iduser'],
-                'photo' => $userdata['photoid'],
-                'caption' => $textsendadmin,
-                'reply_markup' => $Response,
-                'parse_mode' => "HTML",
-            ]);
-        } else {
-            bottext_extras_key_hint('users.support.messageFromAdminAlt');
-            sendmessage($userdata['iduser'], $textsendadmin, $Response, 'HTML');
-        }
+    }
+    if ($userdata['type'] == "photo") {
+        $sm_res = telegram('sendphoto', array_filter([
+            'chat_id' => $userdata['iduser'],
+            'photo' => $userdata['photoid'],
+            'caption' => $textsendadmin,
+            'reply_markup' => $Response,
+            'parse_mode' => "HTML",
+        ], fn($v) => $v !== null));
     } else {
-        if ($userdata['type'] == "photo") {
-            telegram('sendphoto', [
-                'chat_id' => $userdata['iduser'],
-                'photo' => $userdata['photoid'],
-                'caption' => $textsendadmin,
-                'parse_mode' => "HTML",
-            ]);
-        } else {
-            bottext_extras_key_hint('users.support.messageFromAdminAlt');
-            sendmessage($userdata['iduser'], $textsendadmin, null, 'HTML');
-        }
+        bottext_extras_key_hint('users.support.messageFromAdminAlt');
+        $sm_res = sendmessage($userdata['iduser'], $textsendadmin, $Response, 'HTML');
+    }
+    if (is_array($sm_res) && empty($sm_res['ok'])) {
+        // blocked, deleted...: «✅ sent» would be a lie
+        sendmessage($from_id, sprintf($textbotlang['Admin']['messageBulk']['sendFailedUser'], htmlspecialchars((string) ($sm_res['description'] ?? '?'))), $keyboardadmin, 'HTML');
+        step('home', $from_id);
+        return;
     }
     sendmessage($from_id, $textbotlang['Admin']['manageUser']['messageSent'], $keyboardadmin, 'HTML');
     step('home', $from_id);
