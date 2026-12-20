@@ -1316,6 +1316,7 @@ You can now use the bot ✔️',
                         'confirm' => 'Confirm renewal',
                         'confirmWallet' => 'Confirm renewal from wallet',
                         'backFromPaymentBtn' => '🔙 Back to previous menu',
+                        'methodsCaption' => '⬇️ Choose a payment method:',
                         'insufficientBalanceAlert' => '📝 Your balance is not enough to renew this service.
 💰 Tap «💰 Increase balance» to go to the payment page.',
                         'discount' => '🎁 Apply discount code',

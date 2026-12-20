@@ -259,18 +259,23 @@ if (!function_exists('sf_ctx_get')) {
         $rows[] = [sf_back_button($backCallback, $lang)];
         return json_encode(['inline_keyboard' => array_values($rows)]);
     }
-    // The caption over it after «💰 افزایش موجودی» of a purchase: «💳 یک روش
-    // پرداخت انتخاب کن» (users.sell.noCredit), the message 🎨 opens from the
-    // «موجودی کافی نیست» item as the one that follows it - with the top-up
-    // gifts the wallet's method screen announces under it. It used to be the
-    // wallet screen's own first line, which 🎨 does not offer, so the premium
-    // emoji the admin put in this message never showed here.
-    function sf_methods_caption($userId, $lang, $textbotlang)
+    // The caption over it after «💰 افزایش موجودی»: a 🎨 message of its own -
+    // for a purchase «💳 یک روش پرداخت انتخاب کن» (users.sell.noCredit, the one
+    // 🎨 opens from «موجودی کافی نیست» as the message that follows), for a
+    // renewal «💳 کپشن لیست روش‌های پرداخت (تمدید)» (users.extend.methodsCaption)
+    // - with the top-up gifts the wallet's method screen announces under it.
+    // It used to be the wallet screen's own first line, which 🎨 does not
+    // offer, so the premium emoji the admin put in the message never showed.
+    function sf_methods_caption($userId, $lang, $textbotlang, $key = 'users.sell.noCredit')
     {
         $full = topup_disc_method_caption($userId, $lang, $textbotlang);
-        $base = function_exists('bottext_resolve_key') ? (string) bottext_resolve_key('users.sell.noCredit', $lang) : '';
+        $base = function_exists('bottext_resolve_key') ? (string) bottext_resolve_key($key, $lang) : '';
         if (trim($base) === '') {
-            $base = (string) (lang_tab_texts($lang)['users']['sell']['noCredit'] ?? '');
+            $node = lang_tab_texts($lang);
+            foreach (explode('.', $key) as $part) {
+                $node = is_array($node) ? ($node[$part] ?? '') : '';
+            }
+            $base = is_string($node) ? $node : '';
         }
         if (trim($base) === '') {
             return $full;
@@ -295,18 +300,44 @@ if (!function_exists('sf_ctx_get')) {
         if ($ctx['t'] === 'direct') {
             return dpay_methods_view($userRow, (float) ($ctx['price'] ?? 0), $back);
         }
-        $caption = $ctx['t'] === 'buy'
-            ? sf_methods_caption($userRow['id'], $lang, $textbotlang)
-            : topup_disc_method_caption($userRow['id'], $lang, $textbotlang);
+        $caption = sf_methods_caption($userRow['id'], $lang, $textbotlang, $ctx['t'] === 'buy' ? 'users.sell.noCredit' : 'users.extend.methodsCaption');
         return [$caption, sf_payment_keyboard($back, $lang, $textbotlang, (float) ($ctx['need'] ?? 0))];
     }
+    // ➕ حجم اضافه / ⏳ زمان اضافه paid from a gateway (Processing_value_tow says
+    // which; Processing_value is the amount). Their payment completes for that
+    // exact amount (the wallet is set to zero), so nothing here changes it.
+    function sf_extra_pending($userRow)
+    {
+        return is_array($userRow)
+            && (string) ($userRow['step'] ?? '') === 'get_step_payment'
+            && in_array((string) ($userRow['Processing_value_tow'] ?? ''), ['getextravolumeuser', 'getextratimeuser'], true);
+    }
+    // their method list: the shared one with its ❌ close row, grouped into the
+    // wallet top-up's 🗂 categories when this language has them on
+    function sf_extra_keyboard($amount, $lang, $textbotlang)
+    {
+        global $step_payment;
+        $kb = json_decode((string) step_payment_for_amount($step_payment, $amount, $lang), true);
+        if (!is_array($kb['inline_keyboard'] ?? null)) {
+            return step_payment_for_amount($step_payment, $amount, $lang);
+        }
+        if (function_exists('topup_group_methods_on') && topup_group_methods_on($lang)) {
+            $kb['inline_keyboard'] = array_values(topup_group_method_rows($kb['inline_keyboard'], $lang, $textbotlang, $textbotlang['textbot']['cartToCart'] ?? null));
+        }
+        return json_encode($kb);
+    }
+
     // «🔙 بازگشت به روش پرداخت» (a category's own screen, an invoice) while a
     // payment is pending: back to ITS list and ITS amount. It used to open the
     // ordinary top-up list, where a method tap shows ready amounts - and the
     // amount there was no longer what the purchase lacks. true when handled.
     function sf_back_to_methods()
     {
-        global $from_id, $user, $message_id;
+        global $from_id, $user, $message_id, $textbotlang, $noCreditText;
+        if (sf_extra_pending($user)) {
+            Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($user['Processing_value'], $user['lang'] ?? 'fa', $textbotlang), 'HTML');
+            return true;
+        }
         $view = sf_methods_view($user);
         if ($view === null) {
             return false;

@@ -525,6 +525,12 @@ return array (
         'section' => 'myservices_extend',
       ),
       array (
+        'label' => '💳 کپشن لیست روش‌های پرداخت (تمدید)',
+        'key' => 'users.extend.methodsCaption',
+        'group' => 'myservices',
+        'section' => 'myservices_extend',
+      ),
+      array (
         'label' => '⚙️ کپشن و دکمه‌های تغییر لینک اتصال',
         'key' => 'users.changeLink.warnchange',
         'group' => 'myservices',
@@ -2683,6 +2689,8 @@ https://t.me/%s?start=%s',
       'confirm' => 'تایید تمدید',
       'confirmWallet' => 'تایید تمدید از کیف پول',
       'backFromPaymentBtn' => '🔙 بازگشت به منوی قبلی',
+      // the caption over the payment methods after «💰 افزایش موجودی» of a renewal
+      'methodsCaption' => '⬇️ یکی از روش‌های پرداخت را انتخاب کنید:',
       'insufficientBalanceAlert' => '📝 موجودی شما برای تمدید این سرویس کافی نیست.
 💰 روی «افزایش موجودی» بزنید تا وارد صفحه‌ی پرداخت بشید.',
       'discount' => '🎁 ثبت کد تخفیف',

@@ -1145,6 +1145,9 @@ if (!function_exists('bottext_item_menu_payload')) {
         if ($bt_key === 'users.extend.insufficientBalanceAlert') {
             $bt_label = '⚠️ هشدار موجودی ناکافی (تمدید)';
         }
+        if ($bt_key === 'users.extend.methodsCaption') {
+            $bt_label = '💳 کپشن لیست روش‌های پرداخت (تمدید)';
+        }
         if ($bt_key === 'users.changeLink.warnchange') {
             $bt_label = '⚙️ کپشن تغییر لینک اتصال';
         }
@@ -1216,7 +1219,7 @@ if (!function_exists('bottext_item_menu_payload')) {
             $bt_extra_note = "\nℹ️ این پیام وقتی نشون داده می‌شه که کاربر اسم دلخواه سرویسش رو بفرسته و قابل قبول نباشه - توی خرید سرویس، اکانت تست، اکانت ساعتی و اسم دلخواه نماینده؛ همین یک متن همه‌جا استفاده می‌شه.\n📌 اسم قابل قبول: فقط حرف انگلیسی، عدد و _ ، با حرف شروع بشه، با _ تموم نشه و ۳ تا ۳۳ حرف باشه.\n";
         }
         if ($bt_key === 'users.sell.noCredit') {
-            $bt_extra_note = "\nℹ️ این پیام بالای لیست روش‌های پرداخت میاد، وقتی کاربر باید یه روش پرداخت انتخاب کنه (بعد از «💰 افزایش موجودی» توی خرید سرویس آماده و 🧩 حجم دلخواه، حجم/زمان اضافه و جاهای دیگه) - یه پیام مشترکه، همه‌جا با هم عوض می‌شه.\n🎁 بعد از «💰 افزایش موجودی» خرید، اگه هدیهٔ شارژ فعالی باشه، خلاصه‌ش خودکار زیر همین پیام میاد. (تمدید سرویس دیگه از این پیام استفاده نمی‌کنه - به ⚠️ هشدار موجودی ناکافی (تمدید) نگاه کن.)\n";
+            $bt_extra_note = "\nℹ️ این پیام بالای لیست روش‌های پرداخت میاد، وقتی کاربر باید یه روش پرداخت انتخاب کنه (بعد از «💰 افزایش موجودی» توی خرید سرویس آماده و 🧩 حجم دلخواه، حجم/زمان اضافه و جاهای دیگه) - یه پیام مشترکه، همه‌جا با هم عوض می‌شه.\n🎁 بعد از «💰 افزایش موجودی» خرید، اگه هدیهٔ شارژ فعالی باشه، خلاصه‌ش خودکار زیر همین پیام میاد. (تمدید سرویس کپشن خودش رو داره: «💳 کپشن لیست روش‌های پرداخت (تمدید)» توی 🛍 ← تمدید.)\n";
         }
         if ($bt_key === 'users.Balance.shortMessage') {
             $bt_extra_note = "\nℹ️ این پیام وقتی میاد که مشتری موقع خرید سرویس (محصول آماده یا 🧩 حجم دلخواه) «تایید و پرداخت» رو بزنه و موجودیش کافی نباشه. کل متن یه تیکه‌ست و از «✏️ ویرایش کپشن» عوض می‌شه.\n💰 دکمه‌ی «افزایش موجودی» همین کمبود رو شارژ می‌کنه و بعد از پرداخت خرید خودکار انجام می‌شه.\n💳 اگه پرداخت مستقیم برای این خرید روشن باشه، دکمه‌ی «پرداخت مستقیم» هم زیرش میاد (شکلش از «🔘 دکمه‌های تأیید خرید»).\n🔤 توی متن می‌تونی بذاری: <code>{need}</code> مبلغ کمبود، <code>{price}</code> قیمت خرید، <code>{balance}</code> موجودی فعلی.\n";
@@ -1226,6 +1229,9 @@ if (!function_exists('bottext_item_menu_payload')) {
         }
         if ($bt_key === 'users.extend.insufficientBalanceAlert') {
             $bt_extra_note = "\nℹ️ این متن به‌صورت یه پاپ‌آپ (Alert) نشون داده می‌شه، نه یه پیام معمولی - وقتی کاربر روی «✅ تایید تمدید» بزنه و موجودیش کافی نباشه. فاکتور تمدید دست‌نخورده باقی می‌مونه.\n";
+        }
+        if ($bt_key === 'users.extend.methodsCaption') {
+            $bt_extra_note = "\nℹ️ این پیام بالای لیست روش‌های پرداخت میاد، وقتی مشتری توی تمدید سرویس موجودیش کم باشه و «💰 افزایش موجودی» رو بزنه. فقط مال تمدیده؛ خرید سرویس پیام خودش رو داره («💳 پیام «یک روش پرداخت انتخاب کن»» توی 🧾 تأیید خرید).\n🎁 اگه هدیهٔ شارژ فعالی باشه، خلاصه‌ش خودکار زیر همین پیام میاد.\n💡 برای 💳 پرداخت مستقیم تمدید، به‌جای این، «💳 متن مرحلهٔ پرداخت مستقیم» نشون داده می‌شه.\n";
         }
         if ($bt_key === 'users.changeLink.warnchange') {
             $bt_extra_note = "\nℹ️ این پیام وقتی نشون داده می‌شه که کاربر روی «⚙️ تغییر لینک» (داخل جزئیات سرویس) بزنه - قبل از تایید نهایی، هشدار می‌ده که کانفیگ‌های قبلی قطع می‌شن.\n";
@@ -1578,6 +1584,8 @@ if (!function_exists('bottext_item_menu_payload')) {
         } elseif ($bt_key === 'users.extend.invoiceCreated') {
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های تأیید تمدید/بازگشت', 'callback_data' => "gbs|hub|{$bt_lang}|rn", 'style' => 'primary']];
             $kb['inline_keyboard'][] = [$bt_live_row($bt_balance_live(), '💰 ویرایش دکمه‌ی افزایش موجودی', "bt_edit|{$bt_lang}|users.Balance.insufficientBalanceSimple", is_array($bt_be) && !empty($bt_be[$bt_lang]['users.Balance.insufficientBalanceSimple']))];
+            // what «💰 افزایش موجودی» turns this message into
+            $kb['inline_keyboard'][] = [['text' => '💳 پیام بعدی: کپشن لیست روش‌های پرداخت', 'callback_data' => "bt_edit|{$bt_lang}|users.extend.methodsCaption", 'style' => $bt_is_customized('users.extend.methodsCaption') ? 'success' : 'primary']];
         } elseif ($bt_key === 'users.changeLink.warnchange') {
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های تغییر لینک', 'callback_data' => "gbs|hub|{$bt_lang}|cl", 'style' => 'primary']];
         } elseif ($bt_key === 'textbot.afterPay') {
@@ -1798,6 +1806,8 @@ if (!function_exists('bt_inline_block_keys')) {
             'users.status.svcUsageUnavailable',
             'users.status.notConnectedCannotChangeStatus',
             'users.extend.insufficientBalanceAlert',
+            'users.Balance.shortRaisedAlert',
+            'users.Balance.shortCappedAlert',
             'keyboard.infoRefreshed',
             'users.subapps.noLink',
             'users.Balance.waiting',

@@ -2300,7 +2300,8 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     if ($rn_direct) {
         Editmessagetext($from_id, $message_id, dpay_methods_view($user, $Balance_prim, 'rn_reshow_' . $id_invoice)[0], $extendPaymentKbJson, 'HTML');
     } else {
-        Editmessagetext($from_id, $message_id, topup_disc_method_caption($from_id, $user['lang'] ?? 'fa', $textbotlang), $extendPaymentKbJson);
+        // its own 🎨 message (💳 کپشن لیست روش‌های پرداخت - تمدید), with the top-up gifts under it
+        Editmessagetext($from_id, $message_id, sf_methods_caption($from_id, $user['lang'] ?? 'fa', $textbotlang, 'users.extend.methodsCaption'), $extendPaymentKbJson, 'HTML');
     }
     step('get_step_payment', $from_id);
     $stmt = $pdo->prepare("INSERT IGNORE INTO service_other (id_user, username,value,type,time,price,output,status) VALUES (?, ?,?, ?, ?,?,?,?)");
@@ -2527,7 +2528,8 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             }
             $Balance_prim = $volume - $user['Balance'];
             update("user", "Processing_value", $Balance_prim, "id", $from_id);
-            Editmessagetext($from_id, $message_id, $noCreditText, step_payment_for_amount($step_payment, $Balance_prim, $user['lang'] ?? 'fa'));
+            // 🗂 the wallet top-up's categories too (shortfall.php)
+            Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($Balance_prim, $user['lang'] ?? 'fa', $textbotlang));
             step('get_step_payment', $from_id);
             update("user", "Processing_value_one", "{$nameloc['username']}%{$valuevolume}", "id", $from_id);
             update("user", "Processing_value_tow", "getextravolumeuser", "id", $from_id);
@@ -3119,7 +3121,8 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
             if (intval($pricelasttime) != 0) {
                 $Balance_prim = $pricelasttime - $user['Balance'];
                 update("user", "Processing_value", $Balance_prim, "id", $from_id);
-                Editmessagetext($from_id, $message_id, $noCreditText, step_payment_for_amount($step_payment, $Balance_prim, $user['lang'] ?? 'fa'));
+                // 🗂 the wallet top-up's categories too (shortfall.php)
+                Editmessagetext($from_id, $message_id, $noCreditText, sf_extra_keyboard($Balance_prim, $user['lang'] ?? 'fa', $textbotlang));
                 step('get_step_payment', $from_id);
                 update("user", "Processing_value_one", "{$nameloc['username']}%{$valuetime}", "id", $from_id);
                 update("user", "Processing_value_tow", "getextratimeuser", "id", $from_id);
@@ -5548,17 +5551,19 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
 // rendered AFTER that step is set - without it, the back button on that screen
 // matched nothing and simply did nothing when tapped
 } elseif (preg_match('/^topupmgrp:([a-z]+)$/', $datain, $tg_m) && ($user['step'] === 'topup_pick_method'
-    || ($user['step'] === 'get_step_payment' && sf_pending_ctx($user) !== null))) {
+    || ($user['step'] === 'get_step_payment' && (sf_pending_ctx($user) !== null || sf_extra_pending($user))))) {
     // one family's own screen. Its rows come from the ungrouped keyboard, so
     // the buttons keep the styling and the layout the admin gave them. 💰 A
-    // pending purchase's list (shortfall.php) has the same families, left on
-    // its own step so a method tap still makes its invoice.
+    // pending purchase's list (shortfall.php) has the same families, and so do
+    // ➕ حجم / ⏳ زمان اضافه's - left on their own step so a method tap still
+    // makes that payment's invoice.
     if (!isset(gateway_groups()[$tg_m[1]])) {
         return;
     }
     $tg_lang = $user['lang'] ?? 'fa';
     $tg_ctx = $user['step'] === 'get_step_payment' ? sf_pending_ctx($user) : null;
-    $tg_src = $tg_ctx !== null ? step_payment_for_amount($step_payment, (float) ($tg_ctx['need'] ?? 0), $tg_lang) : $step_payment;
+    $tg_src = $tg_ctx !== null ? step_payment_for_amount($step_payment, (float) ($tg_ctx['need'] ?? 0), $tg_lang)
+        : (sf_extra_pending($user) ? step_payment_for_amount($step_payment, $user['Processing_value'], $tg_lang) : $step_payment);
     $tg_flat = json_decode(topup_method_keyboard($tg_src), true)['inline_keyboard'] ?? [];
     $tg_rows = topup_group_screen_rows($tg_flat, $tg_m[1], $tg_lang, $textbotlang, $textbotlang['textbot']['cartToCart'] ?? null);
     Editmessagetext($from_id, $message_id, strtr(

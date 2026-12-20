@@ -1656,4 +1656,28 @@ return [
             . "3️⃣ Each gateway's minimum and maximum are read from the same place as before (💎 مالی or 🏦 بسته‌های شارژ → the custom amount's min and max); nothing needs changing.\n"
             . "🌐 Web panel: bot texts → these three messages (in the «purchase» and «top-up» groups)</blockquote>",
     ],
+    [
+        'n' => 99,
+        'date' => '2026-12-20',
+        'fa' => "<blockquote>💳 <b>کپشن لیست روش‌های پرداخت توی تمدید، قابل ویرایش</b>\n"
+            . "وقتی مشتری موقع تمدید سرویس موجودیش کم باشه و «💰 افزایش موجودی» رو بزنه، متن بالای لیست درگاه‌ها («⬇️ یکی از روش‌های پرداخت را انتخاب کنید:») ثابت بود و توی 🎨 نبود. حالا یه پیام جدا برای هر زبانه، با ایموجی پریمیوم و قالب‌بندی. مثلاً «♻️ برای تمدید یه روش پرداخت انتخاب کن». تا وقتی خودت عوضش نکنی همون متن قبلی می‌مونه، و اگه هدیهٔ شارژ فعالی باشه خلاصه‌ش خودکار زیرش میاد.\n"
+            . "1️⃣ پنل ادمین ← 🎨 شخصی‌سازی پیام‌های ربات ← 🛍 پیام‌ها و ظاهر سرویس‌های من ← ♻️ تمدید سرویس\n"
+            . "2️⃣ «💳 کپشن لیست روش‌های پرداخت (تمدید)» (از توی «📜 فاکتور تمدید سرویس» هم با دکمه‌ی «💳 پیام بعدی» بازش می‌شه)\n"
+            . "3️⃣ «✏️ ویرایش کپشن» ← متن جدید رو بفرست.\n"
+            . "🌐 پنل وب: متن‌های ربات ← همین پیام (توی دسته‌ی سرویس‌های من)</blockquote>\n\n"
+            . "<blockquote>🗂 <b>دسته‌بندی درگاه‌ها توی حجم اضافه و زمان اضافه</b>\n"
+            . "اگه دسته‌بندی درگاه‌ها رو روشن کرده باشی، لیست درگاه‌های «➕ حجم اضافه» و «⏳ زمان اضافه» (وقتی موجودی کم باشه) هم حالا همون دسته‌ها رو نشون می‌ده، مثل شارژ کیف پول و خرید سرویس. زدن یه دسته، درگاه‌هاش رو باز می‌کنه و «🔙» و «بازگشت به روش پرداخت» برمی‌گردن به همین لیست با همون مبلغ. دسته‌بندی خاموش باشه، چیزی عوض نمی‌شه.\n"
+            . "1️⃣ پنل ادمین ← 🎨 نمایش و ظاهر فروشگاه ← 🌐 مدیریت نمایش بر اساس زبان\n"
+            . "2️⃣ 🎨 ظاهر نمایش درگاه ها ← 🗂 دسته‌بندی درگاه‌ها ← روشن</blockquote>",
+        'en' => "<blockquote>💳 <b>The payment-method caption of a renewal, editable</b>\n"
+            . "When a customer renewing a service was short of balance and tapped «💰 افزایش موجودی», the text above the gateway list («⬇️ Choose a payment method:») was fixed and not in 🎨. It is now a message of its own for each language, with premium emoji and formatting. For example «♻️ Pick a payment method for your renewal». Until you change it the old text stays, and any live top-up gift is still summed up under it.\n"
+            . "1️⃣ Admin panel → 🎨 شخصی‌سازی پیام‌های ربات → 🛍 پیام‌ها و ظاهر سرویس‌های من → ♻️ تمدید سرویس\n"
+            . "2️⃣ «💳 کپشن لیست روش‌های پرداخت (تمدید)» (also opened from «📜 فاکتور تمدید سرویس» with its «💳 پیام بعدی» button)\n"
+            . "3️⃣ «✏️ ویرایش کپشن» → send the new text.\n"
+            . "🌐 Web panel: bot texts → this message (in the my-services group)</blockquote>\n\n"
+            . "<blockquote>🗂 <b>Gateway categories on extra volume and extra time</b>\n"
+            . "With gateway categories on, the gateway list of «➕ حجم اضافه» and «⏳ زمان اضافه» (when the balance is short) now shows the same categories as the wallet top-up and purchases. Tapping a category opens its gateways, and «🔙» and «بازگشت به روش پرداخت» come back to this list with the same amount. With categories off nothing changes.\n"
+            . "1️⃣ Admin panel → 🎨 نمایش و ظاهر فروشگاه → 🌐 مدیریت نمایش بر اساس زبان\n"
+            . "2️⃣ 🎨 ظاهر نمایش درگاه ها → 🗂 دسته‌بندی درگاه‌ها → on</blockquote>",
+    ],
 ];
