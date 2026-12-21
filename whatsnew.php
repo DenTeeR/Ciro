@@ -1758,24 +1758,4 @@ return [
             . "🎨 Texts and buttons: 🎨 شخصی‌سازی پیام‌های ربات → 👤 مدیریت کاربر → 🎁 گیفت پیام همگانی (per language)\n"
             . "🌐 Web panel: Broadcast gifts (the list, gifts taken, end now) · bot texts → user management</blockquote>",
     ],
-    [
-        'n' => 103,
-        'date' => '2026-12-21',
-        'fa' => "<blockquote>🛠 <b>رفع اشکال: کامندهای /charge و /profile حالا جواب می‌دن</b>\n"
-            . "ربات تا الان شارژ کیف پول رو با /topup و حساب کاربری رو با /wallet می‌شناخت؛ اگه توی لیست کامندهای BotFather اسمشون /charge و /profile بود، مشتری می‌زد و هیچ جوابی نمی‌گرفت.\n"
-            . "• حالا هر دو اسم کار می‌کنن: /charge و /topup ← «💰 افزایش موجودی»، /profile و /wallet ← «👤 حساب کاربری».\n"
-            . "• بقیهٔ کامندها (/start، /buy، /services، /help، /support) مثل قبل‌اند.\n"
-            . "1️⃣ کاری لازم نیست؛ همین که ربات آپدیت بشه، کامندهای فعلی منوت کار می‌کنن.\n"
-            . "2️⃣ اگه خواستی لیست کامندها رو عوض کنی: توی @BotFather ← /mybots ← ربات خودت ← Edit Bot ← Edit Commands.\n"
-            . "3️⃣ یه بار از گوشی خودت /charge و /profile رو بزن و ببین صفحهٔ درست باز می‌شه.\n"
-            . "🌐 پنل وب: تغییری نداره.</blockquote>",
-        'en' => "<blockquote>🛠 <b>Fix: the /charge and /profile commands now answer</b>\n"
-            . "Until now the bot knew the wallet top-up as /topup and the account page as /wallet; if your BotFather command list named them /charge and /profile, a customer tapped them and got no answer.\n"
-            . "• Both names work now: /charge and /topup → «💰 top up», /profile and /wallet → «👤 account».\n"
-            . "• The other commands (/start, /buy, /services, /help, /support) are as before.\n"
-            . "1️⃣ Nothing to do; once the bot is updated, the commands in your menu work.\n"
-            . "2️⃣ To change the command list: @BotFather → /mybots → your bot → Edit Bot → Edit Commands.\n"
-            . "3️⃣ Tap /charge and /profile once from your own phone and check the right screen opens.\n"
-            . "🌐 Web panel: no change.</blockquote>",
-    ],
 ];
