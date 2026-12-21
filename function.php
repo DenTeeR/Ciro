@@ -15445,7 +15445,7 @@ if (!function_exists('genbtn_tap_sticker')) {
     // own entry in button_edit, so 🔁 ریست and «ریست همه» take it with them.
     function genbtn_tap_sticker_aliases()
     {
-        return ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'ma'];
+        return ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'ma', 'xe'];
     }
     function genbtn_tap_sticker($lang, $key)
     {
@@ -23202,6 +23202,9 @@ if (!function_exists('bt_nosticker_keys')) {
             // 📰 the article version of 👤 حساب کاربری: the page's sticker and
             // reaction are the ones of its ordinary caption, sent either way
             'users.account.richHtml',
+            // 🎁 گیفت پیام همگانی: its buttons, the lines pasted into its
+            // screens and its popups (its three screens keep theirs)
+            ...array_map(fn($k) => 'users.bcgift.' . $k, ['btn', 'confirmBtn', 'backBtn', 'closeBtn', 'moreBtn', 'serviceBtn', 'giftVol', 'giftDays', 'giftPeriod', 'givenVol', 'givenTime', 'partial', 'working', 'expired', 'ended', 'notYours', 'limit', 'noService', 'inactive', 'taken', 'unlimitedVol', 'unlimitedTime', 'nothingVol', 'unsupported', 'failed', 'busy']),
             // temporary text replaced within seconds - its sticker stayed behind
             'users.sell.creating',
             // temporary too, and reworded per gateway so it rarely even matched
@@ -25544,5 +25547,7 @@ require_once __DIR__ . '/autorenew.php';
 require_once __DIR__ . '/winback.php';
 // 💸 انتقال موجودی بین کاربرها - the same
 require_once __DIR__ . '/wtransfer.php';
+// 🎁 گیفت پیام همگانی - the same (the cron that sends a broadcast marks who got it)
+require_once __DIR__ . '/bcgift.php';
 // 🔐 کد تایید تلگرامی برای ورود به پنل وب - the same
 require_once __DIR__ . '/webauth.php';

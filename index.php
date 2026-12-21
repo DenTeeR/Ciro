@@ -706,6 +706,10 @@ if (function_exists('ar_dispatch') && ar_dispatch()) {
 if (function_exists('wt_dispatch') && wt_dispatch()) {
     return;
 }
+// 🎁 گیفت پیام همگانی (bcgift.php): the button under a broadcast and its screens
+if (function_exists('bcg_dispatch') && bcg_dispatch()) {
+    return;
+}
 if ($text == "/start" || $datain == "start" || $text == "start") {
     update("user", "Processing_value", "0", "id", $from_id);
     update("user", "Processing_value_one", "0", "id", $from_id);

@@ -8192,7 +8192,7 @@ if (function_exists('dpay_admin_dispatch') && dpay_admin_dispatch()) {
 if (function_exists('xf_admin_dispatch') && xf_admin_dispatch()) {
     return;
 }
-foreach (['ar_admin_dispatch', 'wb_admin_dispatch', 'wt_admin_dispatch'] as $xf_fn) {
+foreach (['ar_admin_dispatch', 'wb_admin_dispatch', 'wt_admin_dispatch', 'bcg_admin_dispatch', 'bcg_list_dispatch'] as $xf_fn) {
     if (function_exists($xf_fn) && $xf_fn()) {
         return;
     }
@@ -9678,6 +9678,17 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
             . "• موجودی فعلی گیرنده: <code>{balance}</code>",
         'users.wtransfer.errAmount' => "• کمترین مبلغ: <code>{min}</code>" . "\n"
             . "• بیشترین مبلغ: <code>{max}</code>",
+        'users.bcgift.pick' => "• چیزی که هدیه می‌ده (خط‌های 🔋/⏳ پایین همین بخش): <code>{gift}</code>" . "\n"
+            . "• روی چند سرویس دیگه می‌تونه فعالش کنه: <code>{left}</code>" . "\n"
+            . "• مهلت (تاریخ و ساعت): <code>{until}</code>",
+        'users.bcgift.confirm' => "• نام کاربری سرویس: <code>{service}</code>" . "\n"
+            . "• چیزی که هدیه می‌ده: <code>{gift}</code>",
+        'users.bcgift.done' => "• نام کاربری سرویس: <code>{service}</code>" . "\n"
+            . "• چیزی که داده شد (خط‌های «حجم صفر شد» / «زمان اضافه شد»): <code>{given}</code>",
+        'users.bcgift.giftDays' => "• چند روز (مثلاً «7 روز»): <code>{days}</code>",
+        'users.bcgift.givenVol' => "• حجمی که ریست شد: <code>{used}</code>",
+        'users.bcgift.givenTime' => "• چند روز اضافه شد: <code>{days}</code>",
+        'users.bcgift.limit' => "• روی چند سرویس می‌شد گرفت: <code>{n}</code>",
         'users.Balance.directPayCaption' => "• مبلغی که مشتری می‌پردازد (قیمت سرویس): <code>{price}</code>\n"
             . "\n💡 این متن بالای لیست روش‌های پرداخت میاد، وقتی مشتری «پرداخت مستقیم» رو بزنه.",
         'users.Balance.shortMessage' => "• مبلغ کمبود برای این خرید: <code>{need}</code>\n"
@@ -11889,6 +11900,9 @@ elseif ($datain == "systemsms") {
                 ['text' => $textbotlang['keyboard']['cancelPinnedMessages'], 'callback_data' => 'typeservice-unpinmessage', 'style' => 'primary'],
             ],
             [
+                ['text' => $textbotlang['Admin']['BcGift']['listBtn'], 'callback_data' => 'bcga|list|1', 'style' => 'success'],
+            ],
+            [
                 ['text' => $textbotlang['keyboard']['backToMain'], 'callback_data' => 'backlistuser', 'style' => 'danger'],
             ],
         ]
@@ -12069,6 +12083,11 @@ elseif ($datain == "systemsms") {
                 $bm_pick('b5', 'btntypemessage-affiliatesbtn'),
                 $bm_pick('b6', 'btntypemessage-addbalance'),
             ],
+            // 🎁 a gift the users take on one of their services (bcgift.php):
+            // its own settings first
+            [
+                ['text' => $textbotlang['Admin']['BcGift']['pickBtn'], 'callback_data' => 'bcgs|open', 'style' => 'success'],
+            ],
             [
                 ['text' => $textbotlang['keyboard']['sendWithoutButton'], 'callback_data' => 'btntypemessage-none'],
             ],
@@ -12194,6 +12213,10 @@ elseif ($datain == "systemsms") {
     }
     $textconfirm = sprintf($textbotlang['Admin']['messageBulk']['confirmSummary2'], $typesend, $typeservice, $userdata['agent'], $textday)
         . "\n" . strtr($textbotlang['Admin']['UserMgmt']['onlyLang'], ['{lang}' => um_lang_name(in_array($userdata['lang'] ?? '', panel_langs(), true) ? $userdata['lang'] : um_tab($user), $textbotlang)]);
+    // 🎁 what the button under it will give
+    if (($userdata['btntypemessage'] ?? '') === 'gift' && $userdata['typeservice'] != "forwardmessage") {
+        $textconfirm .= "\n\n" . strtr($textbotlang['Admin']['BcGift']['confirmLines'], ['{lines}' => bcg_admin_lines(bcg_draft($userdata))]);
+    }
     $startaction = json_encode([
         'inline_keyboard' => [
             [
@@ -12204,7 +12227,7 @@ elseif ($datain == "systemsms") {
     // 👁 the message as this tab's customers will get it, before it goes
     if ($userdata['typeservice'] != "forwardmessage") {
         $pv_lang = in_array($userdata['lang'] ?? '', panel_langs(), true) ? $userdata['lang'] : um_tab($user);
-        $pv_alias = ['buy' => 'b1', 'start' => 'b2', 'usertestbtn' => 'b3', 'helpbtn' => 'b4', 'affiliatesbtn' => 'b5', 'addbalance' => 'b6'][$userdata['btntypemessage'] ?? 'none'] ?? null;
+        $pv_alias = ['buy' => 'b1', 'start' => 'b2', 'usertestbtn' => 'b3', 'helpbtn' => 'b4', 'affiliatesbtn' => 'b5', 'addbalance' => 'b6', 'gift' => 'xe'][$userdata['btntypemessage'] ?? 'none'] ?? null;
         $bm_copy = !empty($bm_copyNow);
         if ($bm_copy) {
             // a copied message is shown as it will arrive - and if Telegram will
@@ -12293,6 +12316,10 @@ elseif ($datain == "systemsms") {
     }
     if ($typeservice == "sendmessage" || $typeservice == "xdaynotmessage") {
         $bm_info["btnmessage"] = $userdata['btntypemessage'] ?? 'none';
+        // 🎁 the gift is made now; the cron writes down who got the message
+        if ($bm_info["btnmessage"] === 'gift') {
+            $bm_info["gift"] = bcg_create($userdata, $from_id, $bm_lang);
+        }
         // the very message, copied to each user (a poll, a picture, a quote...)
         $bm_info["copy"] = (($userdata['copymode'] ?? '0') === '1') ? 1 : 0;
     }
@@ -18224,8 +18251,9 @@ SMS Forward پرداخت رو با پیامک واقعی بانک تایید م�
                 "extends_not_user" => $textbotlang['Admin']['order']['typeRenewNotInList'],
                 "change_location" => $textbotlang['Admin']['order']['typeChangeLocation'],
                 'gift_time' => $textbotlang['Admin']['order']['typeGiftTime'],
-                'gift_volume' => $textbotlang['Admin']['order']['typeGiftVolume']
-            ][$extend['type']];
+                'gift_volume' => $textbotlang['Admin']['order']['typeGiftVolume'],
+                'gift_reset' => $textbotlang['Admin']['order']['typeGiftReset'],
+            ][$extend['type']] ?? $extend['type'];
             $time_jalali = jdate('Y/m/d H:i:s', strtotime($extend['time']));
 
             $extendtext = sprintf($textbotlang['Admin']['order']['serviceReport'], $extend_type, $extend['time'], $time_jalali, $extend['price'], $extend['id_user'], $extend['username']);

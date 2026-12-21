@@ -1728,4 +1728,34 @@ return [
             . "3️⃣ Tap «❌ نمایش به صورت مقاله خاموشه» so it turns green and on.\n"
             . "🌐 Web panel: bot texts → account → «show as an article» (the text and its tick box)</blockquote>",
     ],
+    [
+        'n' => 102,
+        'date' => '2026-12-21',
+        'fa' => "<blockquote>🎁 <b>جدید: دکمهٔ «گیفت» زیر پیام همگانی (ریست حجم یا هدیهٔ زمان)</b>\n"
+            . "حالا می‌تونی زیر پیام همگانی یه دکمهٔ «🎁 دریافت هدیه» بذاری. هر کاربری که پیام بهش رسیده می‌زنه، یکی از سرویس‌های فعالش رو انتخاب می‌کنه و هدیه همون لحظه روی همون سرویس فعال می‌شه. مثلاً:\n"
+            . "«۴۸ ساعت فرصت داری حجم مصرف‌شدهٔ یکی از سرویس‌هات رو صفر کنی» یا «۷ روز هدیه روی سرویست».\n"
+            . "• نوع هدیه: 🔋 ریست حجم (زمان دست نمی‌خوره)، ⏳ زمان (حجم دست نمی‌خوره) یا 🎁 هر دو.\n"
+            . "• زمان هدیه یا چند روزه یا «یک دورهٔ کامل خود سرویس»؛ همیشه <b>به زمان باقی‌مونده اضافه</b> می‌شه و زمان قبلی پاک نمی‌شه.\n"
+            . "• تعیین می‌کنی هر کاربر روی چند سرویس بگیره (پیش‌فرض ۱) و دکمه چقدر اعتبار داشته باشه (پیش‌فرض ۴۸ ساعت، به ساعت یا روز، از لحظهٔ رسیدن پیام).\n"
+            . "• فقط سرویس‌های فعال؛ سرویس تموم‌شده، تست و ساعتی هدیه نمی‌گیرن. هر سرویس یه بار؛ زدن دوباره دوبار هدیه نمی‌ده. هر هدیه توی گروه گزارش میاد.\n"
+            . "• تا موقع ارسال پیام همگانی دکمهٔ گیفت رو انتخاب نکنی، هیچ چیزی برای مشتری‌ها عوض نمی‌شه.\n"
+            . "1️⃣ پنل ادمین ← 👤 مدیریت کاربر ← 📨 بخش ارسال پیام ← ارسال همگانی ← کاربرها و گروه ← سنجاق\n"
+            . "2️⃣ توی لیست دکمه‌ها «🎁 گیفت (ریست حجم یا هدیهٔ زمان)» رو بزن، نوع هدیه، زمان، تعداد سرویس و اعتبار رو تنظیم کن و «✅ ادامه» رو بزن.\n"
+            . "3️⃣ متن پیام رو بفرست، پیش‌نمایش رو ببین و «تایید و شروع» رو بزن. آمار و «⛔️ پایان زودتر»: 📨 بخش ارسال پیام ← 🎁 گیفت‌های پیام همگانی.\n"
+            . "🎨 متن‌ها و دکمه‌ها: 🎨 شخصی‌سازی پیام‌های ربات ← 👤 مدیریت کاربر ← 🎁 گیفت پیام همگانی (هر زبان جدا)\n"
+            . "🌐 پنل وب: گیفت‌های پیام همگانی (لیست، هدیه‌های گرفته‌شده و پایان زودتر) · متن‌های ربات ← مدیریت کاربر</blockquote>",
+        'en' => "<blockquote>🎁 <b>New: a «gift» button under a broadcast (volume reset or extra time)</b>\n"
+            . "A broadcast can now carry a «🎁 Get your gift» button. Each user the message reached taps it, picks one of their active services, and the gift goes on that service at once. For example:\n"
+            . "«48 hours to reset the used volume of one of your services» or «7 days on your service, on us».\n"
+            . "• What it gives: 🔋 volume reset (time untouched), ⏳ time (volume untouched) or 🎁 both.\n"
+            . "• The time is a number of days or «one full period of the service itself»; it is always <b>added to the time left</b>, never in its place.\n"
+            . "• You set on how many services one user may use it (1 by default) and how long the button holds (48 hours by default, in hours or days, from when the message arrived).\n"
+            . "• Active services only; ended, test and hourly services do not get it. Each service once; a second tap never gives twice. Every gift is reported to the report group.\n"
+            . "• Nothing changes for customers until you pick the gift button when sending a broadcast.\n"
+            . "1️⃣ Admin panel → 👤 مدیریت کاربر → 📨 بخش ارسال پیام → ارسال همگانی → users and group → pin\n"
+            . "2️⃣ In the button list tap «🎁 گیفت (ریست حجم یا هدیهٔ زمان)», set what it gives, the time, the services per user and how long it holds, then «✅ ادامه».\n"
+            . "3️⃣ Send the message text, check the preview and start. Numbers and «⛔️ پایان زودتر»: 📨 بخش ارسال پیام → 🎁 گیفت‌های پیام همگانی.\n"
+            . "🎨 Texts and buttons: 🎨 شخصی‌سازی پیام‌های ربات → 👤 مدیریت کاربر → 🎁 گیفت پیام همگانی (per language)\n"
+            . "🌐 Web panel: Broadcast gifts (the list, gifts taken, end now) · bot texts → user management</blockquote>",
+    ],
 ];

@@ -29,6 +29,7 @@ $manageItems = [
   $navItem('payg.php', 'payg', $navT['pgPageTitle'], 'timer', $navT['pgPageTitle']),
   $navItem('customvol.php', 'customvol', $navT['cvPageTitle'], 'puzzle', $navT['cvPageTitle']),
   $navItem('bulkgift.php', 'bulkgift', $navT['bgPageTitle'], 'gift', $navT['bgPageTitle']),
+  $navItem('bcgift.php', 'bcgift', $navT['bcgPageTitle'], 'gift', $navT['bcgPageTitle']),
 ];
 if (bulkspeed_available()) { /* 🚀 only while a panel can hold a speed limit (Rebecca) */
   $manageItems[] = $navItem('bulkspeed.php', 'bulkspeed', $navT['bsPageTitle'], 'gauge', $navT['bsPageTitle']);

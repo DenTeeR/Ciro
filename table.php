@@ -1771,7 +1771,7 @@ try {
 // the newer features' columns, on install and update - they are also added at
 // their first use, so a database restored by hand catches up by itself
 try {
-    foreach (['tk_ensure_schema', 'ar_ensure_schema', 'wb_ensure_schema', 'wt_ensure_schema'] as $xf_schema) {
+    foreach (['tk_ensure_schema', 'ar_ensure_schema', 'wb_ensure_schema', 'wt_ensure_schema', 'bcg_ensure_schema'] as $xf_schema) {
         if (function_exists($xf_schema)) {
             $xf_schema();
         }

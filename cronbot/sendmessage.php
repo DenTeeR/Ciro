@@ -62,6 +62,9 @@ $keyboardusertest = $bm_btn('b3');
 $keyboardhelpbtn = $bm_btn('b4');
 $keyboardaffiliates = $bm_btn('b5');
 $keyboardaddbalance = $bm_btn('b6');
+// 🎁 گیفت پیام همگانی: its button carries which gift it is
+$bm_gift = (int) ($info['gift'] ?? 0);
+$keyboardgift = $bm_gift > 0 ? bcg_keyboard($bm_lang, $bm_gift) : null;
 // a broadcast the admin wrote goes out in this tab's 🎨 wrapping ({message} is
 // the admin's text) with that item's sticker; the top-up gift has an item of
 // its own and goes as it is
@@ -77,6 +80,7 @@ $bm_kbFor = [
     'helpbtn' => $keyboardhelpbtn,
     'affiliatesbtn' => $keyboardaffiliates,
     'addbalance' => $keyboardaddbalance,
+    'gift' => $keyboardgift,
 ];
 $bm_copy = !empty($info['copy']) && ($info['type'] == "sendmessage" or $info['type'] == "xdaynotmessage");
 // a forwarded or copied message cannot be wrapped, but its sticker can go before it
@@ -131,6 +135,8 @@ for ($i = 0; $i < 20; $i++) {
             $meesage = sendmessage($iduser->id, $info['message'], $keyboardaffiliates, 'HTML');
         } elseif ($info['btnmessage'] == "addbalance") {
             $meesage = sendmessage($iduser->id, $info['message'], $keyboardaddbalance, 'HTML');
+        } elseif ($info['btnmessage'] == "gift") {
+            $meesage = sendmessage($iduser->id, $info['message'], $keyboardgift, 'HTML');
         }
 
         if ($meesage['ok'] == false and $meesage['description'] == "Forbidden: bot was blocked by the user") {
@@ -158,6 +164,10 @@ for ($i = 0; $i < 20; $i++) {
     if (is_array($meesage)) {
         if (!empty($meesage['ok'])) {
             $info['sent'] = (int) ($info['sent'] ?? 0) + 1;
+            // 🎁 from now on this user's button holds (and only theirs)
+            if ($bm_gift > 0 && ($info['type'] == "sendmessage" || $info['type'] == "xdaynotmessage")) {
+                bcg_mark_sent($bm_gift, $iduser->id, $meesage['result']['message_id'] ?? 0);
+            }
         } elseif (stripos((string) ($meesage['description'] ?? ''), 'blocked by the user') !== false
             || stripos((string) ($meesage['description'] ?? ''), 'user is deactivated') !== false) {
             $info['blocked'] = (int) ($info['blocked'] ?? 0) + 1;

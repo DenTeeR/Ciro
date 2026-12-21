@@ -36,6 +36,13 @@ if (!function_exists('xf_button_registry')) {
             'xb' => ['users.wtransfer.entryBtn', '💸 دکمهٔ «انتقال موجودی» (حساب کاربری)', ['users', 'wtransfer', 'entryBtn'], 'primary', 'account', false],
             'xc' => ['users.wtransfer.confirmBtn', '✅ دکمهٔ تایید انتقال', ['users', 'wtransfer', 'confirmBtn'], 'success', 'account', false],
             'xd' => ['users.wtransfer.cancelBtn', '❌ دکمهٔ انصراف از انتقال', ['users', 'wtransfer', 'cancelBtn'], 'danger', 'account', true],
+            // 🎁 گیفت پیام همگانی (bcgift.php)
+            'xe' => ['users.bcgift.btn', '🎁 دکمهٔ «دریافت هدیه» (زیر پیام همگانی)', ['users', 'bcgift', 'btn'], 'success', 'usermgmt', true],
+            'xf' => ['users.bcgift.confirmBtn', '✅ دکمهٔ «فعال کن» (گیفت)', ['users', 'bcgift', 'confirmBtn'], 'success', 'usermgmt', true],
+            'xg' => ['users.bcgift.backBtn', '🔙 دکمهٔ برگشت به لیست سرویس‌ها (گیفت)', ['users', 'bcgift', 'backBtn'], 'danger', 'usermgmt', true],
+            'xh' => ['users.bcgift.moreBtn', '🎁 دکمهٔ «روی یه سرویس دیگه» (گیفت)', ['users', 'bcgift', 'moreBtn'], 'success', 'usermgmt', false],
+            'xi' => ['users.bcgift.closeBtn', '❌ دکمهٔ بستن لیست سرویس‌ها (گیفت)', ['users', 'bcgift', 'closeBtn'], 'danger', 'usermgmt', true],
+            'xj' => ['users.bcgift.serviceBtn', '🛍 دکمهٔ «مشاهدهٔ سرویس» (بعد از گیفت)', ['users', 'bcgift', 'serviceBtn'], 'primary', 'usermgmt', false],
         ];
     }
     // the 🎨 sections they add (bt_section_meta())
@@ -49,6 +56,10 @@ if (!function_exists('xf_button_registry')) {
             'ms_winback' => [
                 'label' => '💌 پیام برگشت مشتری',
                 'alert' => 'پیامی که چند روز بعد از تموم شدن سرویس، با یه کد تخفیف برای مشتری فرستاده می‌شه، و دکمهٔ زیرش.',
+            ],
+            'um_bcgift' => [
+                'label' => '🎁 گیفت پیام همگانی',
+                'alert' => 'دکمهٔ «دریافت هدیه» زیر پیام همگانی (وقتی موقع ارسال پیام، دکمهٔ 🎁 گیفت رو انتخاب کنی) و پیام‌هایی که مشتری موقع گرفتن هدیه می‌بینه: انتخاب سرویس، تایید، فعال شد و پاپ‌آپ‌ها.',
             ],
             'account_wtransfer' => [
                 'label' => '💸 انتقال موجودی',
