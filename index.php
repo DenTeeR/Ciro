@@ -4288,7 +4288,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     sendmessage($from_id, $textbotlang['users']['support']['sentForRequestReview'], $keyboard, 'HTML');
 } elseif ($datain == "fqQuestions") {
     sendmessage($from_id, $textbotlang['textbot']['faqDesc'], null, 'HTML');
-} elseif ($text == $textbotlang['textbot']['accountWallet'] || $datain == "account" || $text == "/wallet") {
+} elseif ($text == $textbotlang['textbot']['accountWallet'] || $datain == "account" || $text == "/wallet" || $text == "/profile") {
     $dateacc = format_datetime('Y/m/d', null, $user['lang']);
     $current_time = time();
     $timeacc = format_datetime('H:i:s', $current_time, $user['lang']);
@@ -5403,7 +5403,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         ]);
     }
     step('home', $from_id);
-} elseif ($text == $textbotlang['textbot']['addBalance'] || $datain == "Add_Balance" || $datain == "Add_Balance_ac" || $text == "/topup" || $verify_resume === 'verifytopup') {
+} elseif ($text == $textbotlang['textbot']['addBalance'] || $datain == "Add_Balance" || $datain == "Add_Balance_ac" || $text == "/topup" || $text == "/charge" || $verify_resume === 'verifytopup') {
     update("user", "Processing_value", "0", "id", $from_id);
     update("user", "Processing_value_one", "0", "id", $from_id);
     update("user", "Processing_value_tow", "0", "id", $from_id);
@@ -5438,7 +5438,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     }
     step('topup_pick_method', $from_id);
     // only a callback gives us a bot-authored message to edit; the reply
-    // button and /topup must send a fresh one (same shape as accountWallet)
+    // button and /topup (/charge) must send a fresh one (same shape as accountWallet)
     $tp_methodKb = topup_disc_method_keyboard(topup_method_keyboard($step_payment, $user['lang'] ?? 'fa'), $from_id, $user['lang'] ?? 'fa');
     if ($datain == "Add_Balance" || $datain == "Add_Balance_ac") {
         Editmessagetext($from_id, $message_id, topup_disc_method_caption($from_id, $user['lang'] ?? 'fa', $textbotlang), $tp_methodKb, 'HTML');
