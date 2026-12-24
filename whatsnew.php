@@ -1802,4 +1802,28 @@ return [
             . "2️⃣ «🔘 ویرایش دکمه‌های تأیید تمدید/بازگشت» → colour, emoji or custom name\n"
             . "🌐 Web panel: دکمه‌ها → فاکتور تمدید سرویس</blockquote>",
     ],
+    [
+        'n' => 105,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>☎️ <b>دکمه‌های صفحهٔ پشتیبانی هم اومدن توی 🎨</b>\n"
+            . "«❓ سوالات متداول»، «🎟 ارسال پیام به پشتیبانی» و «🔙 بازگشت به منوی اصلی» رو حالا می‌تونی عوض کنی: اسم، رنگ، ایموجی معمولی یا پریمیوم و چیدمان. مثلاً:\n"
+            . "«🎟 ارسال پیام به پشتیبانی» رو بکن «💬 پیام به ما»، سبزش کن و بذارش تنها توی یه ردیف.\n"
+            . "• تا چیزی رو عوض نکنی، صفحه همون شکل قبلیه. هر زبان هم تنظیم خودش رو داره.\n"
+            . "• فقط «❓ سوالات متداول» رو می‌شه مخفی کرد؛ دوتای دیگه همیشه می‌مونن که مشتری گیر نکنه.\n"
+            . "• «بازگشت به منوی اصلی» فقط توی همین صفحه عوض می‌شه، نه جاهای دیگهٔ ربات.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← ☎️ پشتیبانی، کد هدیه و پیام‌های دیگر\n"
+            . "2️⃣ ☎️ صفحه‌ی پشتیبانی (سوالات متداول)\n"
+            . "3️⃣ «🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی» ← چیدمان، رنگ، ایموجی یا نام\n"
+            . "🌐 پنل وب: دکمه‌ها ← صفحه‌ی پشتیبانی (سوالات متداول) (اسم، رنگ، ایموجی و مخفی کردن)</blockquote>",
+        'en' => "<blockquote>☎️ <b>The support page's buttons are in 🎨 now</b>\n"
+            . "«❓ FAQ», the button that sends support a message and the one back to the main menu can now be changed: name, colour, normal or premium emoji, and layout. For example:\n"
+            . "rename the message button to «💬 Write to us», make it green and give it a row of its own.\n"
+            . "• Until you change something the page looks as before. Each language has its own settings.\n"
+            . "• Only the FAQ button can be hidden; the other two always stay, so a customer is never stuck.\n"
+            . "• The back button changes on this page only, not elsewhere in the bot.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → ☎️ پشتیبانی، کد هدیه و پیام‌های دیگر\n"
+            . "2️⃣ ☎️ صفحه‌ی پشتیبانی (سوالات متداول)\n"
+            . "3️⃣ «🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی» → layout, colour, emoji or name\n"
+            . "🌐 Web panel: دکمه‌ها → صفحه‌ی پشتیبانی (سوالات متداول) (name, colour, emoji and hiding)</blockquote>",
+    ],
 ];

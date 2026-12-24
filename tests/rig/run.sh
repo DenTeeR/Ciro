@@ -92,6 +92,9 @@ tap 1000 cb usertestrst_puoff 66
 tap 1000 cb usertestrst_hide 66
 tap 2000 text /start
 
+step "☎️ the support page's buttons in 🎨"
+php "$HERE/support_buttons.php" || bad "support buttons (above)"
+
 step "TetraPay: update of a bot that used its old API"
 php "$HERE/tetrapay_upgrade.php" || bad "TetraPay update (above)"
 

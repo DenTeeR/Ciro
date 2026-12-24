@@ -4210,6 +4210,8 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         sendmessage($from_id, $textbotlang['users']['buttonDisabled'], null, 'HTML');
         return;
     }
+    $supportoption = support_menu_kb($user['lang'] ?? 'fa', $textbotlang,
+        feature_value('statussupportpv', $user['lang'] ?? 'fa', $setting['statussupportpv']) == "onpvsupport" ? (string) $setting['id_support'] : '');
     // 📨 تیکت‌های من (tickets.php), when this language has it on
     $tk_supportoption = function_exists('tk_support_keyboard') ? tk_support_keyboard($supportoption, $user['lang'] ?? 'fa') : $supportoption;
     if ($datain == "supportbtns") {

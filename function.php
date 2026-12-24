@@ -14959,6 +14959,8 @@ if (!function_exists('genbtn_alias_map')) {
             // 🧩 حجم دلخواه (cvol.php): the screen's own buttons - own-key, its
             // caption owns them - and the button under a plan list that opens it
             'cv' => 'users.cvol.caption',
+            // ☎️ the support page's own three buttons (own-key: its caption owns them)
+            'sm' => 'users.support.btnsupport',
             'ce' => 'users.cvol.entryBtn',
             'bu' => 'bottext.btnCloseBuy',
             'tp' => 'bottext.btnCloseTopup',
@@ -15073,7 +15075,9 @@ if (!function_exists('genbtn_alias_to_key')) {
         if (preg_match('/^k[btrh]$/', (string) $alias)) {
             return isset(subapp_apps()[(int) $idx]) || (int) $idx === subapp_back_idx();
         }
-        $extras = ['ab' => [0], 'ut' => [0], 'rw' => [0], 'bc' => [0], 'ns' => [0], 'te' => [0], 'tl' => [0], 'sc' => [0, 2], 'hb' => [0], 'hv' => [0], 'td' => [0, 1], 'su' => [1], 'uu' => [1], 'pu' => [1], 'cv' => [1, 2, 3, 4], 'sf' => [1]];
+        $extras = ['ab' => [0], 'ut' => [0], 'rw' => [0], 'bc' => [0], 'ns' => [0], 'te' => [0], 'tl' => [0], 'sc' => [0, 2], 'hb' => [0], 'hv' => [0], 'td' => [0, 1], 'su' => [1], 'uu' => [1], 'pu' => [1], 'cv' => [1, 2, 3, 4], 'sf' => [1],
+            // ❓ can go; ✉️ and 🔙 stay - without them the page leads nowhere
+            'sm' => [0]];
         return in_array((int) $idx, $extras[$alias] ?? [], true);
     }
 }
@@ -15109,6 +15113,13 @@ if (!function_exists('genbtn_defs')) {
             return [
                 0 => ['name' => '🔴 دکمه انصراف', 'text' => $textbotlang['keyboard']['cancelUsernameBtn'], 'style' => 'danger', 'callback_data' => 'buytype_payg'],
                 1 => ['name' => '🟢 دکمه استفاده از پیش‌فرض', 'text' => $textbotlang['keyboard']['useDefaultUsernameBtn'], 'style' => 'success', 'callback_data' => 'none'],
+            ];
+        }
+        if ($alias === 'sm') {
+            return [
+                0 => ['name' => '❓ دکمه سوالات متداول', 'text' => $textbotlang['textbot']['faq'], 'style' => '', 'callback_data' => 'fqQuestions'],
+                1 => ['name' => '🎟 دکمه ارسال پیام به پشتیبانی', 'text' => $textbotlang['keyboard']['sendMessageToSupport'], 'style' => '', 'callback_data' => 'support'],
+                2 => ['name' => '🔙 دکمه بازگشت به منوی اصلی', 'text' => $textbotlang['keyboard']['backToMainMenu'], 'style' => '', 'callback_data' => 'backuser'],
             ];
         }
         if ($alias === 'sf') {
@@ -16303,7 +16314,7 @@ if (!function_exists('genbtn_hub_payload')) {
 
     function genbtn_group_title($alias, $textbotlang)
     {
-        $titles = ['su' => '🔘 دکمه‌های نام‌گذاری سرویس', 'uu' => '🔘 دکمه‌های اکانت تست', 'pu' => '🔘 دکمه‌های نام‌گذاری اکانت ساعتی', 'cf' => '🔘 دکمه‌های تأیید خرید', 'cb' => '🔘 دکمه‌های تأیید خرید عمده', 'sf' => '🔘 دکمه‌های پیام «موجودی کافی نیست»', 'ns' => '🔘 دکمه‌ی نداشتن سرویس فعال', 'te' => '🔘 دکمه‌ی پیام اتمام اکانت تست', 'sc' => '🔘 دکمه‌های لیست سرویس‌ها (سرویس‌های من)', 'bc' => '🔘 دکمه‌ی تهیه اشتراک (شارژ کیف پول)', 'rn' => '🔘 دکمه‌های فاکتور تمدید سرویس', 'cl' => '🔘 دکمه‌های تغییر لینک اتصال', 'td' => '🔘 دکمه‌های کد تخفیف شارژ', 'hb' => '🔘 دکمه‌ی بازگشت به دسته‌بندی آموزش', 'hv' => '🔘 دکمه‌ی بازگشت (زیر محتوای آموزش)', 'ab' => '📚 دکمه‌ی مشاهده آموزش (پیام بعد از خرید)', 'ut' => '📚 دکمه‌ی مشاهده آموزش (اکانت تست)', 'rw' => '📚 دکمه‌ی مشاهده آموزش (کانفیگ هدیه‌ی دعوت)', 'lc' => '📌 دکمه‌ی عضویت مجدد (پیام خروج از کانال)', 'ma' => '↩️ دکمه‌ی پاسخ به پیام ادمین', 'cv' => '🔘 دکمه‌های صفحه‌ی حجم دلخواه'];
+        $titles = ['sm' => '🔘 دکمه‌های صفحه‌ی پشتیبانی', 'su' => '🔘 دکمه‌های نام‌گذاری سرویس', 'uu' => '🔘 دکمه‌های اکانت تست', 'pu' => '🔘 دکمه‌های نام‌گذاری اکانت ساعتی', 'cf' => '🔘 دکمه‌های تأیید خرید', 'cb' => '🔘 دکمه‌های تأیید خرید عمده', 'sf' => '🔘 دکمه‌های پیام «موجودی کافی نیست»', 'ns' => '🔘 دکمه‌ی نداشتن سرویس فعال', 'te' => '🔘 دکمه‌ی پیام اتمام اکانت تست', 'sc' => '🔘 دکمه‌های لیست سرویس‌ها (سرویس‌های من)', 'bc' => '🔘 دکمه‌ی تهیه اشتراک (شارژ کیف پول)', 'rn' => '🔘 دکمه‌های فاکتور تمدید سرویس', 'cl' => '🔘 دکمه‌های تغییر لینک اتصال', 'td' => '🔘 دکمه‌های کد تخفیف شارژ', 'hb' => '🔘 دکمه‌ی بازگشت به دسته‌بندی آموزش', 'hv' => '🔘 دکمه‌ی بازگشت (زیر محتوای آموزش)', 'ab' => '📚 دکمه‌ی مشاهده آموزش (پیام بعد از خرید)', 'ut' => '📚 دکمه‌ی مشاهده آموزش (اکانت تست)', 'rw' => '📚 دکمه‌ی مشاهده آموزش (کانفیگ هدیه‌ی دعوت)', 'lc' => '📌 دکمه‌ی عضویت مجدد (پیام خروج از کانال)', 'ma' => '↩️ دکمه‌ی پاسخ به پیام ادمین', 'cv' => '🔘 دکمه‌های صفحه‌ی حجم دلخواه'];
         if (isset($titles[$alias])) {
             return $titles[$alias];
         }
@@ -16318,6 +16329,7 @@ if (!function_exists('genbtn_hub_payload')) {
     {
         $notes = [
             'su' => 'این ۲ دکمه، زیر پیام انتخاب نام سرویس (مرحله‌ی خرید) به کاربر نشون داده می‌شن.',
+            'sm' => 'این ۳ دکمه زیر پیام صفحه‌ی پشتیبانی میان. فقط «سوالات متداول» رو می‌شه مخفی کرد؛ بدون دوتای دیگه مشتری نه می‌تونه پیام بده نه برگرده. «📨 تیکت‌های من» (اگه تیکت روشن باشه) تنظیم خودش رو داره و همیشه بالای ردیف بازگشت میاد.',
             'uu' => 'این ۲ دکمه، زیر پیام درخواست نام کاربری اکانت تست میان: 🔴 انصراف، 🟢 ساختن با اسم پیش‌فرض. جدا از دکمه‌های نام‌گذاری خرید معمولی‌ان؛ هر زبان تنظیم خودش رو داره.',
             'pu' => 'این ۲ دکمه، زیر سؤال نام کاربری اکانت ساعتی میان (وقتی «💡 روش ساخت نام کاربری» دلخواه باشه): 🔴 برمی‌گرده به صفحه‌ی تعرفه، 🟢 با اسم پیش‌فرض اکانت ساعتی می‌سازه. جدا از دکمه‌های نام‌گذاری خرید معمولی‌ان.',
             'sf' => 'دکمه‌ی «💰 افزایش موجودی» زیر این پیام همین کمبود رو شارژ می‌کنه و بعد از پرداخت خرید خودکار انجام می‌شه. تا اینجا عوضش نکنی، شکل دکمه‌ی مشترک «💰 افزایش موجودی» رو داره. دکمه‌ی «💳 پرداخت مستقیم» فقط وقتی میاد که پرداخت مستقیم برای این خرید روشن باشه؛ اسم، رنگ و ایموجیش از «🔘 دکمه‌های تأیید خرید» میاد و اینجا فقط جاش رو توی 📐 چیدمان عوض می‌کنی یا مخفیش می‌کنی.',
@@ -16372,7 +16384,7 @@ if (!function_exists('genbtn_hub_payload')) {
             return bt_origin_get($from_id, "bt_edit|{$lang}|{$key}") ?? bt_btnitem_back_cb($key, $lang);
         }
         // 'cf' points at textbot.preInvoice (the normal-purchase تأیید خرید)
-        $backKeyMap = ['su' => 'users.sell.selectUsernamePrompt', 'uu' => 'users.usertest.selectUsernamePrompt', 'pu' => 'users.payg.askUsername', 'cf' => 'textbot.preInvoice', 'cb' => 'users.sell.preInvoice2', 'sf' => 'users.Balance.shortMessage', 'ns' => 'users.sell.service_not_available', 'te' => 'textbot.testExpired', 'tl' => 'users.usertest.limitwarning', 'sc' => 'users.sell.service_sell', 'bc' => 'users.Balance.chargeSuccess', 'rn' => 'users.extend.invoiceCreated', 'cl' => 'users.changeLink.warnchange', 'td' => 'users.Balance.topupDiscPrompt', 'hb' => 'users.help.listCaption', 'hv' => 'users.help.categoryCaption', 'ab' => 'textbot.afterPay', 'ut' => 'textbot.afterText', 'rw' => 'users.affiliates.rewardAfterPay', 'lc' => 'users.channel.left_channel', 'ma' => 'users.support.messageFromAdminAlt', 'cv' => 'users.cvol.caption'];
+        $backKeyMap = ['sm' => 'users.support.btnsupport', 'su' => 'users.sell.selectUsernamePrompt', 'uu' => 'users.usertest.selectUsernamePrompt', 'pu' => 'users.payg.askUsername', 'cf' => 'textbot.preInvoice', 'cb' => 'users.sell.preInvoice2', 'sf' => 'users.Balance.shortMessage', 'ns' => 'users.sell.service_not_available', 'te' => 'textbot.testExpired', 'tl' => 'users.usertest.limitwarning', 'sc' => 'users.sell.service_sell', 'bc' => 'users.Balance.chargeSuccess', 'rn' => 'users.extend.invoiceCreated', 'cl' => 'users.changeLink.warnchange', 'td' => 'users.Balance.topupDiscPrompt', 'hb' => 'users.help.listCaption', 'hv' => 'users.help.categoryCaption', 'ab' => 'textbot.afterPay', 'ut' => 'textbot.afterText', 'rw' => 'users.affiliates.rewardAfterPay', 'lc' => 'users.channel.left_channel', 'ma' => 'users.support.messageFromAdminAlt', 'cv' => 'users.cvol.caption'];
         $backKey = ($origin === 'u') ? 'users.usertest.selectUsernamePrompt' : ($backKeyMap[$alias] ?? 'users.sell.selectUsernamePrompt');
         return "bt_edit|{$lang}|{$backKey}";
     }
@@ -16383,7 +16395,7 @@ if (!function_exists('genbtn_hub_payload')) {
     // different screens) have none.
     function genbtn_layout_default($alias)
     {
-        return ['su' => 'half', 'uu' => 'half', 'pu' => 'half', 'cf' => 'half', 'cb' => 'half', 'sf' => 'full', 'cl' => 'full',
+        return ['su' => 'half', 'uu' => 'half', 'pu' => 'half', 'cf' => 'half', 'cb' => 'half', 'sf' => 'full', 'cl' => 'full', 'sm' => 'half',
             'gb' => 'full', 'kb' => 'half'][genbtn_canonical_alias($alias)] ?? null;
     }
     // one button's width with nothing stored: its group's - except the app
@@ -16391,6 +16403,10 @@ if (!function_exists('genbtn_hub_payload')) {
     function genbtn_layout_default_width($alias, $idx)
     {
         if (genbtn_canonical_alias($alias) === 'kb' && (int) $idx === subapp_back_idx()) {
+            return 'full';
+        }
+        // the support page's 🔙 has a row of its own under the other two
+        if ($alias === 'sm' && (int) $idx === 2) {
             return 'full';
         }
         return genbtn_layout_default($alias);
@@ -16685,7 +16701,7 @@ if (!function_exists('genbtn_hub_payload')) {
         }
         if (in_array($alias, genbtn_preview_aliases(), true)) {
             $info .= "\n👁 <b>نام فعلی دکمه:</b>\n" . genbtn_label_preview_html($alias, $lang) . "\n";
-        } elseif (in_array($alias, ['cf', 'cb', 'sf'], true)) {
+        } elseif (in_array($alias, ['cf', 'cb', 'sf', 'sm'], true)) {
             $info .= "\n👁 <b>دکمه‌ها همون‌طور که مشتری می‌بینه:</b>\n" . genbtn_names_preview_html($alias, $lang, $textbotlang) . "\n";
         }
         if ($csKey !== '') {
@@ -19882,6 +19898,26 @@ if (!function_exists('volumepct_tier_set_style')) {
             $tiers[$index]['looks'][$lang] = $look;
         }
         volumepct_tiers_save($tiers);
+    }
+}
+if (!function_exists('support_menu_kb')) {
+    // the support page's keyboard (genbtn 'sm', per language). $pvUser: the
+    // support account to open instead of the in-bot form, '' = the form
+    function support_menu_kb($lang, $texts, $pvUser = '')
+    {
+        $buttons = [];
+        foreach (genbtn_defs('sm', $texts) as $idx => $d) {
+            $ov = genbtn_override_shown('sm', $lang, $idx);
+            if (genbtn_hideable('sm', $idx) && genbtn_is_hidden($d, $ov)) {
+                continue;
+            }
+            $buttons[$idx] = genbtn_render($d, $ov, $d['callback_data']);
+            if ($idx === 1 && $pvUser !== '') {
+                unset($buttons[$idx]['callback_data']);
+                $buttons[$idx]['url'] = "https://t.me/{$pvUser}";
+            }
+        }
+        return json_encode(['inline_keyboard' => genbtn_group_rows('sm', $lang, $buttons, $texts)]);
     }
 }
 if (!function_exists('genbtn_unshare_looks')) {

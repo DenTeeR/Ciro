@@ -361,7 +361,8 @@ if (!function_exists('tk_on')) {
         $t = lang_tab_texts($lang);
         return [bt_button($lang, 'users.support.tkMyBtn', $t['users']['support']['tkMyBtn'], 'tk|l|0', 'primary')];
     }
-    // $supportoption with the «📨 تیکت‌های من» row above its last (back) row
+    // $supportoption with the «📨 تیکت‌های من» row above the row of its
+    // back button, wherever 📐 put that
     function tk_support_keyboard($supportoption, $lang)
     {
         $row = tk_support_row($lang);
@@ -369,9 +370,13 @@ if (!function_exists('tk_on')) {
         if ($row === null || !is_array($kb) || empty($kb['inline_keyboard'])) {
             return $supportoption;
         }
-        $back = array_pop($kb['inline_keyboard']);
-        $kb['inline_keyboard'][] = $row;
-        $kb['inline_keyboard'][] = $back;
+        $at = count($kb['inline_keyboard']) - 1;
+        foreach ($kb['inline_keyboard'] as $i => $r) {
+            if (in_array('backuser', array_column($r, 'callback_data'), true)) {
+                $at = $i;
+            }
+        }
+        array_splice($kb['inline_keyboard'], $at, 0, [$row]);
         return json_encode($kb);
     }
 

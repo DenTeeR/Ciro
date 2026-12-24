@@ -1380,7 +1380,7 @@ if (!function_exists('bottext_item_menu_payload')) {
         // separate configDisplayBuy/configColOrderBuy pair, so it gets its own
         // forward link straight from the myservices list (keyboard.php) instead
         // of the generic $bt_btn_label/$bt_btn_custom status line below.
-        $bt_has_buttons = in_array($bt_key, ['users.usertest.selectUsernamePrompt', 'users.Balance.insufficientBalanceSimple', 'users.Balance.shortMessage', 'users.sell.selectUsernamePrompt', 'users.sell.preInvoice', 'users.sell.preInvoice2', 'textbot.preInvoice', 'users.sell.service_not_available', 'textbot.testExpired', 'users.usertest.limitwarning', 'users.sell.service_sell', 'users.status.infoFull', 'users.Balance.chargeSuccess', 'textbot.channel', 'users.channel.left_channel', 'users.extend.invoiceCreated', 'users.changeLink.warnchange', 'textbot.afterPay', 'textbot.afterText', 'users.affiliates.rewardAfterPay', 'users.subapps.listBuy', 'users.cvol.caption'], true);
+        $bt_has_buttons = in_array($bt_key, ['users.support.btnsupport', 'users.usertest.selectUsernamePrompt', 'users.Balance.insufficientBalanceSimple', 'users.Balance.shortMessage', 'users.sell.selectUsernamePrompt', 'users.sell.preInvoice', 'users.sell.preInvoice2', 'textbot.preInvoice', 'users.sell.service_not_available', 'textbot.testExpired', 'users.usertest.limitwarning', 'users.sell.service_sell', 'users.status.infoFull', 'users.Balance.chargeSuccess', 'textbot.channel', 'users.channel.left_channel', 'users.extend.invoiceCreated', 'users.changeLink.warnchange', 'textbot.afterPay', 'textbot.afterText', 'users.affiliates.rewardAfterPay', 'users.subapps.listBuy', 'users.cvol.caption'], true);
         $info = "📝 <b>{$bt_label}</b>\n➖➖➖➖➖➖➖➖➖➖\n{$bt_extra_note}";
         $info .= "✏️ متن: " . ($bt_custom ? "سفارشی ✅" : "پیش‌فرض") . "\n";
         if (!$bt_nosticker) {
@@ -1427,6 +1427,8 @@ if (!function_exists('bottext_item_menu_payload')) {
                 $bt_btn_label = '🔘 دکمه‌های لیست برنامه‌ها';
             } elseif ($bt_key === 'users.cvol.caption') {
                 $bt_btn_label = '🔘 دکمه‌های صفحه‌ی حجم دلخواه';
+            } elseif ($bt_key === 'users.support.btnsupport') {
+                $bt_btn_label = '🔘 دکمه‌های صفحه‌ی پشتیبانی';
             }
             // 'cf' (the normal purchase's confirm row) is not the caption's own
             // key; the bulk caption's pair ('cb') is, so it needs no mapping
@@ -1632,6 +1634,9 @@ if (!function_exists('bottext_item_menu_payload')) {
         } elseif ($bt_key === 'users.subapps.listBuy') {
             // the apps and ↪️ under the list - one list for every place (genbtn kb)
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های لیست برنامه‌ها', 'callback_data' => "gbs|hub|{$bt_lang}|kb", 'style' => $bt_btn_custom ? 'success' : 'primary']];
+        } elseif ($bt_key === 'users.support.btnsupport') {
+            // ❓ / 🎟 / 🔙 under it (genbtn sm)
+            $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی', 'callback_data' => "gbs|hub|{$bt_lang}|sm", 'style' => $bt_btn_custom ? 'success' : 'primary']];
         } elseif ($bt_key === 'users.cvol.caption') {
             // 🧩 the plan screen's own buttons (genbtn cv)
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های صفحه‌ی حجم دلخواه', 'callback_data' => "gbs|hub|{$bt_lang}|cv", 'style' => $bt_btn_custom ? 'success' : 'primary']];
