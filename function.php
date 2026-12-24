@@ -6352,7 +6352,7 @@ if (!function_exists('nobitex_rates_toman')) {
             return $cache;
         }
         $ctx = stream_context_create(['http' => ['timeout' => 12]]);
-        $raw = @file_get_contents('https://apiv2.nobitex.ir/market/stats?srcCurrency=gram,usdt,trx&dstCurrency=rls', false, $ctx);
+        $raw = @file_get_contents((defined('NOBITEX_API_BASE') ? NOBITEX_API_BASE : 'https://apiv2.nobitex.ir') . '/market/stats?srcCurrency=gram,usdt,trx&dstCurrency=rls', false, $ctx);
         $j = $raw === false ? null : json_decode($raw, true);
         $out = [];
         foreach ((array) ($j['stats'] ?? []) as $pair => $s) {
@@ -7700,6 +7700,12 @@ if (!function_exists('svc_send_status_screen')) {
     {
         $url = (string) $subscription_url;
         $qrable = $url !== '' && strpos($url, 'http') === 0;
+        // a photo's caption stops at 1024 characters: a longer text of the
+        // admin's goes out as a message, without the QR, rather than not at all
+        if ($qrable && tg_visible_len($caption) > 1024) {
+            $qrable = false;
+            $force_new = true;
+        }
         if (!$qrable) {
             if ($force_new) {
                 deletemessage($chat_id, $message_id);
@@ -14564,6 +14570,9 @@ if (!function_exists('genbtn_alias_map')) {
             'cv' => 'users.cvol.caption',
             // ☎️ the support page's own three buttons (own-key: its caption owns them)
             'sm' => 'users.support.btnsupport',
+            // ⌛️ the five buttons under a service whose volume or time is over
+            // (own-key); a working service's are statusbtn_defs()
+            'ed' => 'users.status.infoDetailed',
             'ce' => 'users.cvol.entryBtn',
             'bu' => 'bottext.btnCloseBuy',
             'tp' => 'bottext.btnCloseTopup',
@@ -14680,7 +14689,9 @@ if (!function_exists('genbtn_alias_to_key')) {
         }
         $extras = ['ab' => [0], 'ut' => [0], 'rw' => [0], 'bc' => [0], 'ns' => [0], 'te' => [0], 'tl' => [0], 'sc' => [0, 2], 'hb' => [0], 'hv' => [0], 'td' => [0, 1], 'su' => [1], 'uu' => [1], 'pu' => [1], 'cv' => [1, 2, 3, 4], 'sf' => [1],
             // ❓ can go; ✉️ and 🔙 stay - without them the page leads nowhere
-            'sm' => [0]];
+            'sm' => [0],
+            // renewing and going back stay
+            'ed' => [1, 2, 3]];
         return in_array((int) $idx, $extras[$alias] ?? [], true);
     }
 }
@@ -14723,6 +14734,16 @@ if (!function_exists('genbtn_defs')) {
                 0 => ['name' => '❓ دکمه سوالات متداول', 'text' => $textbotlang['textbot']['faq'], 'style' => '', 'callback_data' => 'fqQuestions'],
                 1 => ['name' => '🎟 دکمه ارسال پیام به پشتیبانی', 'text' => $textbotlang['keyboard']['sendMessageToSupport'], 'style' => '', 'callback_data' => 'support'],
                 2 => ['name' => '🔙 دکمه بازگشت به منوی اصلی', 'text' => $textbotlang['keyboard']['backToMainMenu'], 'style' => '', 'callback_data' => 'backuser'],
+            ];
+        }
+        if ($alias === 'ed') {
+            // svc_ended_kb() puts the service after each callback
+            return [
+                0 => ['name' => '💊 دکمه تمدید سرویس', 'text' => $textbotlang['users']['extend']['title'], 'style' => '', 'callback_data' => 'extend_'],
+                1 => ['name' => '➕ دکمه خرید حجم اضافه', 'text' => $textbotlang['users']['extraVolume']['sellextra'], 'style' => '', 'callback_data' => 'Extra_volume_'],
+                2 => ['name' => '❌ دکمه حذف سرویس', 'text' => $textbotlang['keyboard']['deleteService'], 'style' => '', 'callback_data' => 'removeauto-'],
+                3 => ['name' => '⏳ دکمه خرید زمان اضافه', 'text' => $textbotlang['users']['extraTime']['title'], 'style' => '', 'callback_data' => 'Extra_time_'],
+                4 => ['name' => '🔙 دکمه بازگشت به لیست سرویس‌ها', 'text' => $textbotlang['users']['status']['backlist'], 'style' => '', 'callback_data' => 'backorder'],
             ];
         }
         if ($alias === 'sf') {
@@ -15917,7 +15938,7 @@ if (!function_exists('genbtn_hub_payload')) {
 
     function genbtn_group_title($alias, $textbotlang)
     {
-        $titles = ['sm' => '🔘 دکمه‌های صفحه‌ی پشتیبانی', 'su' => '🔘 دکمه‌های نام‌گذاری سرویس', 'uu' => '🔘 دکمه‌های اکانت تست', 'pu' => '🔘 دکمه‌های نام‌گذاری اکانت ساعتی', 'cf' => '🔘 دکمه‌های تأیید خرید', 'cb' => '🔘 دکمه‌های تأیید خرید عمده', 'sf' => '🔘 دکمه‌های پیام «موجودی کافی نیست»', 'ns' => '🔘 دکمه‌ی نداشتن سرویس فعال', 'te' => '🔘 دکمه‌ی پیام اتمام اکانت تست', 'sc' => '🔘 دکمه‌های لیست سرویس‌ها (سرویس‌های من)', 'bc' => '🔘 دکمه‌ی تهیه اشتراک (شارژ کیف پول)', 'rn' => '🔘 دکمه‌های فاکتور تمدید سرویس', 'cl' => '🔘 دکمه‌های تغییر لینک اتصال', 'td' => '🔘 دکمه‌های کد تخفیف شارژ', 'hb' => '🔘 دکمه‌ی بازگشت به دسته‌بندی آموزش', 'hv' => '🔘 دکمه‌ی بازگشت (زیر محتوای آموزش)', 'ab' => '📚 دکمه‌ی مشاهده آموزش (پیام بعد از خرید)', 'ut' => '📚 دکمه‌ی مشاهده آموزش (اکانت تست)', 'rw' => '📚 دکمه‌ی مشاهده آموزش (کانفیگ هدیه‌ی دعوت)', 'lc' => '📌 دکمه‌ی عضویت مجدد (پیام خروج از کانال)', 'ma' => '↩️ دکمه‌ی پاسخ به پیام ادمین', 'cv' => '🔘 دکمه‌های صفحه‌ی حجم دلخواه'];
+        $titles = ['sm' => '🔘 دکمه‌های صفحه‌ی پشتیبانی', 'ed' => '🔘 دکمه‌های سرویس تموم‌شده', 'su' => '🔘 دکمه‌های نام‌گذاری سرویس', 'uu' => '🔘 دکمه‌های اکانت تست', 'pu' => '🔘 دکمه‌های نام‌گذاری اکانت ساعتی', 'cf' => '🔘 دکمه‌های تأیید خرید', 'cb' => '🔘 دکمه‌های تأیید خرید عمده', 'sf' => '🔘 دکمه‌های پیام «موجودی کافی نیست»', 'ns' => '🔘 دکمه‌ی نداشتن سرویس فعال', 'te' => '🔘 دکمه‌ی پیام اتمام اکانت تست', 'sc' => '🔘 دکمه‌های لیست سرویس‌ها (سرویس‌های من)', 'bc' => '🔘 دکمه‌ی تهیه اشتراک (شارژ کیف پول)', 'rn' => '🔘 دکمه‌های فاکتور تمدید سرویس', 'cl' => '🔘 دکمه‌های تغییر لینک اتصال', 'td' => '🔘 دکمه‌های کد تخفیف شارژ', 'hb' => '🔘 دکمه‌ی بازگشت به دسته‌بندی آموزش', 'hv' => '🔘 دکمه‌ی بازگشت (زیر محتوای آموزش)', 'ab' => '📚 دکمه‌ی مشاهده آموزش (پیام بعد از خرید)', 'ut' => '📚 دکمه‌ی مشاهده آموزش (اکانت تست)', 'rw' => '📚 دکمه‌ی مشاهده آموزش (کانفیگ هدیه‌ی دعوت)', 'lc' => '📌 دکمه‌ی عضویت مجدد (پیام خروج از کانال)', 'ma' => '↩️ دکمه‌ی پاسخ به پیام ادمین', 'cv' => '🔘 دکمه‌های صفحه‌ی حجم دلخواه'];
         if (isset($titles[$alias])) {
             return $titles[$alias];
         }
@@ -15932,6 +15953,7 @@ if (!function_exists('genbtn_hub_payload')) {
     {
         $notes = [
             'su' => 'این ۲ دکمه، زیر پیام انتخاب نام سرویس (مرحله‌ی خرید) به کاربر نشون داده می‌شن.',
+            'ed' => 'این دکمه‌ها زیر صفحه‌ی سرویسی میان که حجم یا زمانش تموم شده؛ دکمه‌های سرویس فعال جدان. «حجم اضافه» و «زمان اضافه» فقط وقتی میان که توی 🏬 تنظیمات فروشگاه روشن باشن. «تمدید» و «بازگشت» رو نمی‌شه مخفی کرد.',
             'sm' => 'این ۳ دکمه زیر پیام صفحه‌ی پشتیبانی میان. فقط «سوالات متداول» رو می‌شه مخفی کرد؛ بدون دوتای دیگه مشتری نه می‌تونه پیام بده نه برگرده. «📨 تیکت‌های من» (اگه تیکت روشن باشه) تنظیم خودش رو داره و همیشه بالای ردیف بازگشت میاد.',
             'uu' => 'این ۲ دکمه، زیر پیام درخواست نام کاربری اکانت تست میان: 🔴 انصراف، 🟢 ساختن با اسم پیش‌فرض. جدا از دکمه‌های نام‌گذاری خرید معمولی‌ان؛ هر زبان تنظیم خودش رو داره.',
             'pu' => 'این ۲ دکمه، زیر سؤال نام کاربری اکانت ساعتی میان (وقتی «💡 روش ساخت نام کاربری» دلخواه باشه): 🔴 برمی‌گرده به صفحه‌ی تعرفه، 🟢 با اسم پیش‌فرض اکانت ساعتی می‌سازه. جدا از دکمه‌های نام‌گذاری خرید معمولی‌ان.',
@@ -15987,7 +16009,7 @@ if (!function_exists('genbtn_hub_payload')) {
             return bt_origin_get($from_id, "bt_edit|{$lang}|{$key}") ?? bt_btnitem_back_cb($key, $lang);
         }
         // 'cf' points at textbot.preInvoice (the normal-purchase تأیید خرید)
-        $backKeyMap = ['sm' => 'users.support.btnsupport', 'su' => 'users.sell.selectUsernamePrompt', 'uu' => 'users.usertest.selectUsernamePrompt', 'pu' => 'users.payg.askUsername', 'cf' => 'textbot.preInvoice', 'cb' => 'users.sell.preInvoice2', 'sf' => 'users.Balance.shortMessage', 'ns' => 'users.sell.service_not_available', 'te' => 'textbot.testExpired', 'tl' => 'users.usertest.limitwarning', 'sc' => 'users.sell.service_sell', 'bc' => 'users.Balance.chargeSuccess', 'rn' => 'users.extend.invoiceCreated', 'cl' => 'users.changeLink.warnchange', 'td' => 'users.Balance.topupDiscPrompt', 'hb' => 'users.help.listCaption', 'hv' => 'users.help.categoryCaption', 'ab' => 'textbot.afterPay', 'ut' => 'textbot.afterText', 'rw' => 'users.affiliates.rewardAfterPay', 'lc' => 'users.channel.left_channel', 'ma' => 'users.support.messageFromAdminAlt', 'cv' => 'users.cvol.caption'];
+        $backKeyMap = ['sm' => 'users.support.btnsupport', 'ed' => 'users.status.infoDetailed', 'su' => 'users.sell.selectUsernamePrompt', 'uu' => 'users.usertest.selectUsernamePrompt', 'pu' => 'users.payg.askUsername', 'cf' => 'textbot.preInvoice', 'cb' => 'users.sell.preInvoice2', 'sf' => 'users.Balance.shortMessage', 'ns' => 'users.sell.service_not_available', 'te' => 'textbot.testExpired', 'tl' => 'users.usertest.limitwarning', 'sc' => 'users.sell.service_sell', 'bc' => 'users.Balance.chargeSuccess', 'rn' => 'users.extend.invoiceCreated', 'cl' => 'users.changeLink.warnchange', 'td' => 'users.Balance.topupDiscPrompt', 'hb' => 'users.help.listCaption', 'hv' => 'users.help.categoryCaption', 'ab' => 'textbot.afterPay', 'ut' => 'textbot.afterText', 'rw' => 'users.affiliates.rewardAfterPay', 'lc' => 'users.channel.left_channel', 'ma' => 'users.support.messageFromAdminAlt', 'cv' => 'users.cvol.caption'];
         $backKey = ($origin === 'u') ? 'users.usertest.selectUsernamePrompt' : ($backKeyMap[$alias] ?? 'users.sell.selectUsernamePrompt');
         return "bt_edit|{$lang}|{$backKey}";
     }
@@ -15998,7 +16020,7 @@ if (!function_exists('genbtn_hub_payload')) {
     // different screens) have none.
     function genbtn_layout_default($alias)
     {
-        return ['su' => 'half', 'uu' => 'half', 'pu' => 'half', 'cf' => 'half', 'cb' => 'half', 'sf' => 'full', 'cl' => 'full', 'sm' => 'half',
+        return ['su' => 'half', 'uu' => 'half', 'pu' => 'half', 'cf' => 'half', 'cb' => 'half', 'sf' => 'full', 'cl' => 'full', 'sm' => 'half', 'ed' => 'half',
             'gb' => 'full', 'kb' => 'half'][genbtn_canonical_alias($alias)] ?? null;
     }
     // one button's width with nothing stored: its group's - except the app
@@ -16009,7 +16031,8 @@ if (!function_exists('genbtn_hub_payload')) {
             return 'full';
         }
         // the support page's 🔙 has a row of its own under the other two
-        if ($alias === 'sm' && (int) $idx === 2) {
+        // ... and so has the ended service's
+        if (($alias === 'sm' && (int) $idx === 2) || ($alias === 'ed' && (int) $idx === 4)) {
             return 'full';
         }
         return genbtn_layout_default($alias);
@@ -16304,7 +16327,7 @@ if (!function_exists('genbtn_hub_payload')) {
         }
         if (in_array($alias, genbtn_preview_aliases(), true)) {
             $info .= "\n👁 <b>نام فعلی دکمه:</b>\n" . genbtn_label_preview_html($alias, $lang) . "\n";
-        } elseif (in_array($alias, ['cf', 'cb', 'sf', 'sm'], true)) {
+        } elseif (in_array($alias, ['cf', 'cb', 'sf', 'sm', 'ed'], true)) {
             $info .= "\n👁 <b>دکمه‌ها همون‌طور که مشتری می‌بینه:</b>\n" . genbtn_names_preview_html($alias, $lang, $textbotlang) . "\n";
         }
         if ($csKey !== '') {
@@ -19521,6 +19544,25 @@ if (!function_exists('support_menu_kb')) {
             }
         }
         return json_encode(['inline_keyboard' => genbtn_group_rows('sm', $lang, $buttons, $texts)]);
+    }
+}
+if (!function_exists('svc_ended_kb')) {
+    // the keyboard under a service whose volume or time is over (genbtn 'ed',
+    // per language). $out: the buttons this service can not use. The rows are
+    // made with all five first, so one left out leaves its neighbour a row of
+    // its own instead of pulling the next row up.
+    function svc_ended_kb($lang, $texts, $id, array $out)
+    {
+        $buttons = [];
+        foreach (genbtn_defs('ed', $texts) as $idx => $d) {
+            $ov = genbtn_override_shown('ed', $lang, $idx);
+            $buttons[$idx] = genbtn_render($d, $ov, $d['callback_data'] . ($idx === 4 ? '' : $id));
+            if (in_array($idx, $out, true) || (genbtn_hideable('ed', $idx) && genbtn_is_hidden($d, $ov))) {
+                $buttons[$idx]['out'] = true;
+            }
+        }
+        $rows = array_map(fn($r) => array_values(array_filter($r, fn($b) => empty($b['out']))), genbtn_group_rows('ed', $lang, $buttons, $texts));
+        return json_encode(['inline_keyboard' => array_values(array_filter($rows))]);
     }
 }
 if (!function_exists('genbtn_unshare_looks')) {
@@ -22837,6 +22879,9 @@ if (!function_exists('bt_nosticker_keys')) {
             // purchase screen itself (users.cvol.caption) brings a sticker
             'users.cvol.captionRenew', 'users.cvol.minBalance', 'users.cvol.typePrompt', 'users.cvol.typeInvalid',
             ...array_map(fn($k) => 'users.cvol.' . $k, cvol_fragment_keys()),
+            // the ended service's page is the caption of its QR photo, and the
+            // customer's note a line of the service screens
+            'users.status.infoDetailed', 'users.status.configNote',
             // blocks pasted into the referral screen, never a message of their own
             'users.affiliates.membershipGiftInfo',
             // 📝 «موجودی کافی نیست» of a purchase: drawn over the confirm screen, in place

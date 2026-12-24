@@ -1384,7 +1384,7 @@ if (!function_exists('bottext_item_menu_payload')) {
         // separate configDisplayBuy/configColOrderBuy pair, so it gets its own
         // forward link straight from the myservices list (keyboard.php) instead
         // of the generic $bt_btn_label/$bt_btn_custom status line below.
-        $bt_has_buttons = in_array($bt_key, ['users.support.btnsupport', 'users.usertest.selectUsernamePrompt', 'users.Balance.insufficientBalanceSimple', 'users.Balance.shortMessage', 'users.sell.selectUsernamePrompt', 'users.sell.preInvoice', 'users.sell.preInvoice2', 'textbot.preInvoice', 'users.sell.service_not_available', 'textbot.testExpired', 'users.usertest.limitwarning', 'users.sell.service_sell', 'users.status.infoFull', 'users.Balance.chargeSuccess', 'textbot.channel', 'users.channel.left_channel', 'users.extend.invoiceCreated', 'users.changeLink.warnchange', 'textbot.afterPay', 'textbot.afterText', 'users.affiliates.rewardAfterPay', 'users.subapps.listBuy', 'users.cvol.caption'], true);
+        $bt_has_buttons = in_array($bt_key, ['users.support.btnsupport', 'users.status.infoDetailed', 'users.usertest.selectUsernamePrompt', 'users.Balance.insufficientBalanceSimple', 'users.Balance.shortMessage', 'users.sell.selectUsernamePrompt', 'users.sell.preInvoice', 'users.sell.preInvoice2', 'textbot.preInvoice', 'users.sell.service_not_available', 'textbot.testExpired', 'users.usertest.limitwarning', 'users.sell.service_sell', 'users.status.infoFull', 'users.Balance.chargeSuccess', 'textbot.channel', 'users.channel.left_channel', 'users.extend.invoiceCreated', 'users.changeLink.warnchange', 'textbot.afterPay', 'textbot.afterText', 'users.affiliates.rewardAfterPay', 'users.subapps.listBuy', 'users.cvol.caption'], true);
         $bt_where = bt_map_path($bt_item_group);
         $info = "📝 <b>{$bt_label}</b>\n" . ($bt_where !== '' ? "📍 {$bt_where}\n" : '') . "➖➖➖➖➖➖➖➖➖➖\n{$bt_extra_note}";
         $info .= "✏️ متن: " . ($bt_custom ? "سفارشی ✅" : "پیش‌فرض") . "\n";
@@ -1432,6 +1432,8 @@ if (!function_exists('bottext_item_menu_payload')) {
                 $bt_btn_label = '🔘 دکمه‌های لیست برنامه‌ها';
             } elseif ($bt_key === 'users.cvol.caption') {
                 $bt_btn_label = '🔘 دکمه‌های صفحه‌ی حجم دلخواه';
+            } elseif ($bt_key === 'users.status.infoDetailed') {
+                $bt_btn_label = '🔘 دکمه‌های سرویس تموم‌شده';
             } elseif ($bt_key === 'users.support.btnsupport') {
                 $bt_btn_label = '🔘 دکمه‌های صفحه‌ی پشتیبانی';
             }
@@ -1611,6 +1613,8 @@ if (!function_exists('bottext_item_menu_payload')) {
         } elseif ($bt_key === 'users.subapps.listBuy') {
             // the apps and ↪️ under the list - one list for every place (genbtn kb)
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های لیست برنامه‌ها', 'callback_data' => "gbs|hub|{$bt_lang}|kb", 'style' => $bt_btn_custom ? 'success' : 'primary']];
+        } elseif ($bt_key === 'users.status.infoDetailed') {
+            $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های سرویس تموم‌شده', 'callback_data' => "gbs|hub|{$bt_lang}|ed", 'style' => $bt_btn_custom ? 'success' : 'primary']];
         } elseif ($bt_key === 'users.support.btnsupport') {
             // ❓ / 🎟 / 🔙 under it (genbtn sm)
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی', 'callback_data' => "gbs|hub|{$bt_lang}|sm", 'style' => $bt_btn_custom ? 'success' : 'primary']];
@@ -1739,6 +1743,8 @@ if (!function_exists('bt_inline_block_keys')) {
     function bt_inline_block_keys()
     {
         return [
+            // the customer's note, a line of the service screens
+            'users.status.configNote',
             // blocks concatenated into the payment-method caption
             'users.Balance.topupDiscActiveBlock',
             'users.Balance.topupDiscAutoBlock',
@@ -9564,6 +9570,25 @@ if (preg_match('/^btact\|text\|([a-z]{2})\|(.+)$/', $datain, $btm) && $adminrule
     $bt_serviceGuides = [
         'users.status.configItem' => "• اسم کانفیگ (از خود کانفیگ؛ اگه اسم نداشته باشه نقل‌قولش حذف می‌شه): <code>{name}</code>\n"
             . "• خود کانفیگ: <code>{config}</code>",
+        'users.status.infoDetailed' => "• وضعیت (پایان حجم / پایان زمان): <code>{status}</code>\n"
+            . "• نام کاربری سرویس: <code>{username}</code>\n"
+            . "• نام پنل: <code>{location}</code>\n"
+            . "• نام محصول: <code>{product}</code>\n"
+            . "• آخرین اتصال: <code>{last_online}</code>\n"
+            . "• حجم کل: <code>{traffic}</code>\n"
+            . "• حجم مصرف‌شده: <code>{used}</code>\n"
+            . "• حجم باقی‌مانده: <code>{remaining}</code> و درصدش: <code>{percent}</code>\n"
+            . "• تاریخ اتمام: <code>{expiration}</code>\n"
+            . "• زمان باقی‌مانده: <code>{days}</code>\n"
+            . "• خط یادداشت (اگه مشتری یادداشت گذاشته باشه): <code>{note_line}</code>",
+        'users.status.infoBasic' => "• وضعیت سرویس: <code>{status}</code>\n"
+            . "• نام کاربری سرویس: <code>{username}</code>\n"
+            . "• کد پیگیری: <code>{code}</code>\n"
+            . "• اطلاعاتی که برای این سرویس ثبت کردی: <code>{info}</code>",
+        'users.status.configNote' => "• یادداشتی که مشتری نوشته: <code>{note}</code>\n"
+            . "\n💡 این خط هم توی صفحه‌ی سرویس فعال میاد، هم توی صفحه‌ی سرویس تموم‌شده.",
+        'users.priceArze.tronPrice' => "• قیمت هر ترون به تومان: <code>{price}</code>",
+        'users.priceArze.tetherPrice' => "• قیمت هر تتر به تومان: <code>{price}</code>",
         'users.status.infoFull' => "• نام کاربری سرویس: <code>{username}</code>\n"
             . "• وضعیت اشتراک: <code>{status}</code>\n"
             . "• حجم کل: <code>{traffic}</code>\n"

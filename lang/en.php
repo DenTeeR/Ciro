@@ -1585,8 +1585,8 @@ Support account : @%s',
                         'previous' => 'Previous',
                 ],
                 'priceArze' => [
-                        'tetherPrice' => 'The current Tether price is: %s Toman',
-                        'tronPrice' => 'The current TRON price is: %s Toman',
+                        'tetherPrice' => 'The current Tether price is: {price} Toman',
+                        'tronPrice' => 'The current TRON price is: {price} Toman',
                         'fetchError' => '❌ Retrieving the price is not possible at the moment. Please try again later.',
                 ],
                 'search' => [
@@ -1789,26 +1789,26 @@ You can see and manage it in «🛍 My services».',
 📶 Last connection time  : %s
 🔄 Last subscription link update time  : %s
 #️⃣ Connected client :<code>%s</code>',
-                        'infoBasic' => 'Service status : <b>%s</b>
-Service username : %s
-📎 Service tracking code : %s
+                        'infoBasic' => 'Service status : <b>{status}</b>
+Service username : {username}
+📎 Service tracking code : {code}
 
 📌 Service information : 
-%s',
-                        'infoDetailed' => 'Service status : <b>%s</b>
-👤 Service username : <code>%s</code>
-🌍 Service location :%s
-Product name :%s
+{info}',
+                        'infoDetailed' => 'Service status : <b>{status}</b>
+👤 Service username : <code>{username}</code>
+🌍 Service location :{location}
+Product name :{product}
 
-📶 Your last connection time : %s
+📶 Your last connection time : {last_online}
 
-🔋 Traffic : %s
-📥 Consumed volume : %s
-💢 Remaining volume : %s (%s%%)
+🔋 Traffic : {traffic}
+📥 Consumed volume : {used}
+💢 Remaining volume : {remaining} ({percent}%)
 
-📅 Expiry date :  %s (%s)
+📅 Expiry date :  {expiration} ({days})
 
-%s',
+{note_line}',
                         'infoFull' => '<blockquote><b>📡 Subscription QR Code</b></blockquote>
 
 👤 <b>User:</b> <code>{username}</code>

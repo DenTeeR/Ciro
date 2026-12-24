@@ -42,6 +42,7 @@ mysqli_set_charset(\$connect, "utf8mb4");
 \$usernamebot = 'rigbot';
 defined('TETRAPAY_API_BASE') || define('TETRAPAY_API_BASE', 'http://127.0.0.1:${TETRA_PORT}');
 defined('FRENZYEX_API_BASE') || define('FRENZYEX_API_BASE', 'http://127.0.0.1:${TETRA_PORT}/frenzyex');
+defined('NOBITEX_API_BASE') || define('NOBITEX_API_BASE', 'http://127.0.0.1:${TETRA_PORT}/nobitex');
 CFG
 
 step "servers"
@@ -111,6 +112,9 @@ php "$HERE/tetrapay.php" || bad "TetraPay (above)"
 
 step "💳 a gateway's name, invoice and button"
 php "$HERE/gateway_texts.php" || bad "gateway texts (above)"
+
+step "⌛️ the page of a service that has ended, and /tron"
+php "$HERE/ended_service.php" || bad "ended service page (above)"
 
 step "crons"
 for c in winback NoticationsService payment_expire configtest tetrapay iranpay1; do

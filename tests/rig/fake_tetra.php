@@ -20,6 +20,19 @@ $say = function ($code, array $body) {
 if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/frenzyex/api/v1/payment-requests') {
     $say(201, ['request_id' => 'fx_' . bin2hex(random_bytes(4)), 'checkout_url' => 'https://fx.rig/checkout']);
 }
+// a Marzban panel with one service that has ended, and Nobitex's prices, for
+// tests/rig/ended_service.php
+$url = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if ($url === '/mz/api/admin/token') {
+    $say(200, ['access_token' => 'rig', 'token_type' => 'bearer']);
+}
+if (preg_match('#^/mz/api/user/(\w+)$#', $url, $m)) {
+    $say(200, ['username' => $m[1], 'status' => 'limited', 'expire' => 1760000000, 'data_limit' => 10 * 1024 ** 3, 'used_traffic' => 8 * 1024 ** 3,
+        'links' => [], 'subscription_url' => '/sub/' . $m[1], 'online_at' => null, 'sub_updated_at' => null, 'sub_last_user_agent' => null, 'proxies' => []]);
+}
+if ($url === '/nobitex/market/stats') {
+    is_file($dir . '/rates_down') ? $say(500, []) : $say(200, ['stats' => ['usdt-rls' => ['latest' => '1000000'], 'trx-rls' => ['latest' => '300000']]]);
+}
 $err = fn($http, $code, $more = []) => $say($http, ['error' => ['code' => $code, 'message' => 'rig: ' . $code] + $more]);
 if (!empty($s['down'])) {
     $err(500, 'INTERNAL');

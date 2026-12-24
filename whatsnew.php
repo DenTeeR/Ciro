@@ -1936,4 +1936,36 @@ return [
             . "2️⃣ 🎨 Gateway display → ✏️ Custom name\n"
             . "3️⃣ Tap the gateway and send the new name (only gateways that are on are listed)</blockquote>",
     ],
+    [
+        'n' => 110,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>⌛️ <b>صفحه‌ی سرویس تموم‌شده هم قابل شخصی‌سازی شد</b>\n"
+            . "وقتی حجم یا زمان یه سرویس تموم می‌شه، مشتری یه صفحه‌ی جدا می‌بینه. متن و دکمه‌های اون صفحه تا حالا توی 🎨 نبود؛ حالا هست.\n"
+            . "مثال: بالای صفحه بنویس «سرویست تموم شده، همین الان تمدیدش کن 👇» و دکمه‌ی تمدید رو سبز کن.\n"
+            . "دکمه‌ها اسم، رنگ، ایموجی و چیدمان خودشون رو دارن. «حجم اضافه»، «زمان اضافه» و «حذف سرویس» رو می‌شه مخفی هم کرد.\n"
+            . "تا وقتی خودت چیزی رو عوض نکنی، مشتری همون قبلی رو می‌بینه.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 🛍 سرویس‌های من\n"
+            . "2️⃣ ⌛️ سرویس تموم‌شده و فروش دستی\n"
+            . "3️⃣ روی متن بزن؛ دکمه‌ها هم توی همون صفحه‌ان: «🔘 ویرایش دکمه‌های سرویس تموم‌شده»\n"
+            . "🌐 پنل وب: متن‌های ربات ← سرویس‌های من، و دکمه‌ها</blockquote>\n\n"
+            . "<blockquote>💱 <b>جواب دستور /tron و /usd</b>\n"
+            . "متنی که قیمت ترون و تتر رو به مشتری می‌گه هم قابل تغییر شد.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 💰 افزایش موجودی\n"
+            . "2️⃣ 💱 قیمت ارز (/tron و /usd)\n"
+            . "3️⃣ متن جدید رو بفرست؛ جای قیمت بنویس {price}</blockquote>",
+        'en' => "<blockquote>⌛️ <b>The page of a service that has ended can now be customized</b>\n"
+            . "When a service runs out of volume or time, the customer sees a page of its own. Its text and buttons were missing from 🎨; now they are there.\n"
+            . "Example: write \"Your service is over, renew it now 👇\" at the top and make the renew button green.\n"
+            . "The buttons have their own name, colour, emoji and layout. Extra volume, extra time and delete can be hidden too.\n"
+            . "Until you change something, customers see what they saw before.\n"
+            . "1️⃣ 🎨 Customize bot messages → 🛍 My services\n"
+            . "2️⃣ ⌛️ Ended and manual-sale services\n"
+            . "3️⃣ Tap the text; the buttons are on the same page\n"
+            . "🌐 Web panel: Bot texts → My services, and Buttons</blockquote>\n\n"
+            . "<blockquote>💱 <b>The answers to /tron and /usd</b>\n"
+            . "The text that tells customers the TRON and Tether price can be changed too.\n"
+            . "1️⃣ 🎨 Customize bot messages → 💰 Top-up\n"
+            . "2️⃣ 💱 Prices (/tron and /usd)\n"
+            . "3️⃣ Send the new text, with {price} where the price goes</blockquote>",
+    ],
 ];

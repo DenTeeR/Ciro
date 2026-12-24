@@ -1404,6 +1404,14 @@ return array (
       'cx_s54' => array ('label' => '✅ سرویس روشن شد', 'key' => 'users.status.activedconfig', 'group' => 'msmore', 'section' => 'ms_onoff'),
       'cx_s55' => array ('label' => '❌ سرویس خاموش شد', 'key' => 'users.status.disabledconfig', 'group' => 'msmore', 'section' => 'ms_onoff'),
       'cx_s56' => array ('label' => '⛔️ وضعیت سرویس عوض نمی‌شه', 'key' => 'users.status.notchanged', 'group' => 'msmore', 'section' => 'ms_onoff'),
+      // ⌛️ the page of a service whose volume or time is over, and a manual sale's page
+      'cx_e1' => array ('label' => '⌛️ صفحه‌ی سرویسی که حجم یا زمانش تموم شده', 'key' => 'users.status.infoDetailed', 'group' => 'msmore', 'section' => 'ms_onoff'),
+      'cx_e2' => array ('label' => '🛒 صفحه‌ی سرویس فروش دستی', 'key' => 'users.status.infoBasic', 'group' => 'msmore', 'section' => 'ms_onoff'),
+      'cx_e3' => array ('label' => '✍️ خط یادداشت سرویس', 'key' => 'users.status.configNote', 'group' => 'msmore', 'section' => 'ms_onoff'),
+      // 💱 the /tron and /usd commands
+      'cx_r1' => array ('label' => '💱 قیمت ترون (دستور /tron)', 'key' => 'users.priceArze.tronPrice', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_r2' => array ('label' => '💵 قیمت تتر (دستور /usd)', 'key' => 'users.priceArze.tetherPrice', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_r3' => array ('label' => '❌ قیمت الان در دسترس نیست', 'key' => 'users.priceArze.fetchError', 'group' => 'topup', 'section' => 'topup_errors'),
       'cx_s57' => array ('label' => '📊 منوی گزارش مصرف', 'key' => 'users.status.svcUsageMenuTitle', 'group' => 'msmore', 'section' => 'ms_onoff'),
       'cx_s58' => array ('label' => '❓ درخواست علت اختلال', 'key' => 'users.support.disruptionPrompt', 'group' => 'msmore', 'section' => 'ms_disruption'),
       'cx_s59' => array ('label' => '❓ تایید ارسال گزارش اختلال', 'key' => 'users.support.disruptionConfirm', 'group' => 'msmore', 'section' => 'ms_disruption'),
@@ -2913,8 +2921,8 @@ n2  = نماینده با قابلیت های بیشتر',
     ),
     'priceArze' => 
     array (
-      'tetherPrice' => 'قیمت تتر درحال حاضر :  %s تومان',
-      'tronPrice' => 'قیمت ترون درحال حاضر :  %s تومان',
+      'tetherPrice' => 'قیمت تتر درحال حاضر :  {price} تومان',
+      'tronPrice' => 'قیمت ترون درحال حاضر :  {price} تومان',
       'fetchError' => '❌ دریافت قیمت در حال حاضر امکان پذیر نیست. لطفاً بعداً تلاش کنید.',
     ),
     'search' => 
@@ -3117,26 +3125,26 @@ n2  = نماینده با قابلیت های بیشتر',
 📶 اخرین زمان اتصال  : %s
 🔄 اخرین زمان آپدیت لینک اشتراک  : %s
 #️⃣ کلاینت متصل شده :<code>%s</code>',
-      'infoBasic' => 'وضعیت سرویس : <b>%s</b>
-نام کاربری سرویس : %s
-📎 کد پیگیری سرویس : %s
+      'infoBasic' => 'وضعیت سرویس : <b>{status}</b>
+نام کاربری سرویس : {username}
+📎 کد پیگیری سرویس : {code}
 
 📌 اطلاعات سرویس : 
-%s',
-      'infoDetailed' => 'وضعیت سرویس : <b>%s</b>
-👤 نام کاربری سرویس : <code>%s</code>
-🌍 موقعیت سرویس :%s
-نام محصول :%s
+{info}',
+      'infoDetailed' => 'وضعیت سرویس : <b>{status}</b>
+👤 نام کاربری سرویس : <code>{username}</code>
+🌍 موقعیت سرویس :{location}
+نام محصول :{product}
 
-📶 اخرین زمان اتصال شما : %s
+📶 اخرین زمان اتصال شما : {last_online}
 
-🔋 ترافیک : %s
-📥 حجم مصرفی : %s
-💢 حجم باقی مانده : %s (%s%%]
+🔋 ترافیک : {traffic}
+📥 حجم مصرفی : {used}
+💢 حجم باقی مانده : {remaining} ({percent}%)
 
-📅 تاریخ اتمام :  %s (%s]
+📅 تاریخ اتمام :  {expiration} ({days})
 
-%s',
+{note_line}',
       'infoFull' => '<blockquote><b>📡 QR Code سابسکریپشن</b></blockquote>
 
 👤 <b>یوزر:</b> <code>{username}</code>

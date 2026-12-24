@@ -1531,7 +1531,12 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     }
     if ($marzban['type'] == "Manualsale") {
         $userinfo = select("manualsell", "*", "username", $nameloc['username'], "select");
-        $textinfo = sprintf($textbotlang['users']['status']['infoBasic'], $status_var, $DataUserOut['username'], $nameloc['id_invoice'], $userinfo['contentrecord']);
+        $textinfo = strtr($textbotlang['users']['status']['infoBasic'], [
+            '{status}' => $status_var,
+            '{username}' => $DataUserOut['username'],
+            '{code}' => $nameloc['id_invoice'],
+            '{info}' => $userinfo['contentrecord'],
+        ]);
         if ($user['step'] == "getuseragnetservice") {
             sendmessage($from_id, $textinfo, $keyboardsetting, 'html');
         } elseif ($datain == "productcheckdata") {
@@ -1566,36 +1571,36 @@ if ($text == "/start" || $datain == "start" || $text == "start") {
     $statustimeextra = shop_feature_value('statustimeextra', $user['lang'] ?? 'fa', select("shopSetting", "*", "Namevalue", "statustimeextra", "select")['value']);
     $marzbanstatusextra = shop_feature_value('extravolunme', $user['lang'] ?? 'fa', select("shopSetting", "*", "Namevalue", "statusextra", "select")['value']);
     if (!in_array($status, ["active", "on_hold", "disabled", "Unknown"])) {
-        $textinfo = sprintf($textbotlang['users']['status']['infoDetailed'], $status_var, $DataUserOut['username'], $nameloc['Service_location'], $nameloc['name_product'], $lastonline, $LastTraffic, $usedTrafficGb, $RemainingVolume, $Percent, $expirationDate, $day, $nameconfig);
-
-        $keyboardsetting = [
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['users']['extend']['title'], 'callback_data' => 'extend_' . $username],
-                    ['text' => $textbotlang['users']['extraVolume']['sellextra'], 'callback_data' => 'Extra_volume_' . $username],
-                ],
-                [
-                    ['text' => $textbotlang['keyboard']['deleteService'], 'callback_data' => 'removeauto-' . $username],
-                    ['text' => $textbotlang['users']['extraTime']['title'], 'callback_data' => 'Extra_time_' . $username],
-                ],
-                [
-                    ['text' => $textbotlang['users']['status']['backlist'], 'callback_data' => 'backorder'],
-                ]
-            ]
-        ];
+        $textinfo = strtr($textbotlang['users']['status']['infoDetailed'], [
+            '{status}' => $status_var,
+            '{username}' => $DataUserOut['username'],
+            '{location}' => $nameloc['Service_location'],
+            '{product}' => $nameloc['name_product'],
+            '{last_online}' => $lastonline,
+            '{traffic}' => $LastTraffic,
+            '{used}' => $usedTrafficGb,
+            '{remaining}' => $RemainingVolume,
+            '{percent}' => $Percent,
+            '{expiration}' => $expirationDate,
+            '{days}' => $day,
+            '{note_line}' => $nameconfig,
+        ]);
+        // the buttons this service can not use are left out, by their index in
+        // genbtn_defs('ed')
+        $svc_ended_out = [];
         if ($marzban['type'] == "ibsng" || $marzban['type'] == "mikrotik") {
-            unset($keyboardsetting['inline_keyboard'][1][1]);
-            unset($keyboardsetting['inline_keyboard'][0]);
+            $svc_ended_out = [0, 1, 3];
         }
-        if ($statustimeextra == "offtimeextraa")
-            unset($keyboardsetting['inline_keyboard'][1][1]);
-        if ($marzbanstatusextra == "offextra")
-            unset($keyboardsetting['inline_keyboard'][0][1]);
+        if ($statustimeextra == "offtimeextraa") {
+            $svc_ended_out[] = 3;
+        }
+        if ($marzbanstatusextra == "offextra") {
+            $svc_ended_out[] = 1;
+        }
         if (affrw_renew_blocked($nameloc)) {
-            $keyboardsetting['inline_keyboard'] = array_filter(array_map(fn($r) => array_values(array_filter($r, fn($b) => strpos($b['callback_data'] ?? '', 'extend_') !== 0)), $keyboardsetting['inline_keyboard']));
+            $svc_ended_out[] = 0;
         }
-        $keyboardsetting['inline_keyboard'] = array_values($keyboardsetting['inline_keyboard']);
-        $keyboardsetting = json_encode($keyboardsetting);
+        $keyboardsetting = svc_ended_kb($user['lang'] ?? 'fa', $textbotlang, $username, $svc_ended_out);
     } else {
         // the buttons are built by svc_action_rows() - the purchase message's
         // config carries the same set, with customizations of its own
@@ -6957,12 +6962,12 @@ if (preg_match('/^sendresidcart-(.*)/', $datain, $dataget)) {
     $stmt->execute();
 } elseif ($text == "/tron") {
     $rates = rate_arze(['TRX']);
-    if ($rates === null) {
+    if (empty($rates['TRX'])) {
         sendmessage($from_id, $textbotlang['users']['priceArze']['fetchError'], null, 'HTML');
         return;
     }
     $price = $rates['TRX'];
-    sendmessage($from_id, sprintf($textbotlang['users']['priceArze']['tronPrice'], $price), null, 'HTML');
+    sendmessage($from_id, strtr($textbotlang['users']['priceArze']['tronPrice'], ['{price}' => $price]), null, 'HTML');
 } elseif ($text == "/usd") {
     $rates = rate_arze(['USD']);
     if ($rates === null) {
@@ -6970,7 +6975,7 @@ if (preg_match('/^sendresidcart-(.*)/', $datain, $dataget)) {
         return;
     }
     $price = $rates['USD'];
-    sendmessage($from_id, sprintf($textbotlang['users']['priceArze']['tetherPrice'], $price), null, 'HTML');
+    sendmessage($from_id, strtr($textbotlang['users']['priceArze']['tetherPrice'], ['{price}' => $price]), null, 'HTML');
 } elseif ($text == $textbotlang['textbot']['extend'] or $datain == "extendbtn") {
     $stmt = $pdo->prepare("SELECT * FROM invoice WHERE id_user = :id_user AND (status = 'active' OR status = 'end_of_time'  OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold')");
     $stmt->bindParam(':id_user', $from_id);
