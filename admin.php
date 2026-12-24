@@ -10092,7 +10092,7 @@ if (preg_match('/^gbs\|(hub|lay|layp|layc|lays|layw|layr|col|colp|emo|emop|emos|
         // the tool message itself becomes the prompt, with its own way back
         savedata("clear", "bt_msgid", $message_id);
         $gs_isEmo = ($gs_op === 'emop');
-        $gs_name = genbtn_current($gs_defs[$gs_idx[0]], genbtn_override($gs_lang, $gs_key, $gs_idx[0]))[0];
+        $gs_name = genbtn_current($gs_defs[$gs_idx[0]], genbtn_override($gs_lang, $gs_key, $gs_idx[0]))[0] . genbtn_where($gs_defs[$gs_idx[0]]);
         step(($gs_isEmo ? 'gbtnemo-' : 'gbtntxt-') . "{$gs_lang}-{$gs_alias}-{$gs_idx[0]}" . ($gs_origin === 'u' ? '-u' : ''), $from_id);
         $gs_prompt = $gs_isEmo
             ? sprintf($gs_h['askEmojiForItem'], $gs_name)

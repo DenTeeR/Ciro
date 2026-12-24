@@ -1786,4 +1786,20 @@ return [
             . "🎨 The invoice and the return messages: 🎨 شخصی‌سازی پیام‌های ربات → 💰 پیام‌ها و ظاهر افزایش موجودی → ⏳ در جریان پرداخت (per language)\n"
             . "🌐 Web panel: Payment gateways → TetraPay</blockquote>",
     ],
+    [
+        'n' => 104,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>🔙 <b>دو دکمهٔ «بازگشت» فاکتور تمدید دیگه قاطی نمی‌شن</b>\n"
+            . "توی 🎨، دکمه‌های فاکتور تمدید دوتا «بازگشت به منوی قبل» داشت و معلوم نبود کدوم مال کجاست. حالا کنار اسمشون نوشته: «(زیر فاکتور)» و «(زیر روش‌های پرداخت)».\n"
+            . "• این نوشته فقط برای ادمینه؛ دکمه‌ای که مشتری می‌بینه عوض نشده.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 🛍 پیام‌ها و ظاهر سرویس‌های من ← 📜 فاکتور تمدید سرویس\n"
+            . "2️⃣ «🔘 ویرایش دکمه‌های تأیید تمدید/بازگشت» ← رنگ، ایموجی یا نام سفارشی\n"
+            . "🌐 پنل وب: دکمه‌ها ← فاکتور تمدید سرویس</blockquote>",
+        'en' => "<blockquote>🔙 <b>The renewal invoice's two «back» buttons can be told apart</b>\n"
+            . "In 🎨 the renewal invoice's buttons had two «بازگشت به منوی قبل» with nothing to say which was where. Each now says so next to its name: «(زیر فاکتور)» is the one under the invoice, «(زیر روش‌های پرداخت)» the one under the payment methods.\n"
+            . "• Only the admin sees this; the customer's button has not changed.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 🛍 پیام‌ها و ظاهر سرویس‌های من → 📜 فاکتور تمدید سرویس\n"
+            . "2️⃣ «🔘 ویرایش دکمه‌های تأیید تمدید/بازگشت» → colour, emoji or custom name\n"
+            . "🌐 Web panel: دکمه‌ها → فاکتور تمدید سرویس</blockquote>",
+    ],
 ];

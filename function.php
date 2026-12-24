@@ -15180,14 +15180,16 @@ if (!function_exists('genbtn_defs')) {
         if ($alias === 'rn') {
             return [
                 0 => ['name' => '🔵 دکمه تایید تمدید', 'text' => $textbotlang['users']['extend']['confirm'], 'style' => 'primary', 'callback_data' => 'none'],
-                1 => ['name' => '🔴 دکمه بازگشت به منوی قبل', 'text' => $textbotlang['users']['status']['backToPreviousMenuBtn'] ?? '🔙 بازگشت به منوی قبل', 'style' => 'danger', 'callback_data' => 'none'],
+                // 'where': this back button and the next read almost the same but
+                // are on two different screens - the admin's lists say which
+                1 => ['name' => '🔴 دکمه بازگشت (زیر فاکتور)', 'where' => 'زیر فاکتور', 'text' => $textbotlang['users']['status']['backToPreviousMenuBtn'] ?? '🔙 بازگشت به منوی قبل', 'style' => 'danger', 'callback_data' => 'none'],
                 // shown only on the payment-method screen reached by tapping
                 // افزایش موجودی from the invoice (appended below the live
                 // gateway list, not part of extend_invoice_kb's own 2-button
                 // layout) - kept as idx 2 of the SAME alias since it is still
                 // the renewal invoice's own flow, own-key trick still applies.
                 // Tapping it re-renders the exact same invoice (rn_reshow_).
-                2 => ['name' => '🔴 دکمه بازگشت (از صفحه‌ی پرداخت)', 'text' => $textbotlang['users']['extend']['backFromPaymentBtn'] ?? '🔙 بازگشت به منوی قبلی', 'style' => 'danger', 'callback_data' => 'none'],
+                2 => ['name' => '🔴 دکمه بازگشت (زیر روش‌های پرداخت)', 'where' => 'زیر روش‌های پرداخت', 'text' => $textbotlang['users']['extend']['backFromPaymentBtn'] ?? '🔙 بازگشت به منوی قبلی', 'style' => 'danger', 'callback_data' => 'none'],
                 // 💳 only on an invoice where پرداخت مستقیم is on for renewals (directpay.php)
                 3 => ['name' => '💳 دکمه پرداخت مستقیم', 'text' => $textbotlang['keyboard']['directPayBtn'] ?? '💳 پرداخت مستقیم', 'style' => 'primary', 'callback_data' => 'none'],
             ];
@@ -16515,8 +16517,14 @@ if (!function_exists('genbtn_hub_payload')) {
         genbtn_layout_set($lang, $alias, $order, $width, $textbotlang);
     }
 
+    // « (زیر فاکتور)» after a button's name in the admin's lists, for one that
+    // reads like another of its group; never on the customer's own button
+    function genbtn_where(array $def)
+    {
+        return empty($def['where']) ? '' : " ({$def['where']})";
+    }
     // the group's buttons exactly as a customer sees them (text, colour, emoji,
-    // order, width), 🚫 on hidden ones; $mk turns each into this tool's button
+    // order, width) plus genbtn_where(), 🚫 on hidden ones; $mk turns each into this tool's button
     function genbtn_tool_rows($alias, $lang, $textbotlang, callable $mk)
     {
         $key = genbtn_alias_to_key($alias);
@@ -16528,6 +16536,7 @@ if (!function_exists('genbtn_hub_payload')) {
             $d = genbtn_def_as_shown($alias, (int) $idx, $d, $lang);
             $ov = genbtn_override_shown($alias, $lang, (int) $idx);
             $b = genbtn_render($d, $ov, 'none');
+            $b['text'] .= genbtn_where($d);
             if (genbtn_is_hidden($d, $ov)) {
                 $b['text'] = '🚫 ' . $b['text'];
             }
