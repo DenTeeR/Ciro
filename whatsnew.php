@@ -1811,7 +1811,7 @@ return [
             . "• تا چیزی رو عوض نکنی، صفحه همون شکل قبلیه. هر زبان هم تنظیم خودش رو داره.\n"
             . "• فقط «❓ سوالات متداول» رو می‌شه مخفی کرد؛ دوتای دیگه همیشه می‌مونن که مشتری گیر نکنه.\n"
             . "• «بازگشت به منوی اصلی» فقط توی همین صفحه عوض می‌شه، نه جاهای دیگهٔ ربات.\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← ☎️ پشتیبانی، کد هدیه و پیام‌های دیگر\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← ☎️ پشتیبانی\n"
             . "2️⃣ ☎️ صفحه‌ی پشتیبانی (سوالات متداول)\n"
             . "3️⃣ «🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی» ← چیدمان، رنگ، ایموجی یا نام\n"
             . "🌐 پنل وب: دکمه‌ها ← صفحه‌ی پشتیبانی (سوالات متداول) (اسم، رنگ، ایموجی و مخفی کردن)</blockquote>",
@@ -1821,7 +1821,7 @@ return [
             . "• Until you change something the page looks as before. Each language has its own settings.\n"
             . "• Only the FAQ button can be hidden; the other two always stay, so a customer is never stuck.\n"
             . "• The back button changes on this page only, not elsewhere in the bot.\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → ☎️ پشتیبانی، کد هدیه و پیام‌های دیگر\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → ☎️ پشتیبانی\n"
             . "2️⃣ ☎️ صفحه‌ی پشتیبانی (سوالات متداول)\n"
             . "3️⃣ «🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی» → layout, colour, emoji or name\n"
             . "🌐 Web panel: دکمه‌ها → صفحه‌ی پشتیبانی (سوالات متداول) (name, colour, emoji and hiding)</blockquote>",
@@ -1834,16 +1834,16 @@ return [
             . "دسته‌ی «آموزش اتصال به سرویس در گوشی آیفون» منو رو از کار می‌نداخت؛ حالا عادی باز می‌شه.\n"
             . "• ایموجی پریمیوم دسته‌ها و آموزش‌ها هم به مشتری نشون داده نمی‌شد؛ حالا نشون داده می‌شه.\n"
             . "• لازم نیست کاری کنی؛ دسته‌ها و آموزش‌هات سر جاشونن.\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 📚 پیام و دکمه‌های آموزش\n"
-            . "2️⃣ 📚 مدیریت آموزش‌ها (افزودن/ویرایش/حذف)، یا پایین‌تر 🎨 ظاهر دکمه‌های آموزش برای رنگ و ایموجی\n"
+            . "1️⃣ اضافه کردن و ویرایش آموزش‌ها: پنل مدیریت ← 📚 بخش آموزش\n"
+            . "2️⃣ رنگ و ایموجی دکمه‌هاشون: 🎨 شخصی‌سازی پیام‌های ربات ← 📚 آموزش\n"
             . "🌐 پنل وب: آموزش‌ها</blockquote>",
         'en' => "<blockquote>📚 <b>The tutorials menu opens with a long category name too</b>\n"
             . "When a tutorial category had a long name (past about 26 Persian letters), Telegram refused the whole menu and a customer tapping 📚 saw only its sticker. For example:\n"
             . "the category «آموزش اتصال به سرویس در گوشی آیفون» broke the menu; now it opens as usual.\n"
             . "• Premium emoji of categories and tutorials were not shown to customers either; now they are.\n"
             . "• There is nothing to do; your categories and tutorials are where they were.\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 📚 پیام و دکمه‌های آموزش\n"
-            . "2️⃣ 📚 مدیریت آموزش‌ها (افزودن/ویرایش/حذف), or 🎨 ظاهر دکمه‌های آموزش below it for colour and emoji\n"
+            . "1️⃣ To add and edit tutorials: the admin panel → 📚 بخش آموزش\n"
+            . "2️⃣ Colour and emoji of their buttons: 🎨 شخصی‌سازی پیام‌های ربات → 📚 آموزش\n"
             . "🌐 Web panel: آموزش‌ها</blockquote>",
     ],
     [
@@ -1855,7 +1855,7 @@ return [
             . "• برگشت از «📨 تیکت‌های من» به پشتیبانی هم همین‌طور شد.\n"
             . "• لازم نیست کاری کنی. دکمه‌ای که قبل از آپدیت توی چت مشتری مونده، شاید یه بار دیگه استیکر بفرسته.\n"
             . "عوض کردن یا برداشتن خود استیکر:\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 🔘 تنظیمات دکمه‌های منوی اصلی\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 👋 شروع و منوی اصلی ← 🔘 دکمه‌های منوی اصلی\n"
             . "2️⃣ 🎭 ایموجی و استیکر دکمه‌ها ← ✨ استیکر پریمیوم دکمه‌ها\n"
             . "3️⃣ روی «📚 آموزش» بزن\n"
             . "🌐 پنل وب: چیدمان کیبورد (منوی اصلی)</blockquote>",
@@ -1865,9 +1865,43 @@ return [
             . "• Going back from 📨 my tickets to support works the same way now.\n"
             . "• There is nothing to do. A button left in a customer's chat from before the update may send it one more time.\n"
             . "To change or remove the sticker itself:\n"
-            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 🔘 تنظیمات دکمه‌های منوی اصلی\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 👋 شروع و منوی اصلی → 🔘 دکمه‌های منوی اصلی\n"
             . "2️⃣ 🎭 ایموجی و استیکر دکمه‌ها → ✨ استیکر پریمیوم دکمه‌ها\n"
             . "3️⃣ Tap 📚 آموزش\n"
             . "🌐 Web panel: چیدمان کیبورد (منوی اصلی)</blockquote>",
+    ],
+    [
+        'n' => 108,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>🎨 <b>شخصی‌سازی از نو چیده شد، با 🔎 جستجو</b>\n"
+            . "حالا هر دکمه‌ی 🎨 یه بخش از رباته، همون‌طور که مشتری می‌بینه: 🛒 خرید اشتراک، 🛍 سرویس‌های من، 💰 افزایش موجودی و... مثلاً:\n"
+            . "می‌خوای پیام «موجودی کافی نیست» رو عوض کنی؛ «🔎 جستجوی متن یا دکمه» رو بزن و همون جمله رو بفرست، جاش رو پیدا می‌کنه.\n"
+            . "• توی هر بخش، صفحه‌ها به ترتیبی‌ان که مشتری می‌بینه و خطاها جدا توی «⚠️ خطاها و پاپ‌آپ‌ها».\n"
+            . "• «✏️ چیزهایی که عوض کردی» همه‌ی تغییرهات رو یه‌جا نشون می‌ده.\n"
+            . "• هر چی قبلاً عوض کرده بودی سر جاشه؛ فقط جای دکمه‌ها توی منو عوض شده. مسیرهایی که توی خبرهای قدیمی‌تر نوشته شده شاید دیگه همون نباشه.\n"
+            . "• تنظیمات خود مدیر از 🎨 رفت بیرون:\n"
+            . "🛡 دسترسی ادمین‌ها و 🌐 تنظیمات تغییر زبان ← ⚙️ تنظیمات عمومی\n"
+            . "🗂 دسته‌بندی درگاه‌ها ← 💳 درگاه‌های پرداخت\n"
+            . "⚙️ قوانین اکانت کانفیگ رایگان ← صفحه‌ی 🎁 کانفیگ رایگان با دعوت\n"
+            . "⏱ تنظیمات اکانت ساعتی و 🧩 حجم دلخواه ← 🏬 تنظیمات فروشگاه\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ زبان رو از بالا انتخاب کن\n"
+            . "3️⃣ بخش ← صفحه ← متن یا دکمه، یا 🔎\n"
+            . "🌐 پنل وب: شخصی‌سازی پیام‌های ربات ← متن‌های ربات</blockquote>",
+        'en' => "<blockquote>🎨 <b>Customization is laid out anew, with a 🔎 search</b>\n"
+            . "Each 🎨 button is now one part of the bot, the way a customer sees it: buying, my services, top-up and so on. For example:\n"
+            . "to change the «not enough balance» message, tap «🔎 جستجوی متن یا دکمه» and send that sentence; it finds the place.\n"
+            . "• In each part the screens are in the customer's order, with the errors apart under «⚠️ خطاها و پاپ‌آپ‌ها».\n"
+            . "• «✏️ چیزهایی که عوض کردی» lists everything you changed.\n"
+            . "• Whatever you had changed is kept; only the menu's buttons moved. Paths written in older notes may no longer match.\n"
+            . "• The admin's own settings left 🎨:\n"
+            . "🛡 دسترسی ادمین‌ها and 🌐 تنظیمات تغییر زبان → ⚙️ تنظیمات عمومی\n"
+            . "🗂 دسته‌بندی درگاه‌ها → 💳 درگاه‌های پرداخت\n"
+            . "⚙️ قوانین اکانت کانفیگ رایگان → the 🎁 کانفیگ رایگان با دعوت screen\n"
+            . "the hourly account's and 🧩 custom volume's settings → 🏬 تنظیمات فروشگاه\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات\n"
+            . "2️⃣ Pick the language at the top\n"
+            . "3️⃣ Part → screen → text or button, or 🔎\n"
+            . "🌐 Web panel: شخصی‌سازی پیام‌های ربات → متن‌های ربات</blockquote>",
     ],
 ];

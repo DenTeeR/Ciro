@@ -192,7 +192,7 @@ echo web_lang_assets();
 <h3 style="margin:18px 2px 8px;font-size:.95rem"><?= htmlspecialchars($sectionTitle('subapps_list')) ?></h3>
 <?php genbtn_card('kb', $cards['kb'][0], $cards['kb'][1], $lang, $t, $colors, $itemLabels, 'subapps'); ?>
 
-<form method="POST" action="bottext.php?<?= http_build_query(['lang' => $lang, 'group' => 'subapps']) ?>"
+<form method="POST" action="bottext.php?<?= http_build_query(['lang' => $lang, 'group' => 'x:app']) ?>"
       onsubmit="this.querySelectorAll('textarea').forEach(function (x) { x.disabled = x.value === x.defaultValue; })" class="card fade-up" id="texts" style="overflow:visible;margin-bottom:14px">
   <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
   <input type="hidden" name="return" value="subapps">

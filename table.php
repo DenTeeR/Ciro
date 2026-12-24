@@ -154,7 +154,7 @@ try {
     // A fresh install starts with six buttons on - buy, test account, my
     // services, account, top-up and help. Everything else, language selection
     // included, ships hidden and is turned on from
-    // 🎨 شخصی‌سازی ← 🔘 تنظیمات دکمه‌های منوی اصلی when the shop wants it.
+    // 🎨 شخصی‌سازی ← 👋 شروع و منوی اصلی ← 🔘 دکمه‌های منوی اصلی when the shop wants it.
     // The row layout still lists them all, so turning one on is a single tap
     // and it lands back in its usual place.
     $keyboardmain = '{"keyboard":[[{"text":"text_sell"},{"text":"text_extend","hidden":true}],[{"text":"text_usertest"},{"text":"text_wheel_luck","hidden":true}],[{"text":"text_Purchased_services"},{"text":"accountwallet"}],[{"text":"addbalance"}],[{"text":"text_affiliates","hidden":true},{"text":"text_Tariff_list","hidden":true}],[{"text":"text_support","hidden":true},{"text":"text_help"}],[{"text":"text_change_language","hidden":true}]]}';

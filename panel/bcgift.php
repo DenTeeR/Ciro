@@ -131,7 +131,7 @@ $list = bcg_list($perPage, ($page - 1) * $perPage);
 $totalPages = max(1, (int) ceil($total / $perPage));
 include __DIR__ . '/inc/layout_head.php';
 ?>
-<div class="notice notice-ok fade-up" style="margin-bottom:14px">⟦i:info⟧ <?= $t['bcgHow'] ?> <a href="bottext.php?<?= http_build_query(['group' => 'usermgmt']) ?>" class="btn-link"><?= $t['bcgTextsLink'] ?></a></div>
+<div class="notice notice-ok fade-up" style="margin-bottom:14px">⟦i:info⟧ <?= $t['bcgHow'] ?> <a href="bottext.php?<?= http_build_query(['group' => 'x:auto:gift']) ?>" class="btn-link"><?= $t['bcgTextsLink'] ?></a></div>
 <div class="card fade-up">
   <div class="toolbar">
     <div class="toolbar-title"><?= $t['bcgListTitle'] ?> <small>(<?= number_format($total) ?>)</small></div>

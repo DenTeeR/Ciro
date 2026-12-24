@@ -4158,7 +4158,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $help_tut_ordered = help_layout_visible(help_layout_apply_order(array_keys($help_tut_buttons), $help_tut_section['order']), $help_tut_section);
     $helpidos['inline_keyboard'] = array_merge($helpidos['inline_keyboard'], help_layout_chunk_rows($help_tut_ordered, $help_tut_buttons, $help_tut_section['width']));
     // own-key button of this caption ('hb'), so its label/colour/emoji are
-    // editable in 🎨 شخصی‌سازی ← 📚 پیام و دکمه‌های آموزش like every other button
+    // editable in 🎨 شخصی‌سازی ← 📚 آموزش like every other button
     $help_cat_lang = $user['lang'] ?? 'fa';
     if (!bt_button_hidden($help_cat_lang, 'users.help.listCaption')) {
         $helpidos['inline_keyboard'][] = [
@@ -4175,7 +4175,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         $help_resolved = help_resolve_lang($helpdata, $user['lang']);
         $help_back_cb = (strlen($help_resolved['media']) != 0) ? "bk|helpbtn" : "bk|helpbtns";
         // own-key button of the category caption ('hv'), so its label/colour/
-        // emoji are editable in 🎨 شخصی‌سازی ← 📚 پیام و دکمه‌های آموزش
+        // emoji are editable in 🎨 شخصی‌سازی ← 📚 آموزش
         $help_view_lang = $user['lang'] ?? 'fa';
         $help_view_rows = [];
         if (!bt_button_hidden($help_view_lang, 'users.help.categoryCaption')) {

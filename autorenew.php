@@ -366,7 +366,7 @@ if (!function_exists('ar_cfg')) {
         $rows = [panel_lang_tabs($lang, 'arh|hub|%s')];
         $rows[] = [['text' => strtr($t['hoursBtn'], ['{hours}' => $c['hours']]), 'callback_data' => "arh|hours|{$lang}", 'style' => 'primary']];
         $rows[] = [['text' => ($c['notify'] ? '✅ ' : '❌ ') . $t['notifyBtn'], 'callback_data' => "arh|notify|{$lang}", 'style' => $c['notify'] ? 'success' : 'danger']];
-        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|msmore:ms_autorenew", 'style' => 'primary']];
+        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|x:svc:auto", 'style' => 'primary']];
         $rows[] = [['text' => $t['back'], 'callback_data' => "fls_lang:{$lang}", 'style' => 'danger']];
         $caption = strtr($t['hubCaption'], [
             '{lang}' => panel_texts()['bottext']['langs'][$lang] ?? $lang,

@@ -112,7 +112,7 @@ echo web_lang_assets();
           <label class="lang-chip"><input type="checkbox" name="langs[]" value="<?= $code ?>"<?= in_array($code, $ls['langs'], true) ? ' checked' : '' ?>> <?= htmlspecialchars(web_langs()[$code] ?? $code) ?></label>
         <?php endforeach; ?>
       </div></div></div>
-    <div class="field-hint"><?= sprintf($t['toolsLangLook'], 'bottext.php?' . http_build_query(['lang' => 'fa', 'q' => 'langPickerCaption']), 'looks.php') ?></div>
+    <div class="field-hint"><?= sprintf($t['toolsLangLook'], 'bottext.php?' . http_build_query(['lang' => 'fa', 'group' => 'x:start:lang']), 'looks.php') ?></div>
   </div>
   <?= $saveBtn ?></form>
 </div>

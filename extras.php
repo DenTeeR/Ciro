@@ -45,28 +45,6 @@ if (!function_exists('xf_button_registry')) {
             'xj' => ['users.bcgift.serviceBtn', '🛍 دکمهٔ «مشاهدهٔ سرویس» (بعد از گیفت)', ['users', 'bcgift', 'serviceBtn'], 'primary', 'usermgmt', false],
         ];
     }
-    // the 🎨 sections they add (bt_section_meta())
-    function xf_section_meta()
-    {
-        return [
-            'ms_autorenew' => [
-                'label' => '🔁 تمدید خودکار',
-                'alert' => 'دکمهٔ تمدید خودکار توی صفحهٔ سرویس، و پیام‌هایی که بعد از تمدید خودکار یا وقتی موجودی کافی نیست به مشتری می‌رسه.',
-            ],
-            'ms_winback' => [
-                'label' => '💌 پیام برگشت مشتری',
-                'alert' => 'پیامی که چند روز بعد از تموم شدن سرویس، با یه کد تخفیف برای مشتری فرستاده می‌شه، و دکمهٔ زیرش.',
-            ],
-            'um_bcgift' => [
-                'label' => '🎁 گیفت پیام همگانی',
-                'alert' => 'دکمهٔ «دریافت هدیه» زیر پیام همگانی (وقتی موقع ارسال پیام، دکمهٔ 🎁 گیفت رو انتخاب کنی) و پیام‌هایی که مشتری موقع گرفتن هدیه می‌بینه: انتخاب سرویس، تایید، فعال شد و پاپ‌آپ‌ها.',
-            ],
-            'account_wtransfer' => [
-                'label' => '💸 انتقال موجودی',
-                'alert' => 'دکمهٔ «انتقال موجودی» توی حساب کاربری و پیام‌های مراحل انتقال: آیدی گیرنده، مبلغ، تایید، و پیامی که به گیرنده می‌رسه.',
-            ],
-        ];
-    }
     function xf_genbtn_aliases()
     {
         return array_map(fn($r) => $r[0], xf_button_registry());
@@ -74,14 +52,6 @@ if (!function_exists('xf_button_registry')) {
     function xf_btnitem_keys()
     {
         return array_values(xf_genbtn_aliases());
-    }
-    function xf_btnitem_groups()
-    {
-        $out = [];
-        foreach (xf_button_registry() as $r) {
-            $out[$r[0]] = $r[4];
-        }
-        return $out;
     }
     function xf_genbtn_nohide($alias)
     {

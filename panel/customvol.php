@@ -456,7 +456,7 @@ echo web_lang_assets();
 <div class="card fade-up" style="margin-bottom:14px"><div class="card-body">
   <div class="set-row"><div class="set-hint">⟦i:palette⟧ <?= htmlspecialchars($t['cvLooksHint']) ?></div>
     <div class="set-ctl" style="display:flex;gap:6px;flex-wrap:wrap">
-      <a class="btn btn-ghost btn-sm" href="bottext.php?<?= http_build_query(['lang' => $lang, 'group' => 'buyflow', 'q' => 'users.cvol']) ?>"><?= htmlspecialchars($t['cvLooksTexts']) ?></a>
+      <a class="btn btn-ghost btn-sm" href="bottext.php?<?= http_build_query(['lang' => $lang, 'group' => 'x:buy:cvol']) ?>"><?= htmlspecialchars($t['cvLooksTexts']) ?></a>
       <a class="btn btn-ghost btn-sm" href="buttons.php?<?= http_build_query(['lang' => $lang]) ?>#g-cv"><?= htmlspecialchars($t['cvLooksBtns']) ?></a>
       <a class="btn btn-ghost btn-sm" href="buttons.php?<?= http_build_query(['lang' => $lang]) ?>#g-ce"><?= htmlspecialchars($t['cvLooksEntry']) ?></a>
     </div>

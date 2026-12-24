@@ -79,6 +79,7 @@ tap 1000 cb "topupgwgrp:fa:rialforex" 64
 tap 1000 cb "bt_group|fa|misc" 63
 tap 1000 cb "bt_group|en|msmore" 63
 tap 1000 cb "bt_group|fa|account" 63
+tap 1000 cb "bt_group|fa|x:svc:renew:err" 63
 tap 1000 cb "bt_edit|fa|users.support.tkMyBtn" 63
 tap 1000 cb "bt_edit|en|users.autorenew.done" 63
 tap 1000 cb "webpanel_2fa" 64
@@ -98,6 +99,9 @@ php "$HERE/support_buttons.php" || bad "support buttons (above)"
 step "📚 the tutorials menu"
 php "$HERE/help_menu.php" || bad "tutorials menu (above)"
 
+step "🎨 finding, changing and resetting"
+php "$HERE/bt_menu.php" || bad "🎨 menu (above)"
+
 step "TetraPay: update of a bot that used its old API"
 php "$HERE/tetrapay_upgrade.php" || bad "TetraPay update (above)"
 
@@ -116,8 +120,8 @@ for page in login.php; do
   echo "• panel/$page → $code"; [ "$code" = 200 ] || bad "panel/$page answered $code"
 done
 
-step "🎨 pages within Telegram's limits"
-(cd "$BOT" && php "$HERE/bt_pages.php" 2>>"$RIG_DIR/bt_pages.err") || bad "a 🎨 page Telegram would refuse (above)"
+step "🎨 pages: nothing missing, nothing too long"
+(cd "$BOT" && php "$HERE/bt_pages.php" 2>>"$RIG_DIR/bt_pages.err") || bad "a 🎨 page is wrong (above)"
 
 step "screens Telegram would refuse (fake_tg.php checks its limits)"
 if [ -s "$RIG_DIR/tg_refused.log" ]; then bad "Telegram would refuse:"; sort -u "$RIG_DIR/tg_refused.log" | head -20; else echo "  none"; fi

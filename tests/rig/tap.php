@@ -19,6 +19,11 @@ $from = ['id' => (int) $uid, 'is_bot' => false, 'first_name' => 'U' . $uid, 'use
 $chat = ['id' => (int) $uid, 'type' => 'private'];
 if ($kind === 'cb') {
     $u = ['update_id' => $upd, 'callback_query' => ['id' => 'cq' . $upd, 'from' => $from, 'data' => $arg, 'message' => ['message_id' => $mid, 'chat' => $chat, 'date' => time(), 'text' => 'x']]];
+    // the buttons the tapped message carries (a real update has them): RIG_KB, rows as JSON
+    $kb = json_decode((string) getenv('RIG_KB'), true);
+    if (is_array($kb)) {
+        $u['callback_query']['message']['reply_markup'] = ['inline_keyboard' => $kb];
+    }
 } else {
     $msg = ['message_id' => 100 + $upd, 'from' => $from, 'chat' => $chat, 'date' => time()];
     if ($kind === 'text') {

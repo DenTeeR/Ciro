@@ -3,19 +3,10 @@ return array (
   'bottext' => 
   array (
     'open_button' => '🎨 ' . 'شخصی' . "\u{200C}" . 'سازی پیام' . "\u{200C}" . 'های ربات',
-    'unknownMsgLabel' => '💬 پیام ناشناس',
     'resetAllLabel' => '🔁 ریست همه به پیش‌فرض',
-    'groupBuyflowLabel' => '🛒 پیام‌ها و ظاهر مراحل خرید',
-    'groupCvolLabel' => '🧩 حجم دلخواه (صفحه، دکمه‌ها و پیام‌ها)',
-    'groupCvolPiecesLabel' => '🧱 تکه‌های متن کپشن و پاپ‌آپ‌ها',
-    'cvolSettingsRow' => '⚙️ تنظیمات خود قابلیت (قیمت، گام‌ها، فیلترها)',
-    'groupServicesLabel' => '🛍 پیام‌ها و ظاهر سرویس‌های من',
-    'groupSubappsLabel' => '📲 افزودن سرویس به برنامه',
     'saLookNames' => array ('glass' => '✨ A — شیشه‌ای', 'minimal' => '⚪ B — مینیمال'),
     'saThemeNames' => array ('auto' => '🌓 مطابق دستگاه', 'dark' => '🌙 تیره', 'light' => '☀️ روشن'),
-    'saLookRow' => '🖼 طرح صفحه‌ی باز کردن برنامه: {look} · {theme}',
     'saLookPreview' => '👁 پیش‌نمایش',
-    'saHomeBtn' => '📲 تنظیمات افزودن سرویس به برنامه',
     'saLayRow' => '🧩 چیدمان صفحه',
     'saLinksRow' => '🔗 لینک دانلود برنامه‌ها',
     'saLayCaption' => "🧩 <b>چیدمان صفحه‌ی باز کردن برنامه</b> — {lang}\n\nهر بخش رو با ⬆️ ⬇️ جابه‌جا کن و با ✅ / 🚫 نشونش بده یا از صفحه حذفش کن. لوگو رو بزرگ‌وکوچک یا جابه‌جا کن.\n\n📌 دکمه‌ی «باز کردن برنامه» همیشه می‌مونه.\n🌐 برای هر زبان جدا و یکی برای هر ۵ مسیر.\n👁 «پیش‌نمایش» صفحه رو با اطلاعات نمونه باز می‌کنه.\n✏️ برای دیدن زنده‌ی تغییرها و ویرایش متن‌ها، «افزودن سرویس به برنامه ← ویرایش زنده‌ی صفحه» توی وب‌پنل هست.",
@@ -30,28 +21,8 @@ return array (
     'saThemeSaved' => '✅ تم {theme} برای زبان {lang} فعال شد.',
     'saLookSaved' => '✅ طرح {look} برای زبان {lang} فعال شد.',
     'saLookCaption' => "🖼 <b>طرح صفحه‌ی باز کردن برنامه</b> — {lang}\n\nصفحه‌ای که با زدن یه برنامه از لیست «📲 افزودن به برنامه» باز می‌شه دو طرح داره. فونت، متن‌ها و انیمیشنش یکیه و فقط تم فرق می‌کنه:\n✨ <b>A — شیشه‌ای</b>: کارت شفاف روی زمینه‌ی رنگیِ برنامه\n⚪ <b>B — مینیمال</b>: زمینه‌ی ساده، دکمه‌ی گرد و دانلود به شکل ردیف\n\n🌓 <b>تم</b>: «مطابق دستگاه» (پیش‌فرض) صفحه رو با تیره/روشنِ مرورگر یا موبایل مشتری هماهنگ می‌کنه؛ «تیره» یا «روشن» همیشه همون رو نشون می‌ده.\n\n🌐 طرح و تم برای هر زبان جدا انتخاب می‌شن؛ الان داری تب <b>{lang}</b> رو عوض می‌کنی.\n👁 «پیش‌نمایش» همون صفحه رو با اطلاعات نمونه باز می‌کنه و چیزی رو باز نمی‌کنه.\n\n✅ طرح فعال: {current}\n✅ تم فعال: {theme}",
-    'groupTopupLabel' => '💰 پیام‌ها و ظاهر افزایش موجودی',
-    'groupTopupDiscLabel' => '🎁 پیام‌های تخفیف',
-    'groupAccountLabel' => '👤 پیام و دکمه‌های حساب کاربری',
-    'groupMiscLabel' => '☎️ پشتیبانی، کد هدیه و پیام‌های دیگر',
-    'groupMsMoreLabel' => '♻️ تمدید، حجم اضافه، انتقال، لوکیشن و ...',
-    'groupHelpLabel' => '📚 پیام و دکمه‌های آموزش',
-    'groupVerifyLabel' => "📞 پیام و دکمه‌های احراز شماره و قوانین",
-    'groupWheelLabel' => "🎲 پیام‌های گردونه شانس",
-    'groupReferralLabel' => "🎁 پیام و دکمه‌های زیرمجموعه‌گیری",
-    'groupUserMgmtCaption' => "🎨 <b>پیام‌ها و دکمه‌های مدیریت کاربر</b> — {lang}\n\n🌐 الان داری تب <b>{lang}</b> رو تنظیم می‌کنی: هر تغییری اینجا فقط به کاربرایی می‌رسه که زبان رباتشون {lang} هست. برای زبان دیگه، تبش رو از بالا بزن.\n\n📩 <b>پیام‌ها</b>: روی هر پیام بزن تا متن و استیکرش رو عوض کنی.\n🔘 <b>دکمه‌ها</b> (پایین لیست، همون‌طور که کاربر می‌بینه): روی هر دکمه بزن تا اسم، ایموجی، رنگ یا استیکر لمسش رو عوض کنی.\n\n🔵 آبی = دست‌نخورده · 🟢 سبز = تغییر داده شده\n✏️ متن عوض شده · 🖼 استیکر داره · 🔘 دکمه‌ش عوض شده",
-    'groupVerifyCaption' => "📞 <b>احراز شماره و قوانین</b>\n\nکدوم مورد رو می‌خوای تنظیم کنی؟\n\n📌 کد کشور مجاز برای هر زبان از «🌐 وضعیت قابلیت‌ها (هر زبان)» تنظیم می‌شه، نه اینجا. اینجا فقط متن‌ها و دکمه‌هاست.\n\nزبان فعلی: <b>{lang}</b>",
-    'groupWheelCaption' => "🎲 <b>پیام‌های گردونه شانس</b>\n\nکدوم مورد رو می‌خوای تنظیم کنی؟\n\n📌 مبلغ برد از «🌐 وضعیت قابلیت‌ها (هر زبان)» ← ⚙️ تنظیمات گردونه تنظیم می‌شه.\n\nزبان فعلی: <b>{lang}</b>",
-    'groupReferralCaption' => "🎁 <b>پیام و دکمه‌های زیرمجموعه‌گیری</b>\n\nکدوم مورد رو می‌خوای تنظیم کنی؟\n\n📌 روشن/خاموش دو طرح، درصد پورسانت، مبلغ هدیه، بنر و کانفیگ رایگان از «🌐 وضعیت قابلیت‌ها (هر زبان)» ← ⚙️ کنار «🎁زیرمجموعه» (👥 طرح‌های زیرمجموعه‌گیری) تنظیم می‌شن.\n\nزبان فعلی: <b>{lang}</b>",
-    'groupPaygLabel' => '⏱ پیام و دکمه‌های اکانت ساعتی',
-    'groupPaygCaption' => "⏱ <b>پیام و دکمه‌های اکانت ساعتی</b>\n\nهر بخش رو بزن تا پیام‌ها و دکمه‌هاش باز بشه. بخشی که چیزی توش عوض کردی سبزه.\n\n⚙️ روشن/خاموش، لوکیشن‌ها، قیمت‌ها و قانون‌ها توی «⚙️ تنظیمات اکانت ساعتی» هستن (پایین همین صفحه).\n\nزبان فعلی: <b>{lang}</b>",
-    // 🛍's sections (bt_myservices_plan()), as headings on the web panel
+    // 📲's sections, as headings on the web panel's page for it (panel/subapps.php)
     'msSections' => array (
-      'myservices_list' => '1️⃣ لیست سرویس‌ها',
-      'myservices_screen' => '2️⃣ صفحه‌ی هر سرویس',
-      'myservices_screenBtns' => 'دکمه‌های همین صفحه (💊 تمدید، 💡 روشن/خاموش، ...) توی «🔘 دکمه‌های وضعیت سرویس» تنظیم می‌شن',
-      'myservices_actions' => '3️⃣ صفحه‌هایی که دکمه‌ها باز می‌کنن',
-      'myservices_errors' => '⚠️ خطاها و پاپ‌آپ‌ها',
       'subapps_entry' => '🌐 / 📲 دکمه‌های زیر هر سرویس',
       'subapps_list' => '📲 لیست برنامه‌ها',
       'subapps_page' => '🌐 صفحه‌ی باز کردن برنامه',
@@ -60,19 +31,6 @@ return array (
       'subapps_stores' => '⬇️ دانلود و فروشگاه‌ها',
       'subapps_errors' => '⚠️ خطاها و پاپ‌آپ‌ها',
     ),
-    // ⏱'s screen is only an index: each of these opens one sub-screen, whose
-    // items are the bottext items with that 'group'
-    'paygSubs' => array (
-      'paygbuy' => array ('label' => '🛒 مراحل خرید', 'caption' => "🛒 <b>اکانت ساعتی — مراحل خرید</b>\n\nچیزهایی که مشتری از «🔐 خرید اشتراک» تا لحظه‌ی ساختن می‌بینه، به همین ترتیب: انتخاب «معمولی یا ساعتی»، انتخاب لوکیشن، صفحه‌ی تعرفه و دکمه‌ی ساختن.\n\n🔙 دکمه‌ی «بازگشت» همه‌ی صفحه‌های اکانت ساعتی همینه.\n\n✍️ دکمه‌های 🔴 / 🟢 زیر سؤال نام کاربری مال خود اکانت ساعتی‌ان (جدا از خرید معمولی)؛ از «✍️ سؤال نام کاربری و دکمه‌هاش» همین‌جا عوض می‌شن.\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygfail' => array ('label' => '⛔️ وقتی ساخته نمی‌شه', 'caption' => "⛔️ <b>اکانت ساعتی — وقتی ساخته نمی‌شه</b>\n\nپیام‌هایی که به‌جای ساختن سرویس میان: خاموش بودن، نبودن لوکیشن، کم بودن موجودی، رسیدن به سقف تعداد، پر بودن لوکیشن و خطای ساخت.\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygsvc' => array ('label' => '📊 صفحه‌ی سرویس', 'caption' => "📊 <b>اکانت ساعتی — صفحه‌ی سرویس</b>\n\nصفحه‌ای که مشتری توی «🛍 سرویس‌های من» با زدن اکانت ساعتی‌ش می‌بینه: خود صفحه، وضعیت‌ها، اسم‌ها، دکمه‌ها و پاپ‌آپ‌ها.\n\n✅ همین صفحه، لحظه‌ی ساخته شدن هم برای مشتری فرستاده می‌شه (به‌جای پیام تحویل).\n\n🔴 دکمه‌ی «⏱ اشتراک ساعتی» همونیه که توی لیست «🛍 سرویس‌های من» بالای همه میاد؛ اسم، رنگ و ایموجیش همین‌جا عوض می‌شه.\n\n🌐 / 📲 بالای همین صفحه (ورود به سابسکریپشن و افزودن به برنامه) و لیست برنامه‌هاش، آخر همین‌جان - جدا از خرید، تست و هدیه.\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygrate' => array ('label' => '💵 خط‌های تعرفه، تخمین و زمان', 'caption' => "💵 <b>اکانت ساعتی — خط‌های تعرفه، تخمین و زمان</b>\n\nتیکه‌هایی که خودشون پیام نیستن و توی صفحه‌ی تعرفه، پیام تحویل، صفحه‌ی سرویس و اعلان‌ها جاگذاری می‌شن: خط‌های قیمت، خط شروع حساب، خط «حدوداً چقدر دیگه» و کلمه‌هایی مثل «روز» و «ساعت».\n\n📌 «برای ۱» و «برای بیشتر از ۱» توی فارسی یکی‌ان؛ برای زبانی مثل انگلیسی فرق دارن (day / days).\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygdel' => array ('label' => '🗑 حذف', 'caption' => "🗑 <b>اکانت ساعتی — حذف</b>\n\nوقتی مشتری خودش اکانت ساعتی‌ش رو حذف می‌کنه. کدوم سؤال بیاد (از پنل پاک بشه یا غیرفعال بمونه) به «🗑 حذف توسط کاربر» توی ⚙️ تنظیمات بستگی داره.\n\nدکمه‌ی «❌ نه، برگرد» با بخش «⏩ تبدیل به ماهانه» مشترکه.\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygconv' => array ('label' => '⏩ تبدیل به ماهانه', 'caption' => "⏩ <b>اکانت ساعتی — تبدیل به ماهانه</b>\n\nوقتی مشتری اکانت ساعتی رو به یه بسته‌ی ماهانه تبدیل می‌کنه: انتخاب بسته، سؤال «مطمئنی؟» و پیام‌های بعدش.\n\nدکمه‌ی «❌ نه، برگرد» توی بخش «🗑 حذف» هست.\n\nزبان فعلی: <b>{lang}</b>"),
-      'paygnotify' => array ('label' => '🔔 اعلان‌های موجودی', 'caption' => "🔔 <b>اکانت ساعتی — اعلان‌های موجودی</b>\n\nپیام‌هایی که خود ربات می‌فرسته: کم شدن موجودی، قطع شدن، یادآوری قبل از حذف، وصل شدن دوباره بعد از شارژ و حذف شدن. دکمه‌ی «افزایش موجودی» زیر این پیام‌ها میاد.\n\nزبان فعلی: <b>{lang}</b>"),
-    ),
-    'btnSettingsLabel' => '🔘 تنظیمات دکمه‌های منوی اصلی',
-    'langSwitchLabel' => '🌐 تنظیمات تغییر زبان',
     'langPickerCaption' => '═══════════════════════
        🌍 WELCOME
 ═══════════════════════
@@ -81,138 +39,35 @@ return array (
 
 ━━━━━━━━━━━━━━━━━━━━━━━
 👇 Tap to continue:',
-    'groupServicesCaption' => '🛍 <b>پیام‌ها و ظاهر سرویس‌های من</b>
-
-به ترتیب همون مسیری که مشتری می‌ره چیده شده:
-1️⃣ لیست سرویس‌ها - پیامی که با زدن «🛍 سرویس‌های من» میاد
-2️⃣ صفحه‌ی هر سرویس - کپشنش و دکمه‌هاش
-3️⃣ صفحه‌هایی که هر دکمه باز می‌کنه - به همون ترتیب دکمه‌ها
-⚠️ خطاها و پاپ‌آپ‌ها
-
-✅ رنگ سبز یعنی اون مورد از قبل تغییر کرده.',
-    'groupSubappsCaption' => '📲 <b>افزودن سرویس به برنامه</b> — {lang}
-
-🌐 الان داری تب <b>{lang}</b> رو ویرایش می‌کنی؛ هر زبان تنظیمات خودش رو داره.
-
-📌 این بخش برای ۵ جا یکیه: پیام بعد از خرید، اکانت تست، هدیه‌ی دعوت، اشتراک ساعتی و «🛍 سرویس‌های من». هرچی اینجا عوض کنی همه‌ی اون ۵ جا عوض می‌شن.
-
-🔘 دکمه‌های «🌐 سابسکریپشن» و «📲 افزودن به برنامه»
-📲 لیست برنامه‌ها و دکمه‌هاش
-🌐 صفحه‌ی وبی که با زدن یه برنامه باز می‌شه
-⬇️ دکمه‌ی دانلود و لینک فروشگاه‌ها
-⚠️ خطاها و پاپ‌آپ‌ها
-
-✅ رنگ سبز یعنی اون مورد از قبل تغییر کرده.',
-    'groupBuyflowCaption' => '🛒 <b>پیام‌ها و ظاهر مراحل خرید</b>
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📌 محصول دو تا کپشن داره: یکی برای وقتی «دسته بندی» روشنه، یکی برای وقتی خاموشه. بسته به تنظیمات فروشگاه، فقط یکیشون فعاله.
-
-📌 تأیید خرید دو کپشن داره: یکی برای خرید عادی و یکی برای خرید عمده؛ دکمه‌های تایید/انصرافش بین هر دو مشترکه.
-
-📌 ظاهر (رنگ، ترتیب و ایموجی) دکمه‌های پنل، دسته‌بندی و محصول هم همینجاست، زیر یک تیتر جدا - نه متن پیام‌ها.
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
-    'groupTopupCaption' => '💰 <b>پیام‌ها و ظاهر افزایش موجودی</b>
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📌 این‌ها مال مسیر «💰 افزایش موجودی» هستن - از لحظه‌ای که کاربر مبلغ رو می‌زنه تا وقتی کیف پولش شارژ می‌شه.
-
-📌 سه ردیف آخر متن پیام نیستن: کپشن و دکمه‌های درگاه‌ها، پیام‌های تخفیف، و ظاهر (رنگ، ترتیب، ایموجی و نام) دکمه‌های درگاه.
-
-📌 پیام‌های مربوط به خرید سرویس اینجا نیستن؛ اون‌ها توی 🛒 پیام‌ها و ظاهر مراحل خرید مدیریت می‌شن.
-
-<blockquote>💡 خودِ بسته‌های شارژ (مبلغ‌ها، حداقل و حداکثر مبلغ دلخواه، و چیدمان دکمه‌ها) اینجا نیست - از این مسیر تنظیم می‌شه:
-
-🏬 تنظیمات فروشگاه ← 🏦 بسته‌های شارژ ← 💳 کارت به کارت</blockquote>
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
-    'groupTopupDiscCaption' => '🎁 <b>پیام‌های تخفیف</b>
-
-کدوم پیام رو می‌خوای تنظیم کنی؟
-
-📌 این‌ها همه‌ی متن‌هایی هستن که کاربر موقع تخفیف شارژ کیف پول می‌بینه - از صفحه‌ی وارد کردن کد تا جمله‌ای که مقدار تخفیف رو اعلام می‌کنه.
-
-<blockquote>💡 این متن‌ها بین <b>همه‌ی درگاه‌ها</b> مشترکن - هر تغییری اینجا بدی، روی همه‌ی درگاه‌ها اعمال می‌شه.
-
-خودِ تخفیف (درصد، مبلغ، مدت، سهمیه، و اینکه روی همه‌ی مبلغ‌ها اعمال بشه یا فقط روی بسته‌های آماده) برای هر درگاه و هر دسته جداست و از این مسیر تنظیم می‌شه:
-
-🏬 تنظیمات فروشگاه ← 🏦 بسته‌های شارژ ← 🎁 تخفیف شارژ</blockquote>
-
-✅ رنگ سبز دکمه یعنی متن اون از قبل ست شده.',
-    'groupCvolCaption' => '🧩 <b>حجم دلخواه</b> — {lang}
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📱 <b>صفحه‌ی ساخت</b>: کپشن، دکمه‌ها (ادامه، وارد کردن عدد، بازگشت، ...) و استیکرش.
-♻️ <b>صفحه‌ی تمدید</b>: همون صفحه، وقتی سرویسی که با حجم دلخواه خریده شده تمدید می‌شه.
-🧱 <b>تکه‌های متن</b>: خط‌های کوچیک توی کپشن (تخفیف، کمبود موجودی، واحدها، ...) و پاپ‌آپ‌ها.
-
-⚙️ قیمت‌ها، گام‌ها (−/+)، حالت انتخاب و فیلترها از «تنظیمات خود قابلیت» پایین تنظیم می‌شن.
-
-✅ رنگ سبز دکمه یعنی اون مورد از قبل تغییر کرده.',
-    'groupCvolPiecesCaption' => '🧱 <b>تکه‌های متن حجم دلخواه</b> — {lang}
-
-خط‌های کوچیکی که توی کپشن صفحه‌ی حجم دلخواه میان و پاپ‌آپ‌هاش. هر کدوم متن و ایموجی پریمیوم خودش رو داره؛ جای عددها با <code>{n}</code> و ... پر می‌شه، پس وقتی عوضشون می‌کنی همین علامت‌ها رو نگه دار.
-
-✅ رنگ سبز دکمه یعنی اون مورد از قبل تغییر کرده.',
-    'groupMsMoreCaption' => '🛍 <b>پیام‌های کارهای روی سرویس</b>
-
-کدوم بخش رو می‌خوای تنظیم کنی؟
-
-📌 پیام‌هایی که بعد از زدن دکمه‌های صفحه‌ی سرویس به مشتری می‌رسه: تمدید، حجم و زمان اضافه، تغییر لینک، انتقال، تغییر لوکیشن، یادداشت، حذف سرویس، روشن/خاموش، گزارش اختلال و جستجوی سرویس. هر بخش صفحه‌ی خودش رو داره؛ عدد کنار هر بخش تعداد پیام‌هاشه.
-
-✅ رنگ سبز یعنی توی اون بخش چیزی از قبل ست شده.',
-    'groupMsMoreSectionCaption' => '♻️ <b>{section}</b>
-
-<blockquote>{about}</blockquote>
-
-کدوم پیام رو می‌خوای تنظیم کنی؟ متن، استیکر و ایموجی پریمیوم هر کدوم برای هر زبان جداست.
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
-    'groupMiscCaption' => '☎️ <b>پشتیبانی، کد هدیه و پیام‌های دیگر</b>
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📌 پیام‌های بخش پشتیبانی، کد هدیه، درخواست نمایندگی، دانلود برنامه، عضویت کانال و بلاک، و پیام‌های خطای عمومی ربات. متن، استیکر و ایموجی پریمیوم هر کدوم برای هر زبان جداست.
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
-    'groupAccountCaption' => '👤 <b>حساب کاربری</b>
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📌 این همون صفحه‌ایه که کاربر با زدن دکمه‌ی «👤 حساب کاربری» می‌بینه - نام کاربری، آیدی، تعداد سرویس و موجودیش.
-
-📌 دکمه‌ی ❌ بستنِ همین صفحه هم اینجاست: متن و رنگش جدا از بقیه‌ی بخش‌هاست، پس هرچی اینجا بذاری فقط روی همین صفحه اثر داره.
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
-    'groupHelpCaption' => '📚 <b>پیام و دکمه‌های آموزش</b>
-
-کدوم مورد رو می‌خوای تنظیم کنی؟
-
-📌 بخش آموزش دو تا صفحه داره: اول لیست دسته‌بندی‌ها (اگه دسته‌بندی آموزش روشن باشه)، بعد لیست خود آموزش‌ها. هرکدوم کپشن جدا خودشو داره.
-
-📌 خودِ آموزش‌ها (اضافه‌کردن، ویرایش، حذف) اینجا نیستن - از دکمه‌ی 📚 آموزش توی پنل ادمین مدیریت می‌شن. اینجا فقط متن و ظاهرشونه.
-
-<blockquote>💡 دو دکمه‌ی پایین (زیر تیتر 🎨) همون صفحه‌های تنظیم ظاهرن که از مسیر 📚 آموزش ← 🎨 نمایش هم باز می‌شن؛ برای همین دکمه‌ی بازگشتشون به منوی آموزش برمی‌گرده، نه به اینجا.</blockquote>
-
-✅ رنگ سبز دکمه یعنی متن یا استیکر اون از قبل ست شده.',
     'backToListLabel' => '🔙 برگشت به لیست',
-    'resetAllDone' => '🔁 همه متن‌ها، استیکرها و ری‌اکشن‌های این بخش (توی همه زبون‌ها) به حالت پیش‌فرض ربات برگشتن.',
-    'home_text' => '🎨 <b>شخصی‌سازی پیام‌های ربات</b>
-
-متنی که می‌خواهی تغییر دهی را انتخاب کن.
-
-⬜️ دکمه‌های سفید فقط تیتر بخش‌ان (کاربردشون از هم جداست)؛ خودشون قابل لمس نیستن، فقط با یه پیام کوتاه توضیح می‌دن اون بخش چیه.
-
-🟢 دکمه سبز یعنی این مورد سفارشی شده:
-✏️ متنش عوض شده   ❤️ ری‌اکشن دارد   🖼 استیکر دارد   🔘 دکمه‌هایش عوض شده
-
-📌 این‌ها فقط پیام‌های داخل مراحل مختلفن؛ برای استیکر و ظاهر لحظه‌ی لمس دکمه‌های منوی اصلی، از 🔘 تنظیمات دکمه‌های منوی اصلی همین پایین استفاده کن.
-
-زبان فعلی: <b>{lang}</b>',
+    // 🎨's pages (bt_map.php): the front page, a page, 🔎, ✏️ and 🔁
+    'menu' => [
+        'home' => "🎨 <b>شخصی‌سازی پیام‌های ربات</b> — {lang}\n\nهر دکمه یه بخش از رباته، همون‌طور که مشتری می‌بینه. بخش رو باز کن، بعد صفحه‌ش رو، بعد متن یا دکمه‌ای که می‌خوای عوض کنی.\n\n🔎 نمی‌دونی کجاست؟ یه تیکه از متنش رو جستجو کن.\n🟢 سبز یعنی اون‌جا چیزی رو عوض کردی.\n\n📌 تغییر هر زبان فقط به مشتری‌های همون زبان می‌رسه.",
+        'findBtn' => "🔎 جستجوی متن یا دکمه",
+        'changedBtn' => "✏️ چیزهایی که عوض کردی",
+        'homeBtn' => "🏠 صفحه‌ی اول شخصی‌سازی",
+        'backBtn' => "🔙 بازگشت به منوی قبل",
+        'cancelBtn' => "❌ انصراف",
+        'pageAbout' => "به همون ترتیبی که مشتری می‌بینه چیده شده. هر کدوم رو می‌خوای عوض کنی بزن.",
+        'errAbout' => "پیام‌هایی که فقط وقتی کاری نشه یا مشکلی باشه به مشتری می‌رسه.",
+        'nowLabel' => "👁 <b>الان مشتری این‌ها رو می‌بینه:</b>",
+        'legend' => "🟢 سبز = عوض شده  (✏️ متن · 🖼 استیکر · ❤️ ری‌اکشن · 🔘 دکمه)",
+        'resetBtn' => "🔁 ریست این صفحه به پیش‌فرض",
+        'resetAsk' => "🔁 <b>ریست به پیش‌فرض</b>\n📍 {path} — {lang}\n\nاین {n} مورد به حالت اول ربات برمی‌گرده (متن، استیکر، ری‌اکشن و دکمه‌هاشون):\n<blockquote>{list}</blockquote>\n⚠️ برگشت نداره. مطمئنی؟",
+        'more' => "و {n} تای دیگه",
+        'resetYes' => "🔁 آره، ریست کن",
+        'resetNo' => "🔙 نه، برگرد",
+        'resetDone' => "✅ این صفحه به پیش‌فرض برگشت.",
+        'findAsk' => "🔎 <b>جستجوی متن یا دکمه</b> — {lang}\n\nیه تیکه از متنی که توی ربات دیدی رو بفرست، یا کل پیام رو کپی کن. اسم دکمه هم می‌شه.\n\n<blockquote>💡 مثال: «موجودی کافی نیست»\n💡 اسم دکمه‌های منوی اصلی رو بدون ایموجی بنویس؛ مثلاً «سرویس های من».</blockquote>",
+        'findTitle' => "🔎 <b>{n} مورد برای «{q}»</b> — {lang}{page}\n\nهر کدوم رو بزنی، صفحه‌ی ویرایشش باز می‌شه.",
+        'findNone' => "🔎 برای «{q}» توی {lang} چیزی پیدا نشد.\n\n💡 یه تیکه‌ی کوتاه‌تر از متن رو امتحان کن، یا اگه متن به زبان دیگه‌ست، اول تب همون زبان رو باز کن.",
+        'findAgainBtn' => "🔎 یه جستجوی دیگه",
+        'changedTitle' => "✏️ <b>چیزهایی که عوض کردی</b> — {lang}{page}\n\n{n} مورد با پیش‌فرض ربات فرق داره. هر کدوم رو بزنی، صفحه‌ی ویرایشش باز می‌شه.",
+        'changedNone' => "✏️ توی {lang} هنوز چیزی رو عوض نکردی؛ همه‌چیز روی پیش‌فرض رباته.",
+        'pageOf' => "  ·  صفحه {p} از {all}",
+        'prevBtn' => "➡️ قبلی",
+        'nextBtn' => "بعدی ⬅️",
+    ],
     'btn_close' => '❌ بستن',
     // one per section, so a shop can word each ❌ بستن for the screen it sits
     // on; they all start as the shared label above
@@ -221,7 +76,6 @@ return array (
     'btnCloseAccount' => '❌ بستن',
     'btnCloseTest' => '❌ بستن',
     'btnCloseHelp' => '❌ بستن',
-    'reset_hint' => '♻️ برای بازگردانی این متن به حالت پیش‌فرض، عدد <b>0</b> را ارسال کن.',
     'msg_reset_done' => '✅ این متن به حالت پیش‌فرض بازگردانده شد.',
     'msg_session' => '⛔️ نشست منقضی شده. دوباره وارد شوید.',
     'msg_empty' => '⛔️ متن خالی است. دوباره ارسال کنید یا «بستن» را بزنید.',
@@ -472,13 +326,13 @@ return array (
         'section' => 'myservices_panelerror',
       ),
       array (
-        'label' => '⏳ Alert «هنوز به سرویس وصل نشدی» (روشن/خاموش)',
+        'label' => '⏳ پاپ‌آپ «هنوز به سرویس وصل نشدی»',
         'key' => 'users.status.notConnectedCannotChangeStatus',
         'group' => 'myservices',
         'section' => 'myservices_usagereport',
       ),
       array (
-        'label' => '📊 Alert «این پنل گزارش مصرف ندارد»',
+        'label' => '📊 پاپ‌آپ «این سرویس گزارش مصرف نداره»',
         'key' => 'users.status.svcUsageUnavailable',
         'group' => 'myservices',
         'section' => 'myservices_usagereport',
@@ -549,13 +403,13 @@ return array (
         'section' => 'myservices_configbuy',
       ),
       array (
-        'label' => '♻️ پیام Alert کانفیگی که دیگه نیست',
+        'label' => '♻️ پاپ‌آپ «این کانفیگ دیگه نیست»',
         'key' => 'users.status.configGone',
         'group' => 'myservices',
         'section' => 'myservices_configbuy',
       ),
       array (
-        'label' => '♻️ پیام Alert بروزرسانی اطلاعات',
+        'label' => '♻️ پاپ‌آپ «اطلاعات بروز شد»',
         'key' => 'keyboard.infoRefreshed',
         'group' => 'myservices',
         'section' => 'myservices_refresh',
@@ -1275,9 +1129,9 @@ return array (
       'affvf_4' => array ('label' => '⚠️ پیام «هنوز عضو نشدی» (پاپ‌آپ)', 'key' => 'users.affiliates.verifyNotYet', 'group' => 'referral'),
       'affrw_1' => array ('label' => '🎁 پیام کانفیگ رایگان (زیر صفحه‌ی زیرمجموعه‌گیری)', 'key' => 'users.affiliates.rewardInfo', 'group' => 'referral', 'section' => 'referral_reward'),
       'affrw_2' => array ('label' => '☑️ خط وضعیت: تحویل خودکار', 'key' => 'users.affiliates.rewardStatusAuto', 'group' => 'referral'),
-      'affrw_3' => array ('label' => '☑️ خط وضعیت: با تایید ادمین', 'key' => 'users.affiliates.rewardStatusAdmin', 'group' => 'referral'),
+      'affrw_3' => array ('label' => '☑️ خط وضعیت: «بعد از تایید آماده می‌شه»', 'key' => 'users.affiliates.rewardStatusAdmin', 'group' => 'referral'),
       'affrw_4' => array ('label' => '⏳ خط وضعیت: منتظر تایید', 'key' => 'users.affiliates.rewardStatusPending', 'group' => 'referral'),
-      'affrw_6' => array ('label' => '📨 اعلان ارسال درخواست برای ادمین', 'key' => 'users.affiliates.rewardSentToAdmin', 'group' => 'referral'),
+      'affrw_6' => array ('label' => '📨 درخواست کانفیگت ثبت شد', 'key' => 'users.affiliates.rewardSentToAdmin', 'group' => 'referral'),
       'affrw_7' => array ('label' => '🎉 اعلان ساخته شدن کانفیگ رایگان', 'key' => 'users.affiliates.rewardGiven', 'group' => 'referral'),
       'affrw_25' => array ('label' => '🔒 پیام «سقف کانفیگ رایگانت پر شده» (وقتی به سقف 🔁 چند بار رسیده و 👥 رو می‌زنه)', 'key' => 'users.affiliates.rewardLimitReached', 'group' => 'referral'),
       'affrw_26' => array ('label' => '⛔️ پیام «کانفیگ رایگان برات بسته شده» (🎁، کاربر مسدودشده)', 'key' => 'users.affiliates.rewardBlocked', 'group' => 'referral'),
@@ -1378,34 +1232,34 @@ return array (
       'payg_66' => array ('label' => '⏰ «تا ... دیگه حذف می‌شه»', 'key' => 'users.payg.deleteSoon', 'group' => 'paygnotify'),
       'payg_67' => array ('label' => '✅ «شارژ شد، دوباره وصل شد»', 'key' => 'users.payg.resumed', 'group' => 'paygnotify'),
       'payg_68' => array ('label' => '🗑 «حذف شد، چون شارژ نشد»', 'key' => 'users.payg.deletedGrace', 'group' => 'paygnotify'),
-      'payg_69' => array ('label' => '🗑 «مدیر حذفش کرد»', 'key' => 'users.payg.deletedAdmin', 'group' => 'paygnotify'),
+      'payg_69' => array ('label' => '🗑 سرویست از طرف مدیریت حذف شد', 'key' => 'users.payg.deletedAdmin', 'group' => 'paygnotify'),
       'payg_70' => array ('label' => 'دکمه‌ی افزایش موجودی', 'key' => 'users.payg.btnTopup', 'group' => 'paygnotify', 'live' => true),
       // ---- 👤 مدیریت کاربر ----
       'um_1' => array ('label' => '🎁 هدیه‌ی شارژ همگانی', 'key' => 'users.Balance.giftFromManagement', 'group' => 'usermgmt', 'section' => 'um_balance'),
-      'um_2' => array ('label' => '➕ افزایش موجودی توسط ادمین', 'key' => 'users.Balance.addedNotice', 'group' => 'usermgmt', 'section' => 'um_balance'),
-      'um_3' => array ('label' => '➖ کسر موجودی توسط ادمین', 'key' => 'users.Balance.deductedNotice2', 'group' => 'usermgmt', 'section' => 'um_balance'),
-      'um_4' => array ('label' => '➖ کسر موجودی (از دکمه‌ی ⬇️ کم کردن موجودی)', 'key' => 'users.Balance.deductedNotice', 'group' => 'usermgmt', 'section' => 'um_balance'),
-      'um_5' => array ('label' => '➕ ثبت دستی پرداخت (از گزارش پرداخت)', 'key' => 'users.Balance.addedNotice3', 'group' => 'usermgmt', 'section' => 'um_balance'),
-      'um_6' => array ('label' => '↩️ بازگشت مبلغ بعد از حذف سرویس توسط ادمین', 'key' => 'users.Balance.addedNotice2', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_7' => array ('label' => '✅ تایید درخواست حذف سرویس', 'key' => 'users.status.deleteRequestApproved', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_8' => array ('label' => '↩️ بازگشت خودکار مبلغ باقی‌مانده', 'key' => 'users.Balance.addedNotice4', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_9' => array ('label' => '✅ تایید درخواست حذف (مبلغ دلخواه)', 'key' => 'users.status.deleteRequestApproved2', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_10' => array ('label' => '↩️ بازگشت مبلغ دلخواه', 'key' => 'users.Balance.addedNotice5', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_11' => array ('label' => '❌ رد درخواست حذف سرویس', 'key' => 'users.status.deleteRequestRejected', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_sg1' => array ('label' => '🔗 اعلان واگذاری سرویس پنل', 'key' => 'users.status.assignedNotice', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_sg2' => array ('label' => '🏷 اسم سرویس واگذارشده (توی «سرویس‌های من»)', 'key' => 'users.status.assignedServiceName', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_2' => array ('label' => '💎 موجودیت زیاد شد (شارژ از طرف مدیریت)', 'key' => 'users.Balance.addedNotice', 'group' => 'usermgmt', 'section' => 'um_balance'),
+      'um_3' => array ('label' => '➖ از موجودیت کم شد', 'key' => 'users.Balance.deductedNotice2', 'group' => 'usermgmt', 'section' => 'um_balance'),
+      'um_4' => array ('label' => '➖ از موجودیت کم شد (دکمه‌ی ⬇️)', 'key' => 'users.Balance.deductedNotice', 'group' => 'usermgmt', 'section' => 'um_balance'),
+      'um_5' => array ('label' => '💎 پرداختت ثبت شد و موجودیت زیاد شد', 'key' => 'users.Balance.addedNotice3', 'group' => 'usermgmt', 'section' => 'um_balance'),
+      'um_6' => array ('label' => '↩️ پول سرویس حذف‌شده برگشت', 'key' => 'users.Balance.addedNotice2', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_7' => array ('label' => '✅ با حذف سرویست موافقت شد', 'key' => 'users.status.deleteRequestApproved', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_8' => array ('label' => '↩️ پول باقی‌مونده‌ی سرویس برگشت', 'key' => 'users.Balance.addedNotice4', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_9' => array ('label' => '✅ با حذف سرویست موافقت شد (مبلغ دلخواه)', 'key' => 'users.status.deleteRequestApproved2', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_10' => array ('label' => '↩️ یه مبلغ به کیف پولت برگشت', 'key' => 'users.Balance.addedNotice5', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_11' => array ('label' => '❌ با حذف سرویست موافقت نشد', 'key' => 'users.status.deleteRequestRejected', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_sg1' => array ('label' => '🎁 یه سرویس به حسابت اضافه شد', 'key' => 'users.status.assignedNotice', 'group' => 'usermgmt', 'section' => 'um_orders'),
+      'um_sg2' => array ('label' => '🏷 اسم سرویسی که به حسابت اضافه شد', 'key' => 'users.status.assignedServiceName', 'group' => 'usermgmt', 'section' => 'um_orders'),
       'um_bg1' => array ('label' => '🎁 هدیه‌ی حجم گروهی', 'key' => 'users.status.bulkGiftVolume', 'group' => 'usermgmt', 'section' => 'um_orders'),
       'um_bg2' => array ('label' => '🎁 هدیه‌ی زمان گروهی', 'key' => 'users.status.bulkGiftTime', 'group' => 'usermgmt', 'section' => 'um_orders'),
-      'um_12' => array ('label' => '✅ احراز هویت توسط ادمین', 'key' => 'users.account.verifiedByAdmin', 'group' => 'usermgmt', 'section' => 'um_account'),
+      'um_12' => array ('label' => '✅ حسابت تایید شد', 'key' => 'users.account.verifiedByAdmin', 'group' => 'usermgmt', 'section' => 'um_account'),
       'um_13' => array ('label' => '🔓 رفع مسدودی', 'key' => 'users.block.unblockedNotice', 'group' => 'usermgmt', 'section' => 'um_account'),
       'um_14' => array ('label' => '💳 فعال شدن کارت به کارت', 'key' => 'users.Balance.cardEnabledNotice', 'group' => 'usermgmt', 'section' => 'um_account'),
       'um_15' => array ('label' => '🤝 تایید درخواست نمایندگی', 'key' => 'users.agent.requestApproved', 'group' => 'usermgmt', 'section' => 'um_account'),
       'um_16' => array ('label' => '🚫 رد درخواست نمایندگی', 'key' => 'users.agent.requestRejected', 'group' => 'usermgmt', 'section' => 'um_account'),
       'um_24' => array ('label' => '📣 پیام همگانی (قالب و استیکر)', 'key' => 'users.broadcast.message', 'group' => 'usermgmt', 'section' => 'um_messages'),
-      'um_17' => array ('label' => '✉️ پیام ادمین به یک کاربر (و دکمه‌ی پاسخ)', 'key' => 'users.support.messageFromAdminAlt', 'group' => 'usermgmt', 'section' => 'um_messages'),
-      'um_25' => array ('label' => '💬 جواب ادمین به پیام کاربر (و دکمه‌ی پاسخ)', 'key' => 'users.support.messageFromManagement', 'group' => 'usermgmt', 'section' => 'um_messages'),
-      'um_26' => array ('label' => '🖼 جواب ادمین با عکس (و دکمه‌ی پاسخ)', 'key' => 'users.support.messageFromManagement2', 'group' => 'usermgmt', 'section' => 'um_messages'),
-      'um_27' => array ('label' => '☎️ جواب پشتیبانی به تیکت (و دکمه‌ی پاسخ)', 'key' => 'users.support.messageFromAdmin', 'group' => 'usermgmt', 'section' => 'um_messages'),
+      'um_17' => array ('label' => '✉️ پیام مستقیم از طرف مدیریت', 'key' => 'users.support.messageFromAdminAlt', 'group' => 'usermgmt', 'section' => 'um_messages'),
+      'um_25' => array ('label' => '📩 جواب پیامی که فرستاده', 'key' => 'users.support.messageFromManagement', 'group' => 'usermgmt', 'section' => 'um_messages'),
+      'um_26' => array ('label' => '🖼 جواب با عکس', 'key' => 'users.support.messageFromManagement2', 'group' => 'usermgmt', 'section' => 'um_messages'),
+      'um_27' => array ('label' => '📩 جواب تیکت', 'key' => 'users.support.messageFromAdmin', 'group' => 'usermgmt', 'section' => 'um_messages'),
       'um_18' => array ('label' => '🛒 دکمه خرید (زیر پیام همگانی)', 'key' => 'bottext.bcBuyBtn', 'group' => 'usermgmt', 'section' => 'um_buttons'),
       'um_19' => array ('label' => '🏠 دکمه شروع (زیر پیام همگانی)', 'key' => 'bottext.bcStartBtn', 'group' => 'usermgmt', 'section' => 'um_buttons'),
       'um_20' => array ('label' => '🎁 دکمه اکانت تست (زیر پیام همگانی)', 'key' => 'bottext.bcTestBtn', 'group' => 'usermgmt', 'section' => 'um_buttons'),
@@ -1450,6 +1304,15 @@ return array (
       'cvol_atmin' => array ('label' => '🔔 پاپ‌آپ «کمتر از این نمی‌شه»', 'key' => 'users.cvol.atMin', 'group' => 'cvolpieces', 'section' => 'cvol_popups'),
       'cvol_expired' => array ('label' => '🔔 پاپ‌آپ صفحه‌ی قدیمی', 'key' => 'users.cvol.expired', 'group' => 'cvolpieces', 'section' => 'cvol_popups'),
       'cvol_unavail' => array ('label' => '🔔 پاپ‌آپ «در دسترس نیست»', 'key' => 'users.cvol.unavailable', 'group' => 'cvolpieces', 'section' => 'cvol_popups'),
+      // messages a customer gets that had no editor anywhere
+      'cx_c1' => array ('label' => '💬 جواب پیامی که ربات نمی‌شناسه', 'key' => 'users.unknownMsg'),
+      'cx_c2' => array ('label' => '❌ مقدار نامعتبر (خرید عمده)', 'key' => 'common.invalidInput'),
+      'cx_c3' => array ('label' => '❌ تعداد روز نامعتبر', 'key' => 'common.invalidTime'),
+      'cx_c4' => array ('label' => '❌ خطا موقع گرفتن اطلاعات سرویس', 'key' => 'users.status.error'),
+      'cx_c5' => array ('label' => '🔎 این نام کاربری پیدا نشد', 'key' => 'users.status.notUsernameGet'),
+      'cx_c6' => array ('label' => '❌ این کد دعوت قبول نیست', 'key' => 'users.affiliates.affiliatesidyou'),
+      'cx_c7' => array ('label' => '🎯 ۱ امتیاز گرفتی', 'key' => 'users.affiliates.pointsEarned1Alt'),
+      'cx_c8' => array ('label' => '🎯 ۲ امتیاز گرفتی', 'key' => 'users.affiliates.pointsEarned2Alt'),
       'cx_b10' => array ('label' => '❌ حجم نامعتبر (عدد اشتباه)', 'key' => 'common.invalidVolume', 'group' => 'msmore', 'section' => 'ms_extra'),
       'cx_b13' => array ('label' => '📌 خرید عمده: درخواست تعداد سرویس', 'key' => 'users.Major.title', 'group' => 'buyflow', 'section' => 'buy_bulk'),
       'cx_b14' => array ('label' => '❌ خرید عمده: موجودی کمتر از حداقل', 'key' => 'users.Major.minBalance', 'group' => 'buyflow', 'section' => 'buy_bulk'),
@@ -1580,7 +1443,7 @@ return array (
       'cx_m4' => array ('label' => '📌 درخواست متن پیام', 'key' => 'users.support.sendMessageText', 'group' => 'misc', 'section' => 'misc_support'),
       'cx_m5' => array ('label' => '✅ پیام به پشتیبانی فرستاده شد', 'key' => 'users.support.sentForReview', 'group' => 'misc', 'section' => 'misc_support'),
       'cx_m6' => array ('label' => '✅ پیام برای این درخواست فرستاده شد', 'key' => 'users.support.sentForRequestReview', 'group' => 'misc', 'section' => 'misc_support'),
-      'cx_m7' => array ('label' => '🚀 پیام به مدیریت فرستاده شد', 'key' => 'users.support.sendmessageadmin', 'group' => 'misc', 'section' => 'misc_support'),
+      'cx_m7' => array ('label' => '🚀 پیامت فرستاده شد', 'key' => 'users.support.sendmessageadmin', 'group' => 'misc', 'section' => 'misc_support'),
       'cx_m8' => array ('label' => '✅ پیام فرستاده شد', 'key' => 'users.support.sentSuccess', 'group' => 'misc', 'section' => 'misc_support'),
       // 📨 تیکت‌های من (tickets.php)
       'tk_1' => array ('label' => '📨 دکمهٔ «تیکت‌های من» (صفحهٔ پشتیبانی)', 'key' => 'users.support.tkMyBtn', 'group' => 'misc', 'section' => 'misc_support'),
@@ -1680,17 +1543,17 @@ return array (
       'cx_m25' => array ('label' => '❌ پاپ‌آپ «هنوز عضو کانال نشدی»', 'key' => 'users.channel.notconfirmed', 'group' => 'misc', 'section' => 'misc_access'),
       'cx_m26' => array ('label' => '🚫 پیام بلاک شدن کاربر', 'key' => 'users.block.descriptions', 'group' => 'misc', 'section' => 'misc_access'),
       'cx_m27' => array ('label' => '📌 بلاک شدن به خاطر اسپم', 'key' => 'users.spam.spamedMessage', 'group' => 'misc', 'section' => 'misc_access'),
-      'cx_m28' => array ('label' => '⚠️ حساب احراز هویت نشده', 'key' => 'users.account.notVerifiedNotice', 'group' => 'misc', 'section' => 'misc_access'),
-      'cx_m39' => array ('label' => '✅ حساب احراز هویت شد (با کد دعوت)', 'key' => 'hardcoded.accountVerifiedSuccess', 'group' => 'misc', 'section' => 'misc_access'),
+      'cx_m28' => array ('label' => '⚠️ حسابت هنوز تایید نشده', 'key' => 'users.account.notVerifiedNotice', 'group' => 'misc', 'section' => 'misc_access'),
+      'cx_m39' => array ('label' => '✅ حسابت تایید شد (با کد دعوت)', 'key' => 'hardcoded.accountVerifiedSuccess', 'group' => 'misc', 'section' => 'misc_access'),
       'cx_m29' => array ('label' => '🎁 برنده‌ی قرعه‌کشی', 'key' => 'hardcoded.lotteryWinnerNotice', 'group' => 'misc', 'section' => 'misc_access'),
       'cx_m30' => array ('label' => '❌ این قابلیت الان در دسترس نیست', 'key' => 'users.featureUnavailable', 'group' => 'misc', 'section' => 'misc_errors'),
-      'cx_m31' => array ('label' => '❌ این قابلیت الان در دسترس نیست (۲)', 'key' => 'users.featureUnavailable2', 'group' => 'misc', 'section' => 'misc_errors'),
+      'cx_m31' => array ('label' => '❌ این قابلیت الان در دسترس نیست (بقیه‌ی جاها)', 'key' => 'users.featureUnavailable2', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m32' => array ('label' => '📛 این بخش غیرفعاله', 'key' => 'users.sectionDisabled', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m33' => array ('label' => '❌ این دکمه غیرفعاله', 'key' => 'users.buttonDisabled', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m34' => array ('label' => '❌ این دکمه برای تو غیرفعاله', 'key' => 'users.buttonDisabledForYou', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m35' => array ('label' => '❌ خطا، مراحل از اول', 'key' => 'users.erroroccurred', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m36' => array ('label' => '❌ خطا، مراحل رو دوباره انجام بده', 'key' => 'users.genericRestart', 'group' => 'misc', 'section' => 'misc_errors'),
-      'cx_m37' => array ('label' => '❌ خطا، مراحل از اول (۲)', 'key' => 'users.genericRestart2', 'group' => 'misc', 'section' => 'misc_errors'),
+      'cx_m37' => array ('label' => '❌ خطا، مراحل رو از اول برو', 'key' => 'users.genericRestart2', 'group' => 'misc', 'section' => 'misc_errors'),
       'cx_m38' => array ('label' => '❌ خطا در دریافت اطلاعات', 'key' => 'users.infoFetchErrorRestart', 'group' => 'misc', 'section' => 'misc_errors'),
     ),
   ),  'language' =>
@@ -4114,7 +3977,7 @@ n2',
       'nullProduct' => '⭕️ محصولی یافت نشد برای رفع مشکل با پشتیبانی در ارتباط باشید',
       'premiumEmojiHint' => "
 
-💡 برای گذاشتن ایموجی (حتی پریمیوم) کنار اسم محصول، از «🎨 نمایش و ظاهر فروشگاه» توی «🎨 شخصی‌سازی پیام‌های ربات» استفاده کن — اینجا فقط خود اسمه.",
+💡 برای گذاشتن ایموجی (حتی پریمیوم) کنار اسم محصول، از «🎨 شخصی‌سازی پیام‌های ربات» ← «🛒 خرید اشتراک» ← «1️⃣ انتخاب پنل، دسته و محصول» استفاده کن — اینجا فقط خود اسمه.",
     ),
     'Protocol' => 
     array (
@@ -4144,9 +4007,9 @@ n2',
       'appAdd' => '➕ افزودن برنامه',
       'wheelTitle' => "🎲 <b>تنظیمات گردونه شانس</b> — {lang}\n\nمبلغ برد: <b>{price}</b>\n\nاین مبلغ فقط برای همین زبان اعمال می‌شه.",
       'wheelPriceBtn' => '💰 مبلغ برد: {price}',
-      'affTitle' => "👥 <b>طرح‌های زیرمجموعه‌گیری</b> — {lang}\n\n💼 زیرمجموعه‌گیری و هدیه خوش‌آمد: <b>{classic}</b>\n🎁 کانفیگ رایگان با دعوت: <b>{reward}</b>\n\nروی هر طرح بزن تا صفحه‌ی خودش باز بشه. هر طرح روشن/خاموش خودش رو داره (پیش‌فرض هر دو خاموش) و همه‌ی تنظیمات فقط برای زبان {lang}ه.\n📌 اگه هر دو خاموش باشن و کاربر دکمه‌ی زیرمجموعه‌گیری رو بزنه، پیام «هیچ طرحی فعال نیست» رو می‌گیره.\n🎨 متن پیام‌ها: 🎨 شخصی‌سازی پیام‌های ربات ← 🎁 پیام و دکمه‌های زیرمجموعه‌گیری.\n\n🎨 رنگ دکمه‌ها توی این صفحه‌ها:\n🟢 روشن · 🔴 خاموش (یا حذف) · 🔵 تنظیم یه مقدار · ⚪️ رفتن به صفحه‌ی دیگه یا برگشت",
+      'affTitle' => "👥 <b>طرح‌های زیرمجموعه‌گیری</b> — {lang}\n\n💼 زیرمجموعه‌گیری و هدیه خوش‌آمد: <b>{classic}</b>\n🎁 کانفیگ رایگان با دعوت: <b>{reward}</b>\n\nروی هر طرح بزن تا صفحه‌ی خودش باز بشه. هر طرح روشن/خاموش خودش رو داره (پیش‌فرض هر دو خاموش) و همه‌ی تنظیمات فقط برای زبان {lang}ه.\n📌 اگه هر دو خاموش باشن و کاربر دکمه‌ی زیرمجموعه‌گیری رو بزنه، پیام «هیچ طرحی فعال نیست» رو می‌گیره.\n🎨 متن پیام‌ها: 🎨 شخصی‌سازی پیام‌های ربات ← 🎁 زیرمجموعه‌گیری.\n\n🎨 رنگ دکمه‌ها توی این صفحه‌ها:\n🟢 روشن · 🔴 خاموش (یا حذف) · 🔵 تنظیم یه مقدار · ⚪️ رفتن به صفحه‌ی دیگه یا برگشت",
       'affcTitle' => "💼 <b>زیرمجموعه‌گیری و هدیه خوش‌آمد</b> — {lang}\nوضعیت: <b>{state}</b>\n\n📊 درصد پورسانت: <b>{percent}%</b>\n💵 پورسانت خرید: <b>{commission}</b> · 1️⃣ فقط اولین خرید: <b>{firstbuy}</b>\n🎁 مبلغ هدیه عضویت: <b>{gift}</b> · 🎉 هدیه عضویت: <b>{startgift}</b>\n🖼 بنر: {banner}\n🛡 راستی‌آزمایی دعوت‌ها: <b>{refv}</b>\n\n• 💵 پورسانت خرید: از هر خرید زیرمجموعه، این درصد به معرف می‌رسه (با «1️⃣ فقط اولین خرید»، فقط از خرید اولش).\n• 🎉 هدیه عضویت: کاربر دعوت‌شده با دکمه‌ی «دریافت هدیه» این مبلغ رو می‌گیره - نصفش برای خودش، نصفش برای معرف.\n• تا این طرح خاموشه، نه هدیه عضویت داده می‌شه نه پورسانت.\n• 👁 با «پیش‌نمایش پیام‌ها» می‌بینی کاربرها دقیقاً چی می‌گیرن.",
-      'affrTitle' => "🎁 <b>کانفیگ رایگان با دعوت</b> — {lang}\nوضعیت: <b>{state}</b>\n\nکاربری که <b>{need}</b> نفر رو با لینک خودش بیاره، یه کانفیگ <b>{volume} گیگ · {days} روزه</b> می‌گیره - هر کاربر تا <b>{max}</b> بار؛ بعد از هر بار، شمارنده‌ش از صفر شروع می‌شه.\n🖥 پنل: <b>{panel}</b> · 📨 تحویل: <b>{mode}</b>\n🚪 غیرفعال شدن با خروج از کانال: <b>{leave}</b>\n🛡 راستی‌آزمایی دعوت‌ها: <b>{refv}</b>\n\n• فقط کسایی حساب می‌شن که بعد از روشن کردنش عضو ربات شدن.\n• با تایید ادمین: درخواست با لیست دعوت‌شده‌ها برای ادمین‌ها میاد؛ اگه رد بشه، دعوت‌ها از صفر شمرده می‌شن. خودکار: همون لحظه ساخته می‌شه (اگه پنل خطا بده، برای تایید میاد).\n• 🚪 اگه روشن باشه و یکی از کسایی که کانفیگ به‌خاطرشون داده شده از کانال‌های 📯 راستی‌آزمایی همین طرح خارج بشه و تعداد کم بیاد، کانفیگ موقتاً غیرفعال می‌شه و به کاربر پیام می‌ره؛ با دعوت نفر جدید یا برگشتن طرف، خودکار دوباره روشن می‌شه. ربات باید توی اون کانال‌ها ادمین باشه.\n• 🔒 کسی که به سقف «🔁 چند بار» رسیده، با زدن «👥 زیرمجموعه‌گیری» پیام «سقف کانفیگ رایگانت پر شده» رو می‌گیره.\n• 🔄 «صفر کردن دعوت‌های یک کاربر»: با آیدی، دعوت‌ها و دفعه‌هایی که کانفیگ گرفته صفر می‌شه تا دوباره بتونه دعوت کنه و کانفیگ بگیره.\n• 🛡 ادمین بدون محدودیت (هر بار «👥 زیرمجموعه‌گیری» رو بزنه کانفیگ می‌گیره، بدون دعوت، تا سقف «🔁 چند بار»؛ به سقف که رسید خودش خاموش می‌شه): از 🎨 شخصی‌سازی ← «🛡 دسترسی و محدودیت‌های ادمین» - برای همه‌ی زبان‌ها یکیه.\n• 🧪 با «تست کانفیگ رایگان» می‌بینی کاربر و ادمین دقیقاً چه پیام‌هایی می‌گیرن.",
+      'affrTitle' => "🎁 <b>کانفیگ رایگان با دعوت</b> — {lang}\nوضعیت: <b>{state}</b>\n\nکاربری که <b>{need}</b> نفر رو با لینک خودش بیاره، یه کانفیگ <b>{volume} گیگ · {days} روزه</b> می‌گیره - هر کاربر تا <b>{max}</b> بار؛ بعد از هر بار، شمارنده‌ش از صفر شروع می‌شه.\n🖥 پنل: <b>{panel}</b> · 📨 تحویل: <b>{mode}</b>\n🚪 غیرفعال شدن با خروج از کانال: <b>{leave}</b>\n🛡 راستی‌آزمایی دعوت‌ها: <b>{refv}</b>\n\n• فقط کسایی حساب می‌شن که بعد از روشن کردنش عضو ربات شدن.\n• با تایید ادمین: درخواست با لیست دعوت‌شده‌ها برای ادمین‌ها میاد؛ اگه رد بشه، دعوت‌ها از صفر شمرده می‌شن. خودکار: همون لحظه ساخته می‌شه (اگه پنل خطا بده، برای تایید میاد).\n• 🚪 اگه روشن باشه و یکی از کسایی که کانفیگ به‌خاطرشون داده شده از کانال‌های 📯 راستی‌آزمایی همین طرح خارج بشه و تعداد کم بیاد، کانفیگ موقتاً غیرفعال می‌شه و به کاربر پیام می‌ره؛ با دعوت نفر جدید یا برگشتن طرف، خودکار دوباره روشن می‌شه. ربات باید توی اون کانال‌ها ادمین باشه.\n• 🔒 کسی که به سقف «🔁 چند بار» رسیده، با زدن «👥 زیرمجموعه‌گیری» پیام «سقف کانفیگ رایگانت پر شده» رو می‌گیره.\n• 🔄 «صفر کردن دعوت‌های یک کاربر»: با آیدی، دعوت‌ها و دفعه‌هایی که کانفیگ گرفته صفر می‌شه تا دوباره بتونه دعوت کنه و کانفیگ بگیره.\n• 🛡 ادمین بدون محدودیت (هر بار «👥 زیرمجموعه‌گیری» رو بزنه کانفیگ می‌گیره، بدون دعوت، تا سقف «🔁 چند بار»؛ به سقف که رسید خودش خاموش می‌شه): از ⚙️ تنظیمات عمومی ← «🛡 دسترسی ادمین‌ها» - برای همه‌ی زبان‌ها یکیه.\n• 🧪 با «تست کانفیگ رایگان» می‌بینی کاربر و ادمین دقیقاً چه پیام‌هایی می‌گیرن.",
       'refvTitle' => "🛡 <b>راستی‌آزمایی دعوت‌ها</b> — {lang}\n{plan}\n\nشرط‌ها: <b>{state}</b>\n👑 معرف‌های بدون شرط: <b>{vip}</b> نفر\n\n• تا کاربر دعوت‌شده این شرط‌ها رو انجام نده، دعوتش برای این طرح حساب نمی‌شه ({what}). ربات همون لحظه‌ی ورود ازش می‌خواد و تا اون موقع می‌تونه از ربات استفاده کنه.\n• تا این طرح خاموشه، شرطی نمی‌خواد.\n• 👑 دعوت‌های معرف‌های بدون شرط برای این طرح بدون راستی‌آزمایی حساب می‌شه{auto}.",
       'refvWhat_c' => 'نه پورسانت، نه هدیه عضویت',
       'refvWhat_r' => 'توی شمارنده‌ی کانفیگ رایگان نمیاد',
@@ -4252,7 +4115,7 @@ n2',
       // unchanged from what shop_feature_status_caption() already showed.
       'shopBotTitle' => "📌 <b>وضعیت قابلیت‌های فروشگاه</b>\n\nهر دکمه یه قابلیت رو روشن یا خاموش می‌کنه؛ کافیه روی دکمه‌اش بزنی تا حالتش عوض بشه.\n\n✅ فعال   |   ❌ غیرفعال\n\n🌐 این تنظیمات برای هر زبان جداست - بالا زبان رو انتخاب کن، بعد همون زبان رو روشن/خاموش کن. تغییری که برای یه زبان می‌دی روی بقیه‌ی زبان‌ها اثر نداره.\n\nزبان فعلی: <b>{lang}</b>",
       // 🌐 وضعیت قابلیت‌ها (هر زبان) - the ⚙️ screen's per-language split
-      'botStatusInfo' => 'خاموش: کاربرای این زبان به جای ربات فقط پیام «ربات خاموش است» رو می‌بینن (بقیه‌ی زبان‌ها کار می‌کنن). متن و استیکر این پیام برای هر زبان از 🎨 شخصی‌سازی پیام‌های ربات ← 📴 پیام خاموش بودن ربات. ادمین‌ها همیشه ربات رو می‌بینن.',
+      'botStatusInfo' => 'خاموش: کاربرای این زبان به جای ربات فقط پیام «ربات خاموش است» رو می‌بینن (بقیه‌ی زبان‌ها کار می‌کنن). متن و استیکر این پیام برای هر زبان از 🎨 شخصی‌سازی پیام‌های ربات ← 👋 شروع و منوی اصلی ← 📴 پیام خاموش بودن ربات. ادمین‌ها همیشه ربات رو می‌بینن.',
       'featureLangBotTitle' => "🌐 <b>وضعیت قابلیت‌ها (مخصوص هر زبان)</b>\n\nهر دکمه یه قابلیت رو برای زبان انتخاب‌شده روشن یا خاموش می‌کنه.\n\n✅ فعال   |   ❌ غیرفعال\n\n🌐 این تنظیمات برای هر زبان جداست - بالا زبان رو انتخاب کن، بعد همون زبان رو روشن/خاموش کن. تغییری که برای یه زبان می‌دی روی بقیه‌ی زبان‌ها اثر نداره.\n\nℹ️ برای تنظیمات سراسری (روشن/خاموش کل ربات، کرون‌ها و...) از دکمه‌ی «⚙️ وضعیت قابلیت ها» استفاده کن.\n\nزبان فعلی: <b>{lang}</b>",
       'showPanelSelection' => '🖥 نمایش انتخاب پنل',
       'btn' => '📊 آمار ربات',
@@ -4744,7 +4607,7 @@ split: کارمزد نصف‌نصف.
     ),
     'usertestReset' =>
     array (
-      'hubCaption' => "🎁 <b>ریست اکانت تست</b>\n\nعددی که موقع ریست به همه کاربرها داده " . "می" . "\u{200C}" . "شه: <b>{limit}</b> عدد اکانت تست\n\n⏱ ریست خودکار همگانی: {autoStatus}\n{lastReset}\n\n⏳ ریست بعد از تست هر کاربر: {peruserStatus}\n🙈 مخفی شدن دکمه تست بعد از اتمام: {hideStatus}\n\n<blockquote>⏱ <b>همگانی:</b> همه با هم، سر یه زمان ثابت ریست می‌شن.\n⏳ <b>هر کاربر:</b> هر کس چند روز بعد از اولین تست خودش دوباره تست می‌گیره.\n🙈 <b>مخفی شدن دکمه:</b> وقتی تست‌های یه کاربر تموم بشه، دکمه‌ی تست از منوی اصلیش برداشته می‌شه و هر وقت دوباره تست داشت (ریست یا ادمین بهش داد) خودش برمی‌گرده.\n🔔 <b>پیام به کاربر:</b> با 🙈 روشن، کاربر هم موقع تموم شدن تستش پیام می‌گیره («🔒 تست رایگانت تموم شد») و هم وقتی دوباره فعال بشه («🔔 تستت دوباره فعال شد») - چه ریست دستی باشه چه خودکار. متن، استیکر و روشن/خاموش هر پیام برای هر زبان: 🎨 شخصی‌سازی پیام‌های ربات ← 🔑 تنظیم اکانت تست.</blockquote>\n\n👇 چیکار کنیم؟",
+      'hubCaption' => "🎁 <b>ریست اکانت تست</b>\n\nعددی که موقع ریست به همه کاربرها داده " . "می" . "\u{200C}" . "شه: <b>{limit}</b> عدد اکانت تست\n\n⏱ ریست خودکار همگانی: {autoStatus}\n{lastReset}\n\n⏳ ریست بعد از تست هر کاربر: {peruserStatus}\n🙈 مخفی شدن دکمه تست بعد از اتمام: {hideStatus}\n\n<blockquote>⏱ <b>همگانی:</b> همه با هم، سر یه زمان ثابت ریست می‌شن.\n⏳ <b>هر کاربر:</b> هر کس چند روز بعد از اولین تست خودش دوباره تست می‌گیره.\n🙈 <b>مخفی شدن دکمه:</b> وقتی تست‌های یه کاربر تموم بشه، دکمه‌ی تست از منوی اصلیش برداشته می‌شه و هر وقت دوباره تست داشت (ریست یا ادمین بهش داد) خودش برمی‌گرده.\n🔔 <b>پیام به کاربر:</b> با 🙈 روشن، کاربر هم موقع تموم شدن تستش پیام می‌گیره («🔒 تست رایگانت تموم شد») و هم وقتی دوباره فعال بشه («🔔 تستت دوباره فعال شد») - چه ریست دستی باشه چه خودکار. متن، استیکر و روشن/خاموش هر پیام برای هر زبان: 🎨 شخصی‌سازی پیام‌های ربات ← 🔑 اکانت تست.</blockquote>\n\n👇 چیکار کنیم؟",
       'peruserOnStatus' => 'روشن (هر کاربر {days} روز بعد از تستش)',
       'peruserOffStatus' => 'خاموش',
       'peruserBtnOn' => '⏳ ریست بعد از تست هر کاربر: {days} روز (روشن)',
@@ -5184,7 +5047,7 @@ split: کارمزد نصف‌نصف.
       'previewNoPrice' => '⚠️ برای این زبان و گروه قیمتی نذاشتی؛ مشتری این صفحه رو نمی‌بینه. از «💰 قیمت‌ها» قیمت بذار.',
       'previewPopup' => 'این فقط پیش‌نمایشه؛ دکمه‌ها کار نمی‌کنن.',
       'btnClosePreview' => '❌ بستن پیش‌نمایش',
-      'help' => "📖 <b>راهنمای حجم دلخواه</b>\n\n<b>چیه؟</b>\nمشتری به‌جای انتخاب بسته‌ی آماده، حجم و مدت سرویس رو خودش انتخاب می‌کنه. صفحه با دکمه‌های −/+ (گام‌هایی که تو می‌ذاری)، دکمه‌های عدد آماده یا تایپ عدد کار می‌کنه و قیمت همون لحظه توی کپشن عوض می‌شه. با «✅ ادامه»، خرید مثل یه بسته‌ی معمولی جلو می‌ره: نام سرویس، فاکتور، کد تخفیف و پرداخت.\n\n<b>کجا دیده می‌شه؟</b>\n• زیر لیست سرویس‌های همین پنل (دکمه‌ی «🧩 حجم دلخواه»)\n• اگه این پنل بسته‌ی آماده نداشته باشه، مستقیم همین صفحه باز می‌شه\n• خرید عمده (چند سرویس با هم)\n• تمدید سرویس‌هایی که با حجم دلخواه خریده شدن\n\n<b>قدم‌به‌قدم</b>\n1️⃣ «💰 قیمت‌ها»: برای هر زبان قیمت یک گیگ و یک روز رو بذار (هر زبان واحد پول خودش رو داره). برای نماینده‌ها خالی بذاری، قیمت کاربر عادی حساب می‌شه.\n2️⃣ «🎛 حالت انتخاب»: هر دو، فقط حجم (با مدت ثابت) یا فقط مدت (با حجم ثابت). «ثابت» یعنی عددی که برای همه یکسانه؛ دکمه‌اش زیر همون صفحه‌ست.\n3️⃣ «📦 تنظیم حجم» و «📅 تنظیم مدت»: حداقل، حداکثر، عدد شروع و دکمه‌های آماده. «👣 گام‌ها» هر کدوم یه جفت دکمه −/+ می‌سازه: تا ۳ گام (مثلاً ۱ و ۱۰) و هر گام رو می‌تونی عوض یا حذف کنی. مدت می‌تونه چند گزینه‌ی ثابت باشه (مثل ۳۰/۶۰/۹۰).\n4️⃣ «👥 گروه‌ها و زبان‌ها»: کاربر عادی، نماینده، نماینده سطح ۲ و هر زبان رو جدا روشن/خاموش کن.\n5️⃣ «🔎 فیلترها و تخفیف‌ها» (اختیاری): حداقل موجودی، گرد کردن، تخفیف پلکانی، تخفیف ویژه و پیشنهاد بسته‌ی ارزون‌تر.\n6️⃣ «👁 پیش‌نمایش»: صفحه‌ی مشتری رو همون‌طور که می‌بینه، برای هر زبان و گروه، نگاه کن.\n7️⃣ دکمه‌ی بالای همین صفحه رو بزن تا روشن بشه.\n\n<b>قیمت چطور حساب می‌شه؟</b>\nقیمت = حجم × قیمت هر گیگ + روز × قیمت هر روز\nبعد تخفیف پلکانی (روی قسمت حجم)، تخفیف ویژه (روی کل) و گرد کردن اعمال می‌شه. تخفیف حساب خود مشتری و کد تخفیف هم مثل همیشه توی فاکتور کم می‌شن.\n\n<b>فیلترها</b>\n👛 حداقل موجودی: مشتری با موجودی کمتر، به‌جای صفحه دکمه‌ی افزایش موجودی می‌گیره\n🔢 گرد کردن: قیمت به عدد رُند می‌رسه\n🎁 تخفیف پلکانی: مثلاً از ۵۰ گیگ به بالا ۱۰٪\n🔥 تخفیف ویژه: درصد تخفیف برای چند روز\n💡 پیشنهاد بسته‌ی ارزون‌تر: اگه یه بسته‌ی آماده همون‌قدر یا بیشتر رو ارزون‌تر بده، روی صفحه پیشنهاد می‌شه\n📊 آمار فروش: چند تا فروخته شده و پرفروش‌ترین انتخاب‌ها\n\n<b>متن و ظاهر</b>\nکپشن، دکمه‌ها، استیکر و تکه‌های متن برای هر زبان جدا: 🎨 شخصی‌سازی ← 🛒 پیام‌ها و ظاهر مراحل خرید ← 🧩 حجم دلخواه (یا دکمه‌ی «🎨 ظاهر و متن‌ها» همین‌جا).\n\n<b>پنل وب</b>\nهمه‌ی این تنظیمات توی پنل وب هم هست: منوی «حجم دلخواه».",
+      'help' => "📖 <b>راهنمای حجم دلخواه</b>\n\n<b>چیه؟</b>\nمشتری به‌جای انتخاب بسته‌ی آماده، حجم و مدت سرویس رو خودش انتخاب می‌کنه. صفحه با دکمه‌های −/+ (گام‌هایی که تو می‌ذاری)، دکمه‌های عدد آماده یا تایپ عدد کار می‌کنه و قیمت همون لحظه توی کپشن عوض می‌شه. با «✅ ادامه»، خرید مثل یه بسته‌ی معمولی جلو می‌ره: نام سرویس، فاکتور، کد تخفیف و پرداخت.\n\n<b>کجا دیده می‌شه؟</b>\n• زیر لیست سرویس‌های همین پنل (دکمه‌ی «🧩 حجم دلخواه»)\n• اگه این پنل بسته‌ی آماده نداشته باشه، مستقیم همین صفحه باز می‌شه\n• خرید عمده (چند سرویس با هم)\n• تمدید سرویس‌هایی که با حجم دلخواه خریده شدن\n\n<b>قدم‌به‌قدم</b>\n1️⃣ «💰 قیمت‌ها»: برای هر زبان قیمت یک گیگ و یک روز رو بذار (هر زبان واحد پول خودش رو داره). برای نماینده‌ها خالی بذاری، قیمت کاربر عادی حساب می‌شه.\n2️⃣ «🎛 حالت انتخاب»: هر دو، فقط حجم (با مدت ثابت) یا فقط مدت (با حجم ثابت). «ثابت» یعنی عددی که برای همه یکسانه؛ دکمه‌اش زیر همون صفحه‌ست.\n3️⃣ «📦 تنظیم حجم» و «📅 تنظیم مدت»: حداقل، حداکثر، عدد شروع و دکمه‌های آماده. «👣 گام‌ها» هر کدوم یه جفت دکمه −/+ می‌سازه: تا ۳ گام (مثلاً ۱ و ۱۰) و هر گام رو می‌تونی عوض یا حذف کنی. مدت می‌تونه چند گزینه‌ی ثابت باشه (مثل ۳۰/۶۰/۹۰).\n4️⃣ «👥 گروه‌ها و زبان‌ها»: کاربر عادی، نماینده، نماینده سطح ۲ و هر زبان رو جدا روشن/خاموش کن.\n5️⃣ «🔎 فیلترها و تخفیف‌ها» (اختیاری): حداقل موجودی، گرد کردن، تخفیف پلکانی، تخفیف ویژه و پیشنهاد بسته‌ی ارزون‌تر.\n6️⃣ «👁 پیش‌نمایش»: صفحه‌ی مشتری رو همون‌طور که می‌بینه، برای هر زبان و گروه، نگاه کن.\n7️⃣ دکمه‌ی بالای همین صفحه رو بزن تا روشن بشه.\n\n<b>قیمت چطور حساب می‌شه؟</b>\nقیمت = حجم × قیمت هر گیگ + روز × قیمت هر روز\nبعد تخفیف پلکانی (روی قسمت حجم)، تخفیف ویژه (روی کل) و گرد کردن اعمال می‌شه. تخفیف حساب خود مشتری و کد تخفیف هم مثل همیشه توی فاکتور کم می‌شن.\n\n<b>فیلترها</b>\n👛 حداقل موجودی: مشتری با موجودی کمتر، به‌جای صفحه دکمه‌ی افزایش موجودی می‌گیره\n🔢 گرد کردن: قیمت به عدد رُند می‌رسه\n🎁 تخفیف پلکانی: مثلاً از ۵۰ گیگ به بالا ۱۰٪\n🔥 تخفیف ویژه: درصد تخفیف برای چند روز\n💡 پیشنهاد بسته‌ی ارزون‌تر: اگه یه بسته‌ی آماده همون‌قدر یا بیشتر رو ارزون‌تر بده، روی صفحه پیشنهاد می‌شه\n📊 آمار فروش: چند تا فروخته شده و پرفروش‌ترین انتخاب‌ها\n\n<b>متن و ظاهر</b>\nکپشن، دکمه‌ها، استیکر و تکه‌های متن برای هر زبان جدا: 🎨 شخصی‌سازی ← 🛒 خرید اشتراک ← 🧩 حجم دلخواه (یا دکمه‌ی «🎨 ظاهر و متن‌ها» همین‌جا).\n\n<b>پنل وب</b>\nهمه‌ی این تنظیمات توی پنل وب هم هست: منوی «حجم دلخواه».",
       'featureSettingsBtn' => '🧩 تنظیمات حجم دلخواه',
     ),
     // 📥 ایمپورت بکاپ (🗄 تنظیمات بکاپ) - backup_import.php
@@ -8815,7 +8678,7 @@ nowpayments.io
       'confirm' => "🧪 یه کانفیگ واقعی <b>{volume} گیگ · {days} روزه</b> روی پنل <b>{panel}</b> برای خودت ساخته می‌شه. بسازم؟",
       'confirmBtn' => '✅ بساز',
     ),
-    // ⚙️ قوانین اکانت کانفیگ رایگان (🎨 ← 🎁 پیام و دکمه‌های زیرمجموعه‌گیری)
+    // ⚙️ قوانین اکانت کانفیگ رایگان (🎁 کانفیگ رایگان با دعوت ← ⚙️)
     'AffRules' =>
     array (
       'title' => "⚙️ <b>قوانین اکانت کانفیگ رایگان</b> — {lang}\n\n🗑 بعد از تموم شدن (زمان یا حجم): <b>{del}</b>\n🔄 تمدید: <b>{renew}</b>\n🏷 نام اکانت: <b>{uname}</b>\n\n• 🗑 «پاک نشه» یعنی حذف خودکار کلی ربات هم کاری بهش نداره. «همون لحظه» یعنی همین که تموم شد پاک می‌شه (حداکثر تا نیم ساعت بعد). «X ساعت بعد» یعنی X ساعت بعد از تموم شدن. کاربر خبردار می‌شه.\n• 🔄 اگه تمدید نشه، دکمه‌ی تمدید براش نمیاد. اگه تمدید کنه، از اون به بعد مثل بقیه‌ی سرویس‌هاشه: توی «🛍 سرویس های من» با نام اکانتش میاد (نه «🎁 رفرال») و قانون‌های کلی ربات روش اجرا می‌شه.\n• 🏷 با تگ رفرال: ref_آیدی_شماره (مثل ref_123456789_1) · رندوم: ۸ حرف و عدد · کاربر انتخاب کنه: وقتی کانفیگش آماده شد، ربات ازش یه نام می‌خواد و با همون ساخته می‌شه.\n• فقط برای زبان {lang}ه؛ زبانِ صاحب سرویس تصمیم می‌گیره.",
@@ -10674,6 +10537,8 @@ nowpayments.io
 - نام ادمین : {first_name}
 - نام کاربری سرویس :‌ {service_username}',
     'adminSection' => '👨‍🔧 بخش ادمین',
+    'adminAccessBtn' => '🛡 دسترسی ادمین‌ها',
+    'botLanguageBtn' => '🌐 تنظیمات تغییر زبان',
     'advancedAgent' => 'نماینده پیشرفته',
     'affiliateGift' => '🎁زیرمجموعه',
     'affiliatesBtn' => 'دکمه زیرمجموعه گیری ',
@@ -11170,6 +11035,12 @@ nowpayments.io
     'categorySearchPlaceholder' => 'جستجوی دسته‌بندی...',
     'categoryColName' => 'عنوان دسته‌بندی',
     'categoryColActions' => 'عملیات',
+    'navCustomize' => 'شخصی‌سازی پیام‌های ربات',
+    'btHomeTitle' => 'کدوم قسمت ربات رو می‌خوای عوض کنی؟',
+    'btSectionOwn' => 'صفحه‌ی اصلی این بخش',
+    'btItsButtons' => 'دکمه‌های این پیام (نام، رنگ، ایموجی، چیدمان)',
+    'btMainMenuNames' => 'نام دکمه‌های منوی اصلی',
+    'btGatewayWords' => 'متن‌های خود درگاه‌ها',
     'bottextPageTitle' => 'متن‌های ربات',
     'bottextPageLede' => 'همان متن‌های شخصی‌سازی پیام‌های ربات، برای هر زبان جدا؛ تغییر اینجا همان تغییر داخل ربات است',
     'bottextLangLabel' => 'زبان',
@@ -11305,7 +11176,7 @@ nowpayments.io
     'saEntryBtnsLink' => 'ظاهر دکمه‌ها ← سابسکریپشن و افزودن به برنامه',
     'acTopupBtnHint' => 'اسم، ایموجی، رنگ، جا و مخفی بودنِ دکمه‌ی «افزایش موجودی» زیر صفحه‌ی حساب کاربری (برای هر زبان جدا):',
     'acTopupBtnLink' => 'ظاهر دکمه‌ها ← افزایش موجودی (حساب کاربری)',
-    'btRichHint' => 'مقاله (قابلیت جدید تلگرام): این متن با تگ‌های مقاله نوشته می‌شه - جدول &lt;table bordered&gt;، تیتر &lt;h3&gt;، پاراگراف &lt;p&gt;، لیست، نقل‌قول. جای‌گذاری‌ها: {username} {name} {id} {services} {balance} {payments} {group} {joined}. وقتی تیک «نمایش به صورت مقاله» بخوره، مشتری‌های همین زبان این جدول رو به‌جای کپشن معمولی می‌بینن؛ اگه تلگرام قبولش نکنه، همون کپشن معمولی می‌ره. برای دیدنش قبل از روشن کردن، توی ربات: 🎨 ← 👤 ← 📰 ← 👁 پیش‌نمایش مقاله.',
+    'btRichHint' => 'مقاله (قابلیت جدید تلگرام): این متن با تگ‌های مقاله نوشته می‌شه - جدول &lt;table bordered&gt;، تیتر &lt;h3&gt;، پاراگراف &lt;p&gt;، لیست، نقل‌قول. جای‌گذاری‌ها: {username} {name} {id} {services} {balance} {payments} {group} {joined}. وقتی تیک «نمایش به صورت مقاله» بخوره، مشتری‌های همین زبان این جدول رو به‌جای کپشن معمولی می‌بینن؛ اگه تلگرام قبولش نکنه، همون کپشن معمولی می‌ره. برای دیدنش قبل از روشن کردن، توی ربات: 🎨 ← 👤 حساب کاربری ← 📰 ← 👁 پیش‌نمایش مقاله.',
     'btRichLastErr' => 'آخرین باری که تلگرام مقاله رو قبول نکرد (%s): %s - اون مشتری کپشن معمولی رو دید.',
     'ulOpenProfile' => 'باز کردن پروفایل کاربر',
     'ulProfile' => 'پروفایل',
@@ -12244,7 +12115,7 @@ nowpayments.io
     'pgPageLede' => 'همان اکانت ساعتی ربات (تنظیمات فروشگاه)، برای هر زبان جدا',
     'bcgPageTitle' => 'گیفت‌های پیام همگانی',
     'bcgPageLede' => 'هدیه‌ای که زیر پیام همگانی فرستادی (ریست حجم یا هدیهٔ زمان): چند نفر پیام رو گرفتن، چند نفر هدیه رو روی کدوم سرویس فعال کردن',
-    'bcgHow' => 'گیفت توی ربات ساخته می‌شه: 👤 مدیریت کاربر ← 📨 بخش ارسال پیام ← ارسال همگانی ← … ← انتخاب دکمه ← 🎁 گیفت. متن‌ها و دکمه‌هاش توی 🎨 (👤 مدیریت کاربر ← 🎁 گیفت پیام همگانی).',
+    'bcgHow' => 'گیفت توی ربات ساخته می‌شه: 👤 مدیریت کاربر ← 📨 بخش ارسال پیام ← ارسال همگانی ← … ← انتخاب دکمه ← 🎁 گیفت. متن‌ها و دکمه‌هاش توی 🎨 (🔔 پیام‌هایی که ربات خودش می‌فرسته ← 🎁 هدیه‌ی زیر پیام همگانی).',
     'bcgTextsLink' => 'متن‌ها و دکمه‌ها ←',
     'bcgListTitle' => 'گیفت‌ها',
     'bcgEmpty' => 'هنوز گیفتی فرستاده نشده.',

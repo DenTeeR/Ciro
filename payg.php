@@ -1781,7 +1781,7 @@ if (!function_exists('payg_admin_screen')) {
         $rows[] = [$btn($r['btnWarn'], "paygask:{$lang}:warn"), $btn(strtr($r['btnGrace'], ['{v}' => $grace]), "paygask:{$lang}:grace")];
         $rows[] = [$btn(strtr($r['btnConvert'], ['{v}' => $cfg['convert'] ? $r['convertOn'] : $r['convertOff']]), "paygtog:{$lang}:convert", $cfg['convert'] ? 'success' : 'danger')];
         $rows[] = [$btn(strtr($r['btnList'], ['{n}' => number_format($stats['open'])]), "payglist:{$lang}:1")];
-        $rows[] = [$btn($r['btnTexts'], "bt_group|{$lang}|payg")];
+        $rows[] = [$btn($r['btnTexts'], "bt_group|{$lang}|x:payg")];
         // opened from 🏬 تنظیمات فروشگاه's own keyboard: nothing inline to go back to
         $rows[] = [$btn($r['close'], 'paygclose', 'danger')];
         return [$text, json_encode(['inline_keyboard' => $rows])];

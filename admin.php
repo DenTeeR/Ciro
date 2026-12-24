@@ -36,6 +36,10 @@ if ($datain === 'btpromptcancel' && $adminrulecheck['rule'] == "administrator") 
 if (is_string($datain) && $datain !== '' && $adminrulecheck['rule'] == "administrator") {
     bt_origin_track($from_id, $message_id, $datain, (array) ($update['callback_query']['message']['reply_markup']['inline_keyboard'] ?? []));
 }
+// 🎨 ← 🔎 جستجوی متن یا دکمه, after the functions of this file it draws with
+if (($adminrulecheck['rule'] ?? '') === 'administrator' && (strpos((string) $datain, 'bt_find|') === 0 || strpos((string) ($user['step'] ?? ''), 'btfind:') === 0)) {
+    $bt_find_pending = true;
+}
 
 //----------------[  🤖 web panel: address, login, a password of the admin's own, on/off  ]----------------
 // «پنل تحت وب ربات 🤖» (it was «✅ فعالسازی پنل تحت وب») used to make a new
@@ -427,7 +431,7 @@ if (!function_exists('um_tab')) {
             $rows[] = [['text' => $textbotlang['Admin']['CleanTools']['btn'], 'callback_data' => "cln|menu|" . clean_scope_code($lang), 'style' => 'danger']];
         }
         if ($canCustomize) {
-            $rows[] = [['text' => $textbotlang['Admin']['UserMgmt']['customizeBtn'], 'callback_data' => "bt_group|{$lang}|usermgmt"]];
+            $rows[] = [['text' => $textbotlang['Admin']['UserMgmt']['customizeBtn'], 'callback_data' => "bt_group|{$lang}|x:auto"]];
         }
         return json_encode(['inline_keyboard' => $rows]);
     }
@@ -1381,7 +1385,8 @@ if (!function_exists('bottext_item_menu_payload')) {
         // forward link straight from the myservices list (keyboard.php) instead
         // of the generic $bt_btn_label/$bt_btn_custom status line below.
         $bt_has_buttons = in_array($bt_key, ['users.support.btnsupport', 'users.usertest.selectUsernamePrompt', 'users.Balance.insufficientBalanceSimple', 'users.Balance.shortMessage', 'users.sell.selectUsernamePrompt', 'users.sell.preInvoice', 'users.sell.preInvoice2', 'textbot.preInvoice', 'users.sell.service_not_available', 'textbot.testExpired', 'users.usertest.limitwarning', 'users.sell.service_sell', 'users.status.infoFull', 'users.Balance.chargeSuccess', 'textbot.channel', 'users.channel.left_channel', 'users.extend.invoiceCreated', 'users.changeLink.warnchange', 'textbot.afterPay', 'textbot.afterText', 'users.affiliates.rewardAfterPay', 'users.subapps.listBuy', 'users.cvol.caption'], true);
-        $info = "📝 <b>{$bt_label}</b>\n➖➖➖➖➖➖➖➖➖➖\n{$bt_extra_note}";
+        $bt_where = bt_map_path($bt_item_group);
+        $info = "📝 <b>{$bt_label}</b>\n" . ($bt_where !== '' ? "📍 {$bt_where}\n" : '') . "➖➖➖➖➖➖➖➖➖➖\n{$bt_extra_note}";
         $info .= "✏️ متن: " . ($bt_custom ? "سفارشی ✅" : "پیش‌فرض") . "\n";
         if (!$bt_nosticker) {
             // one the message ships with (bt_default_stickers) is sent until the
@@ -1530,34 +1535,6 @@ if (!function_exists('bottext_item_menu_payload')) {
         }
         if ($bt_key === 'users.usertest.selectUsernamePrompt') {
             $kb['inline_keyboard'][] = [['text' => '🔘 ویرایش دکمه‌های انصراف/پیش‌فرض', 'callback_data' => "gbs|hub|{$bt_lang}|uu", 'style' => $bt_btn_custom ? 'success' : 'primary']];
-            // white, non-navigating divider (established session pattern) - makes
-            // clear the next rows are OTHER messages in the test-account flow,
-            // not more controls for the prompt this screen is already editing
-            $kb['inline_keyboard'][] = [['text' => bt_section_meta('usertest_related')['label'], 'callback_data' => 'bt_sep|usertest_related']];
-            // first in the flow: the panel list the customer sees before this
-            // prompt - its caption, then its close button. This is the only way
-            // in to either - neither has a row on the home list.
-            $kb['inline_keyboard'][] = [['text' => '🎯 پیام انتخاب پنل (اکانت تست)', 'callback_data' => "bt_edit|{$bt_lang}|textbot.selectLocationTest", 'style' => 'primary']];
-            $kb['inline_keyboard'][] = [$bt_live_row(genbtn_row_label('bottext.btnCloseTest', $bt_lang), '❌ دکمه بستن لیست پنل‌ها', "bt_edit|{$bt_lang}|bottext.btnCloseTest", is_array($bt_be) && !empty($bt_be[$bt_lang]['bottext.btnCloseTest']))];
-            // it sent the customer here from the home list before, where it read
-            // as a child of whatever section was last on screen; its own back
-            // button already pointed at this screen
-            $kb['inline_keyboard'][] = [['text' => '⛔️ پیام «اکانت تست غیرفعال است»', 'callback_data' => "bt_edit|{$bt_lang}|users.usertest.noPanel", 'style' => $bt_is_customized('users.usertest.noPanel') ? 'success' : 'primary']];
-            // the other messages of this flow, each on its own screen with this one as its back
-            foreach ([
-                'users.usertest.limitwarning' => '⚠️ پیام «محدودیت ساخت اکانت تست تموم شد»',
-                'users.usertest.unavailable' => '📌 پیام «سرویس تست در دسترس نیست»',
-                'users.usertest.errorcreat' => '❌ خطای ساخت اکانت تست',
-                'users.sell.created' => '✅ پیام اکانت تست (پنل WGDashboard)',
-                'users.usertest.exhaustedNotice' => '🔒 پیام «تست رایگانت تموم شد» (مخفی شدن دکمه)',
-                'users.usertest.resetNotice' => '🔔 پیام «تستت دوباره فعال شد»',
-            ] as $bt_ut_key => $bt_ut_label) {
-                // 🔕 = this tab does not send it (its own 🔌 switch)
-                $bt_ut_off = (array_key_exists($bt_ut_key, bt_item_switch_defaults()) && !bt_item_enabled($bt_ut_key, $bt_lang)) ? '🔕 ' : '';
-                $kb['inline_keyboard'][] = [['text' => $bt_ut_off . $bt_ut_label, 'callback_data' => "bt_edit|{$bt_lang}|{$bt_ut_key}", 'style' => $bt_is_customized($bt_ut_key) ? 'success' : 'primary']];
-            }
-            $kb['inline_keyboard'][] = [['text' => '📦 پیام بعد از دریافت اکانت تست', 'callback_data' => "bt_edit|{$bt_lang}|textbot.afterText", 'style' => 'primary']];
-            $kb['inline_keyboard'][] = [['text' => '📌 نحوه‌ی نمایش کانفیگ', 'callback_data' => "cfgdeliv|list|{$bt_lang}|u", 'style' => 'primary']];
             // 🌐 / 📲 and the app list are one group for all five places, on the
             // 🎨 home list (📲 افزودن سرویس به برنامه) - not repeated here
         } elseif ($bt_key === 'users.Balance.insufficientBalanceSimple') {
@@ -1658,39 +1635,14 @@ if (!function_exists('bottext_item_menu_payload')) {
         if ($backOverride === null) {
             $backOverride = bt_origin_get($from_id, "bt_edit|{$bt_lang}|{$bt_key}");
         }
-        if ($backOverride !== null) {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => $backOverride, 'style' => 'danger']];
-        } elseif ($bt_item_group !== '') {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$bt_lang}|{$bt_item_group}", 'style' => 'danger']];
-        } elseif ($bt_key === 'users.status.getConfigHint') {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "btact|cfgcol|{$bt_lang}|users.usertest.selectUsernamePrompt", 'style' => 'danger']];
-        } elseif (in_array($bt_key, ['textbot.getConfigHintBuy', 'textbot.getConfigHintTest', 'textbot.afterPay'], true)) {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "cfgdeliv|list|{$bt_lang}|b", 'style' => 'danger']];
-        } elseif (in_array($bt_key, ['users.affiliates.rewardAfterPay', 'users.affiliates.rewardConfigHint'], true)) {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "cfgdeliv|list|{$bt_lang}|r", 'style' => 'danger']];
-        } elseif ($bt_key === 'users.status.infoFull') {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$bt_lang}|myservices", 'style' => 'danger']];
-        } elseif ($bt_key === 'bottext.langPickerCaption') {
-            // it belongs to the language screen and is only reachable from it
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => 'bt_langswitch', 'style' => 'danger']];
-        } elseif ($bt_key === 'users.Balance.chargeSuccessDiscount') {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|users.Balance.chargeSuccess", 'style' => 'danger']];
-        } elseif ($bt_key === 'users.channel.left_channel') {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|textbot.channel", 'style' => 'danger']];
-        } elseif (in_array($bt_key, ['textbot.afterText', 'users.usertest.noPanel', 'textbot.selectLocationTest', 'users.usertest.limitwarning', 'users.usertest.unavailable', 'users.usertest.errorcreat', 'users.sell.created', 'users.usertest.exhaustedNotice', 'users.usertest.resetNotice'], true)) {
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_edit|{$bt_lang}|users.usertest.selectUsernamePrompt", 'style' => 'danger']];
-        } elseif (in_array($bt_key, notice_section_keys(), true)) {
-            // it lives in 🔋 پیام‌های هشدار و اتمام سرویس
-            $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "volpct|hub|{$bt_lang}", 'style' => 'danger']];
+        if ($backOverride === null) {
+            $backOverride = $bt_item_group !== '' ? "bt_group|{$bt_lang}|{$bt_item_group}"
+                : ($bt_key === 'users.status.getConfigHint' ? "btact|cfgcol|{$bt_lang}|users.usertest.selectUsernamePrompt" : "topupgwlist:{$bt_lang}");
         }
-        // ⏱'s items: «🔙 بازگشت به منوی قبل» only - a second 🔙 to the top of
-        // 🎨 sat right under it and was the one that got tapped
-        // 🧩's items when 🧩 was opened from its hub in 🏬: the way out is back
-        // up to that hub, not into 🎨's list
-        $bt_fromCvolHub = in_array($bt_item_group, ['cvol', 'cvolpieces'], true)
-            && strpos((string) bt_origin_get($from_id, "bt_group|{$bt_lang}|cvol"), 'cvh|') === 0;
-        if (!isset($textbotlang['bottext']['paygSubs'][$bt_item_group]) && !$bt_fromCvolHub) {
-            $kb['inline_keyboard'][] = [['text' => '🔙 برگشت به لیست', 'callback_data' => "btact|back|{$bt_lang}", 'style' => 'danger']];
+        $kb['inline_keyboard'][] = [['text' => $textbotlang['bottext']['menu']['backBtn'], 'callback_data' => $backOverride, 'style' => 'danger']];
+        // opened from a feature's own settings, 🎨's front page is no way back
+        if (!bt_menu_outside($bt_lang, $bt_item_group)) {
+            $kb['inline_keyboard'][] = [['text' => $textbotlang['bottext']['menu']['homeBtn'], 'callback_data' => "btact|back|{$bt_lang}", 'style' => 'primary']];
         }
         $kb['inline_keyboard'][] = [['text' => '❌ بستن', 'callback_data' => 'bt_close', 'style' => 'danger']];
         return [$info, json_encode($kb)];
@@ -2047,16 +1999,8 @@ if (!function_exists('lang_switch_settings_payload')) {
             ]];
         }
 
-        $kb['inline_keyboard'][] = [['text' => bt_section_meta('langsw_look')['label'], 'callback_data' => 'bt_sep|langsw_look']];
-        $kb['inline_keyboard'][] = [
-            ['text' => '📋 کپشن پیش‌فرض', 'callback_data' => 'btact|rsttext|fa|bottext.langPickerCaption'],
-            ['text' => '✏️ ویرایش کپشن', 'callback_data' => 'btact|text|fa|bottext.langPickerCaption', 'style' => 'primary'],
-        ];
-        // the same four tools every other button family has, on the picker's
-        // own buttons - they were hardcoded two-per-row with no styling at all
-        $kb['inline_keyboard'][] = [['text' => '🔘 ظاهر دکمه‌های انتخاب زبان', 'callback_data' => 'btnstyle_kindhub:langpick:fa', 'style' => 'primary']];
-
-        $kb['inline_keyboard'][] = [['text' => '🔙 برگشت به لیست', 'callback_data' => 'btact|back|fa', 'style' => 'danger']];
+        // the page's words and buttons are in 🎨 ← 👋 شروع و منوی اصلی; this
+        // screen is opened from ⚙️ تنظیمات عمومی, so there is only ❌ to leave by
         $kb['inline_keyboard'][] = [['text' => '❌ بستن', 'callback_data' => 'bt_close', 'style' => 'danger']];
         return json_encode($kb);
     }
@@ -2571,7 +2515,7 @@ if (!function_exists('help_home_payload')) {
         // 🎨 نمایش دسته‌بندی و آموزش‌ها is reached from 🎨 شخصی‌سازی پیام‌های ربات ←
         // 📚 پیام و دکمه‌های آموزش now; a second copy here just split one setting
         // across two menus
-        $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|help", 'style' => 'danger']];
+        $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|x:help", 'style' => 'danger']];
         $kb['inline_keyboard'][] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'help_close', 'style' => 'danger']];
         $help_caption_tpl = $help_tab_texts['Admin']['Help']['homeCaption'] ?? $textbotlang['Admin']['Help']['homeCaption'];
         $help_caption = strtr($help_caption_tpl, ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);
@@ -2609,7 +2553,7 @@ if (!function_exists('help_disp_back_row')) {
     function help_disp_back_row($lang, $textbotlang, $origin)
     {
         if ($origin === 'bt') {
-            return [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|help", 'style' => 'danger']];
+            return [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|x:help", 'style' => 'danger']];
         }
         return [['text' => $textbotlang['Admin']['Help']['backToHomeBtn'], 'callback_data' => "help_disp:{$lang}"]];
     }
@@ -2740,6 +2684,10 @@ if (!function_exists('gateway_hub_payload')) {
                 gateway_tab_button($lang, $key, "gwname:{$lang}:{$key}"),
             ];
         }
+        // 🗂 whether the customer meets these grouped by family (its words and
+        // buttons are in 🎨 ← 💰 افزایش موجودی)
+        $grouped = topup_group_methods_on($lang);
+        $kb['inline_keyboard'][] = [['text' => ($grouped ? '✅ ' : '❌ ') . $textbotlang['Admin']['BtnStyle']['groupMethodsBtn'], 'callback_data' => "gwgrp:{$lang}", 'style' => $grouped ? 'success' : 'primary']];
         $kb['inline_keyboard'][] = [['text' => $t['disableAll'], 'callback_data' => "gwall:{$lang}:0", 'style' => 'danger']];
         $kb['inline_keyboard'][] = [['text' => $t['enableAll'], 'callback_data' => "gwall:{$lang}:1", 'style' => 'success']];
         $kb['inline_keyboard'][] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'gwlang_close', 'style' => 'danger']];
@@ -4329,7 +4277,7 @@ if (!function_exists('topup_gw_list_payload')) {
             }
             $rows[] = [gateway_tab_button($lang, $key, "topupgw:{$lang}:{$key}")];
         }
-        $rows[] = [['text' => $textbotlang['Admin']['GatewayLang']['backBtn'], 'callback_data' => "bt_group|{$lang}|topup", 'style' => 'danger']];
+        $rows[] = [['text' => $textbotlang['Admin']['GatewayLang']['backBtn'], 'callback_data' => "bt_group|{$lang}|x:topup", 'style' => 'danger']];
         $rows[] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']];
         $cap = strtr($textbotlang['Admin']['TopupPkg']['gwListCaption'], [
             '{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang,
@@ -5328,7 +5276,7 @@ if (!function_exists('help_layout_back_cb')) {
     function help_layout_back_cb($kind, $lang)
     {
         // :bt - since 📚 مدیریت آموزش‌ها stopped carrying its own copy of the
-        // display hub, 🎨 شخصی‌سازی ← 📚 پیام و دکمه‌های آموزش is the only way
+        // display hub, 🎨 شخصی‌سازی ← 📚 آموزش is the only way
         // into these two screens, so this is where their chain has to end up.
         // Without it, backing out of the colour/layout/emoji tools dropped the
         // admin into 📚 مدیریت آموزش‌ها, a menu they never came through.
@@ -6138,6 +6086,7 @@ if (!function_exists('aff_section_rows')) {
                 [$val(strtr($s['affrwPanelBtn'], ['{panel}' => $rwPanel !== null ? $rwPanel['name_panel'] : $s['affrwNoPanel']]), "flsaffrw:{$lang}:panel")],
                 [$val(strtr($s['affrwModeBtn'], ['{mode}' => $rw['mode'] === 'auto' ? $s['affrwModeAuto'] : $s['affrwModeAdmin']]), "flsaffrw:{$lang}:mode")],
                 [$tog(feature_setting_value('affrw_leave', $lang, '0') === '1', $s['affrwLeaveBtn'], "flsaffrw:{$lang}:leave")],
+                [$go('⚙️ قوانین اکانت کانفیگ رایگان', "affrwrule|{$lang}|open")],
                 [$val($s['affrwResetUserBtn'], "flsask:{$lang}:affrw_reset")],
                 [$go(strtr($s['refvOpenBtn'], ['{state}' => refv_state_text($lang, 'r', $s, true)]), "flsec:{$lang}:refvr")],
                 [$go($s['affTestRewardBtn'], "afftest:{$lang}:r")],
@@ -6501,7 +6450,7 @@ if (!function_exists('afftest_send')) {
     }
 }
 if (!function_exists('affrw_rules_payload')) {
-    // ⚙️ قوانین اکانت کانفیگ رایگان (🎨 ← 🎁 پیام و دکمه‌های زیرمجموعه‌گیری),
+    // ⚙️ قوانین اکانت کانفیگ رایگان (⚙️ کنار «🎁 زیرمجموعه» ← کانفیگ رایگان),
     // one tab's: when it is deleted after it ends, whether it can be renewed,
     // how its account is named
     function affrw_rules_payload($lang)
@@ -6526,7 +6475,7 @@ if (!function_exists('affrw_rules_payload')) {
         }
         $rows[] = [['text' => ($renew ? '✅ ' : '❌ ') . $s['renewBtn'], 'callback_data' => "affrwrule|{$lang}|renew", 'style' => $renew ? 'success' : 'danger']];
         $rows[] = [['text' => strtr($s['unameBtn'], ['{v}' => $s['uname_' . $uname]]), 'callback_data' => "affrwrule|{$lang}|uname", 'style' => 'primary']];
-        $rows[] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|referral", 'style' => 'danger']];
+        $rows[] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "flsec:{$lang}:affr", 'style' => 'danger']];
         return [$cap, json_encode(['inline_keyboard' => $rows])];
     }
 }
@@ -6603,25 +6552,15 @@ if (!function_exists('btnstyle_kindhub_payload')) {
         $kb['inline_keyboard'][] = [['text' => $textbotlang['Admin']['Help']['colorBtn'], 'callback_data' => "help_col:{$kind}:{$lang}"]];
         $kb['inline_keyboard'][] = [['text' => $textbotlang['Admin']['Help']['emojiBtn'], 'callback_data' => "help_emo:{$kind}:{$lang}"]];
         $kb['inline_keyboard'][] = [['text' => $textbotlang['Admin']['BtnStyle']['renameBtn'], 'callback_data' => "help_ren:{$kind}:{$lang}"]];
-        // grouping is a layout choice about these exact buttons, so it belongs
-        // here rather than in 💎 مالی - and only the payment methods have
-        // families to be grouped into
-        if ($kind === 'gateway') {
-            $kb['inline_keyboard'][] = [[
-                'text' => $textbotlang['Admin']['BtnStyle']['groupMethodsBtn'],
-                'callback_data' => "gwgrp:{$lang}",
-                'style' => topup_group_methods_on($lang) ? 'success' : 'primary',
-            ]];
-        }
         // each kind goes back where it was opened from: gateway styling is
-        // reached from 🎨 → 💰, the language picker's from 🌐 تنظیمات تغییر زبان,
+        // reached from 🎨 → 💰, the language picker's from 🎨 → 👋,
         // and the rest from 🛒 پیام‌های مراحل خرید
         if ($kind === 'langpick') {
-            $back = 'bt_langswitch';
+            $back = 'bt_group|fa|x:start:lang';
         } elseif ($kind === 'gateway') {
-            $back = "bt_group|{$lang}|topup";
+            $back = "bt_group|{$lang}|x:topup";
         } else {
-            $back = "bt_group|{$lang}|buyflow";
+            $back = "bt_group|{$lang}|x:buy:pick";
         }
         $kb['inline_keyboard'][] = [['text' => $textbotlang['Admin']['LangScope']['backToHubBtn'], 'callback_data' => $back]];
         return json_encode($kb);
@@ -6638,11 +6577,17 @@ if (!function_exists('topup_group_hub_payload')) {
         $t = $textbotlang['Admin']['BtnStyle'];
         $on = topup_group_methods_on($lang);
         $rows = [];
-        $rows[] = [[
-            'text' => $on ? $t['groupMethodsOnBtn'] : $t['groupMethodsOffBtn'],
-            'callback_data' => "gwgrptog:{$lang}",
-            'style' => $on ? 'success' : 'primary',
-        ]];
+        // the switch belongs to 💳 درگاه‌های پرداخت; from 🎨 it is only its words
+        // and buttons, the part a customer sees
+        global $from_id;
+        $back = bt_origin_get($from_id, "gwgrp:{$lang}") ?? "bt_group|{$lang}|x:topup";
+        if (strpos($back, 'gwlang:') === 0) {
+            $rows[] = [[
+                'text' => $on ? $t['groupMethodsOnBtn'] : $t['groupMethodsOffBtn'],
+                'callback_data' => "gwgrptog:{$lang}",
+                'style' => $on ? 'success' : 'primary',
+            ]];
+        }
         $rows[] = [
             ['text' => $t['defaultGroupCaptionBtn'], 'callback_data' => "gwgrpcapdefault:{$lang}"],
             [
@@ -6655,7 +6600,7 @@ if (!function_exists('topup_group_hub_payload')) {
         $rows[] = [['text' => $t['groupBtnsLabel'], 'callback_data' => "gwgrpsep:{$lang}"]];
         $rows[] = [['text' => $textbotlang['Admin']['Help']['colorBtn'], 'callback_data' => "gwgrpcol:{$lang}"]];
         $rows[] = [['text' => $t['renameBtn'], 'callback_data' => "gwgrpren:{$lang}"]];
-        $rows[] = [['text' => $textbotlang['Admin']['LangScope']['backToHubBtn'], 'callback_data' => "btnstyle_kindhub:gateway:{$lang}", 'style' => 'danger']];
+        $rows[] = [['text' => $textbotlang['bottext']['menu']['backBtn'], 'callback_data' => $back, 'style' => 'danger']];
         $cap = strtr($t['groupMethodsCaption'], [
             '{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang,
             '{state}' => $on ? $t['groupMethodsStateOn'] : $t['groupMethodsStateOff'],
@@ -7620,9 +7565,8 @@ if (preg_match('/^btncolor-(i|r)-([a-z]{2})-(\d+)-(\d+)$/', $datain, $colormatch
 }
 
 //----------------[  language switch settings handlers  ]----------------
-if ($text == "🌐 تنظیمات تغییر زبان" && $adminrulecheck['rule'] == "administrator") {
-    $lsw_kb = lang_switch_settings_payload();
-    sendmessage($from_id, "🌐 <b>تنظیمات تغییر زبان کاربر</b>\n\n1️⃣ روشن/خاموش بودن نمایش خودکار منوی انتخاب زبان\n2️⃣ نمایش فقط بار اول یا هر بار که کاربر /start می‌زنه\n3️⃣ زبان‌هایی که توی منوی انتخاب نشون داده می‌شن (حداقل یکی باید روشن بمونه)\n\nروی هر مورد بزن تا تنظیمش کنی 👇", $lsw_kb, 'HTML');
+if ($text == $textbotlang['keyboard']['botLanguageBtn'] && $adminrulecheck['rule'] == "administrator") {
+    sendmessage($from_id, lang_switch_settings_caption($textbotlang), lang_switch_settings_payload(), 'HTML');
     return;
 }
 // all four write through lang_switch_save(), so the stored shape stays one
@@ -8192,6 +8136,9 @@ if (preg_match('/^renamereset-([a-z]{2})$/', $datain, $rn_m) && $adminrulecheck[
 // cvol.php: 🧩 حجم دلخواه's hub - a panel's custom plans (💰 قیمت‌گذاری,
 // ⚙️ وضعیت قابلیت‌ها, 🏬 تنظیمات فروشگاه). Its ➕/⏳/🌐 in the glass 💰 menu
 // hand the panel's own questions on as if typed, so those run as before.
+if (!empty($bt_find_pending) && bt_find_dispatch()) {
+    return;
+}
 if (function_exists('cvol_admin_dispatch') && cvol_admin_dispatch()) {
     return;
 }
@@ -15486,6 +15433,9 @@ SMS Forward پرداخت رو با پیامک واقعی بانک تایید م�
     sendmessage($from_id, $textbotlang['Admin']['manageadmin']['listAndDelete'], $keyboardadmin, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['generalSettings'] && $adminrulecheck['rule'] == "administrator") {
     sendmessage($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
+} elseif ($text == $textbotlang['keyboard']['adminAccessBtn'] && $adminrulecheck['rule'] == "administrator") {
+    [$ap_text, $ap_kb] = admin_perm_payload('fa');
+    sendmessage($from_id, $ap_text, $ap_kb, 'HTML');
 } elseif ($text == $textbotlang['keyboard']['cronStatus'] && $adminrulecheck['rule'] == "administrator") {
     [$cronText, $cronKeyboard] = cron_status_screen();
     sendmessage($from_id, $cronText, $cronKeyboard, 'HTML');
@@ -24438,28 +24388,20 @@ if ($datain == "linkappsetting") {
         ? "ℹ️ چیزی برای ریست نبود - بخش‌های انتخابی از قبل روی پیش‌فرض بودن."
         : ("✅ <b>ریست شد:</b>\n" . implode("\n", $bt_rp_done));
     Editmessagetext($from_id, $message_id, $bt_rp_msg . "\n\n" . $bt_home, $bt_kb, 'HTML');
+} elseif (preg_match('/^bt_rstask\|([a-z]{2})\|(x:[\w:]+)$/', $datain, $dataget) && in_array($dataget[1], panel_langs(), true) && $adminrulecheck['rule'] == "administrator") {
+    [$bt_ra_text, $bt_ra_kb] = bt_menu_reset_ask($dataget[1], $dataget[2]);
+    Editmessagetext($from_id, $message_id, $bt_ra_text, $bt_ra_kb, 'HTML');
 } elseif (preg_match('/^bt_group_resetall\|([^|]+)\|(.+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
     $bt_lang = $dataget[1];
     $bt_group = $dataget[2];
     if (!in_array($bt_lang, panel_langs(), true)) {
         $bt_lang = 'fa';
     }
-    // ⏱'s index owns no items itself: «reset all» there means all of its sub-screens'
-    $bt_reset_groups = $bt_group === 'payg' ? array_keys($textbotlang['bottext']['paygSubs'] ?? []) : ($bt_group === 'cvol' ? ['cvol', 'cvolpieces'] : [$bt_group]);
-    $bt_group_keys = array_column(array_filter($textbotlang['bottext']['items'], function ($it) use ($bt_reset_groups) {
-        return in_array($it['group'] ?? '', $bt_reset_groups, true);
-    }), 'key');
-    bottext_reset_keys($bt_group_keys, $bt_lang);
-    // 📲's group also holds the look of its page
-    if ($bt_group === 'subapps') {
-        feature_setting_set('subapp_look', $bt_lang, 'glass');
-        feature_setting_set('subapp_theme', $bt_lang, 'auto');
-        subapp_layout_set($bt_lang, subapp_layout_defaults());
-        feature_setting_set('subapp_links', $bt_lang, '');
-    }
+    $bt_group = bt_map_alias($bt_group) ?? 'x:start';
+    bt_menu_reset($bt_lang, $bt_group);
     $textbotlang = panel_texts();
     list($bt_group_text, $bt_group_kb) = keyboard_list_text($bt_lang, $bt_group);
-    Editmessagetext($from_id, $message_id, $textbotlang['bottext']['resetAllDone'] . "\n\n" . $bt_group_text, $bt_group_kb, 'HTML');
+    Editmessagetext($from_id, $message_id, $textbotlang['bottext']['menu']['resetDone'] . "\n\n" . $bt_group_text, $bt_group_kb, 'HTML');
 } elseif (preg_match('/^salay\|([a-z]{2})(?:\|(\w+))?$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {
     // 🧩 the layout of the page an app opens through: move, show or remove its parts
     $sa_lang = in_array($dataget[1], panel_langs(), true) ? $dataget[1] : 'fa';
@@ -24556,7 +24498,7 @@ if ($datain == "linkappsetting") {
         $sa_row[] = ['text' => ($sa_k === $sa_curTheme ? '✅ ' : '') . $sa_n, 'callback_data' => "salook|{$sa_lang}|th_{$sa_k}", 'style' => $sa_k === $sa_curTheme ? 'success' : 'primary'];
     }
     $sa_rows[] = $sa_row;
-    $sa_rows[] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$sa_lang}|subapps", 'style' => 'danger']];
+    $sa_rows[] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$sa_lang}|x:app", 'style' => 'danger']];
     $sa_rows[] = [['text' => $sa_tb['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']];
     Editmessagetext($from_id, $message_id, strtr($sa_tb['saLookCaption'], ['{lang}' => $sa_tb['langs'][$sa_lang] ?? $sa_lang, '{current}' => $sa_looks[$sa_cur], '{theme}' => $sa_themes[$sa_curTheme]]), json_encode(['inline_keyboard' => $sa_rows]), 'HTML');
 } elseif (preg_match('/^bt_group\|([^|]+)\|(.+)$/', $datain, $dataget) && $adminrulecheck['rule'] == "administrator") {

@@ -233,7 +233,7 @@ if (!function_exists('wb_cfg')) {
         $rows[] = [['text' => strtr($t['daysBtn'], ['{n}' => $c['days']]), 'callback_data' => "wbh|ask|{$lang}|days", 'style' => 'primary']];
         $rows[] = [['text' => strtr($t['percentBtn'], ['{n}' => $c['percent']]), 'callback_data' => "wbh|ask|{$lang}|percent", 'style' => 'primary']];
         $rows[] = [['text' => strtr($t['validBtn'], ['{n}' => $c['valid']]), 'callback_data' => "wbh|ask|{$lang}|valid", 'style' => 'primary']];
-        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|msmore:ms_winback", 'style' => 'primary']];
+        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|x:auto:back", 'style' => 'primary']];
         $rows[] = [['text' => $t['back'], 'callback_data' => "fls_lang:{$lang}", 'style' => 'danger']];
         $caption = strtr($t['hubCaption'], [
             '{lang}' => panel_texts()['bottext']['langs'][$lang] ?? $lang,

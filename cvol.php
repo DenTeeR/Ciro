@@ -1581,7 +1581,7 @@ if (!function_exists('cvol_hub')) {
         // 🎨: the screen's words, buttons and sticker, one tab per language
         $looks = [];
         foreach (panel_langs() as $l) {
-            $looks[] = cvol_b(strtr($t['btnLooksLang'], ['{lang}' => cvol_lang_label($l)]), "bt_group|{$l}|cvol");
+            $looks[] = cvol_b(strtr($t['btnLooksLang'], ['{lang}' => cvol_lang_label($l)]), "bt_group|{$l}|x:buy:cvol");
         }
         $rows[] = $looks;
         $rows[] = [cvol_b($t['btnHelp'], $h . 'hl')];

@@ -272,7 +272,7 @@ if (!function_exists('wt_cfg')) {
         $rows = [panel_lang_tabs($lang, 'wth|hub|%s')];
         $rows[] = [['text' => strtr($t['minBtn'], ['{n}' => money($c['min'], $cur)]), 'callback_data' => "wth|ask|{$lang}|min", 'style' => 'primary']];
         $rows[] = [['text' => strtr($t['maxBtn'], ['{n}' => $c['max'] > 0 ? money($c['max'], $cur) : $t['noLimit']]), 'callback_data' => "wth|ask|{$lang}|max", 'style' => 'primary']];
-        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|account", 'style' => 'primary']];
+        $rows[] = [['text' => $t['textsBtn'], 'callback_data' => "bt_group|{$lang}|x:account:wt", 'style' => 'primary']];
         $rows[] = [['text' => $t['back'], 'callback_data' => "fls_lang:{$lang}", 'style' => 'danger']];
         $caption = strtr($t['hubCaption'], [
             '{lang}' => panel_texts()['bottext']['langs'][$lang] ?? $lang,

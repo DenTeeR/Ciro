@@ -1,10 +1,8 @@
 <?php
-// Every 🎨 group page, in every language, built the way the bot builds it
-// and held to Telegram's limits for one message: run from the bot's folder on
-// the rig (tests/rig/run.sh). Telegram takes at most 100 buttons; a page is
-// failed from 90 on, because a real bot adds rows of its own (its panels,
-// gateways, button items) - ♻️ تمدید، حجم اضافه ... was 98 on the rig and
-// refused on a bot. Exit 1 lists what is over.
+// Every 🎨 page, in every language, built the way the bot builds it: nothing a
+// customer reads is missing from them or listed twice, and each stays short and
+// within Telegram's limits for one message. Run from the bot's folder on the
+// rig (tests/rig/run.sh). Exit 1 lists what is wrong.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
@@ -13,17 +11,45 @@ $from_id = 0;
 require 'config.php';
 require 'function.php';
 require 'keyboard.php';
-$groups = [];
-foreach ($textbotlang['bottext']['items'] as $it) {
-    if (!empty($it['group'])) {
-        $groups[$it['group']] = true;
-        if ($it['group'] === 'msmore' && !empty($it['section'])) {
-            $groups['msmore:' . $it['section']] = true;
+$groups = [null, 'changed:1'];
+$bad = [];
+// the map (bt_map.php) against the registry: every text a customer can get is
+// on one page, no page lists what is not there, no name an old message or
+// another menu opens a page with is left without one
+$items = bt_items_by_key();
+$on = [];
+foreach (bt_map() as $s => $sec) {
+    $groups[] = "x:{$s}";
+    foreach (['' => $sec] + $sec['pages'] as $p => $node) {
+        $g = "x:{$s}" . ($p !== '' ? ":{$p}" : '');
+        $groups[] = $g;
+        if (!empty($node['err'])) {
+            $groups[] = "{$g}:err";
+        }
+        foreach (array_merge($node['items'], $node['err'] ?? []) as $k) {
+            $on[$k][] = $g;
+            if ($k[0] === '@' ? (bt_map_link($k, 'fa') === null && $k !== '@gwgroups') : !isset($items[$k])) {
+                $bad[] = "{$g}: nothing is called {$k}";
+            }
         }
     }
 }
-$groups = array_merge([null], array_keys($groups + ['myservices' => true, 'buyflow' => true]));
-$bad = [];
+foreach ($items as $k => $it) {
+    if (!isset($on[$k]) && !bt_map_elsewhere($k, $it['label'])) {
+        $bad[] = "{$k} ({$it['label']}) is on no 🎨 page - add it to bt_map()";
+    }
+}
+foreach ($on as $k => $at) {
+    if (count($at) > 1) {
+        $bad[] = "{$k} is on " . implode(' and ', $at);
+    }
+}
+foreach (array_merge(array_column($items, 'group'), array_map(fn($i) => ($i['group'] ?? '') === 'msmore' ? 'msmore:' . ($i['section'] ?? '') : '', $items)) as $g) {
+    if ($g !== '' && bt_map_parse((string) bt_map_alias($g)) === null) {
+        $bad[] = "the old page name {$g} opens nothing";
+    }
+}
+$groups = array_values(array_unique($groups));
 $biggest = ['', 0];
 foreach (panel_langs() as $lang) {
     foreach ($groups as $g) {
@@ -42,8 +68,9 @@ foreach (panel_langs() as $lang) {
                 }
             }
         }
-        if ($n >= 90) {
-            $bad[] = "$lang " . ($g ?? '(home)') . ": $n buttons (Telegram takes 100 at most)";
+        // a page is for finding one thing in: Telegram takes 100, a reader does not
+        if ($n > 22) {
+            $bad[] = "$lang " . ($g ?? '(home)') . ": $n buttons - split it in bt_map()";
         }
         if ($n > $biggest[1]) {
             $biggest = [$lang . ' ' . ($g ?? '(home)'), $n];

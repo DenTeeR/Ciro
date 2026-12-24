@@ -43,14 +43,7 @@ array_push(
   $navItem('channels.php', 'channels', $navT['chnPageTitle'], 'megaphone', $navT['chnPageTitle']),
   $navItem('help.php', 'help', $navT['helpPageTitle'], 'book-open', $navT['helpPageTitle']),
   $navItem('gateways.php', 'gateways', $navT['gwPageTitle'], 'wallet', $navT['gwPageTitle']),
-  $navItem('topuplook.php', 'topuplook', $navT['tlPageTitle'], 'message-square-text', $navT['tlPageTitle']),
   $navItem('discounts.php', 'discounts', $navT['discPageTitle'], 'ticket-percent', $navT['discPageTitle']),
-  $navItem('menu.php', 'menu', $navT['menuPageTitle'], 'layout-grid', $navT['menuPageTitle']),
-  $navItem('buttons.php', 'buttons', $navT['btnPageTitle'], 'mouse-pointer-click', $navT['btnPageTitle']),
-  $navItem('looks.php', 'looks', $navT['looksPageTitle'], 'palette', $navT['looksPageTitle']),
-  $navItem('svclook.php', 'svclook', $navT['svcPageTitle'], 'messages-square', $navT['svcPageTitle']),
-  $navItem('subapps.php', 'subapps', $navT['saPageTitle'], 'smartphone', $navT['saPageTitle']),
-  $navItem('bottext.php', 'bottext', $navT['bottextPageTitle'], 'file-pen', $navT['bottextPageTitle']),
   $navItem('tools.php', 'tools', $navT['toolsPageTitle'], 'wrench', $navT['toolsPageTitle']),
   $navItem('cleanup.php', 'cleanup', $navT['clnPageTitle'], 'brush-cleaning', $navT['clnPageTitle']),
   $navItem('backup.php', 'backup', $navT['bkpPageTitle'], 'database-backup', $navT['bkpPageTitle'])
@@ -60,6 +53,16 @@ $navSections = [
     $navItem('index.php', 'dashboard', $navT['layoutPageTitleDashboard'], 'dashboard', $navT['layoutNavSettings']),
   ]],
   ['heading' => $navT['layoutNavLogout'], 'items' => $manageItems],
+  // 🎨 everything a customer reads or taps, in one place
+  ['heading' => $navT['navCustomize'], 'items' => [
+    $navItem('bottext.php', 'bottext', $navT['bottextPageTitle'], 'file-pen', $navT['bottextPageTitle']),
+    $navItem('menu.php', 'menu', $navT['menuPageTitle'], 'layout-grid', $navT['menuPageTitle']),
+    $navItem('buttons.php', 'buttons', $navT['btnPageTitle'], 'mouse-pointer-click', $navT['btnPageTitle']),
+    $navItem('looks.php', 'looks', $navT['looksPageTitle'], 'palette', $navT['looksPageTitle']),
+    $navItem('svclook.php', 'svclook', $navT['svcPageTitle'], 'messages-square', $navT['svcPageTitle']),
+    $navItem('topuplook.php', 'topuplook', $navT['tlPageTitle'], 'message-square-text', $navT['tlPageTitle']),
+    $navItem('subapps.php', 'subapps', $navT['saPageTitle'], 'smartphone', $navT['saPageTitle']),
+  ]],
   ['heading' => $navT['layoutSidebarToggleLabel'], 'items' => [
     $navItem('settings.php', 'settings', $navT['layoutPageTitleSettings'], 'settings', $navT['layoutProfileMenuLabel']),
     $navItem('logout.php', '', $navT['layoutPageTitleLogout'], 'logout', $navT['layoutNotificationsLabel']),
