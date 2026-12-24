@@ -8222,7 +8222,15 @@ if (!function_exists('topup_invoice_btnstyle_items')) {
                 'paid' => $b['paidInvoiceBtn'],
             ];
         }
-        if (in_array($key, ['frenzyex', 'tronado', 'hooshpay', 'tetrapay'], true)) {
+        if ($key === 'iranpay3') {
+            // its invoice message is not tracked, so it never turns into
+            // «پرداخت شد»
+            return ['pay' => $textbotlang['keyboard']['diamondPayment']];
+        }
+        if ($key === 'digitaltron') {
+            return ['pay' => $textbotlang['keyboard']['sendDepositLink'], 'paid' => $b['paidInvoiceBtn']];
+        }
+        if (topup_gw_invoice_text_key($key) !== null) {
             // no 'reissue': an expired FrenzyEx invoice is removed rather than
             // turned into a "ساخت فاکتور جدید" button, because there is no
             // frenzyex_invoice_build() for index.php's gwreissue: handler to
@@ -8273,6 +8281,11 @@ if (!function_exists('topup_invoice_btnstyle_items')) {
                 'reissue' => 'danger',
                 'paid' => 'success',
             ]) ? $tonDefaults[$which] : 'primary';
+        }
+        if ($which === 'pay' && in_array($key, ['aqayepardakht', 'zarinpal', 'cubepay', 'abangateway', 'variza', 'iranpay3', 'digitaltron'], true)) {
+            // these have always had a plain button; it stays so until an admin
+            // picks a colour
+            return '';
         }
         return ['reissue' => 'danger', 'paid' => 'success'][$which] ?? 'primary';
     }
@@ -8804,6 +8817,42 @@ if (!function_exists('card_invoice_btnstyle_items')) {
         return $items;
     }
 }
+if (!function_exists('topup_gw_invoice_text_key')) {
+    // The 🎨 text a gateway's invoice message is written from; null for the
+    // gateways that word their invoice per gateway (topup_gwcap_for 'inv') and
+    // the one that has none. Several gateways share one text on purpose: its
+    // label in 🎨 names them all.
+    function topup_gw_invoice_text_key($key)
+    {
+        $m = [
+            'frenzyex' => 'frenzyexInvoiceCreated',
+            'tronado' => 'tronadoInvoiceCreated',
+            'hooshpay' => 'hooshpayInvoiceCreated',
+            'tetrapay' => 'tetrapayInvoiceCreated',
+            'aqayepardakht' => 'invoiceCreated',
+            'zarinpal' => 'invoiceCreated2',
+            'cubepay' => 'invoiceCreated2',
+            'abangateway' => 'invoiceCreated2',
+            'variza' => 'invoiceCreated2',
+            'iranpay3' => 'transactionCreated3',
+            'digitaltron' => 'transactionCreatedTron',
+        ];
+        return isset($m[(string) $key]) ? 'users.Balance.' . $m[(string) $key] : null;
+    }
+}
+if (!function_exists('topup_gw_pay_button')) {
+    // the button under a gateway's invoice, the way 🎨 has it for this language
+    function topup_gw_pay_button($lang, $key, array $action, $textbotlang)
+    {
+        $label = topup_invoice_btnstyle_items($key, $textbotlang)['pay'];
+        return topup_styled_button(
+            $label,
+            topup_invoice_btnstyle_for($lang, $key, 'pay'),
+            '',
+            topup_invoice_btnstyle_default_color('pay', $key)
+        ) + $action;
+    }
+}
 if (!function_exists('topup_gw_customizables')) {
     // What a gateway actually has to customize under 🎨 → 💰. Every gateway has
     // the custom-amount prompt; only the two that render their OWN invoice
@@ -8838,11 +8887,11 @@ if (!function_exists('topup_gw_customizables')) {
             }
             return $has;
         }
-        // FrenzyEx hands the customer off to an external page like the rest of
-        // its family, but unlike them it renders its own payment button, so it
-        // gets the button-styling screen the online family has - without the
-        // invoice/expired captions, which it does not build in the chat.
-        if (in_array($key, ['frenzyex', 'tronado', 'hooshpay', 'tetrapay'], true)) {
+        // the rial gateways and the old TRON one: an invoice message with a
+        // pay button under it. The message is a text of 🎨 like any other
+        // (topup_gw_invoice_text_key), the buttons get the styling screen the
+        // online family has.
+        if (topup_gw_invoice_text_key($key) !== null) {
             return ['custom', 'linkmsg', 'range', 'notnumber', 'paidalert', 'btnstyle'];
         }
         return ['custom', 'linkmsg', 'range', 'notnumber', 'paidalert'];
@@ -24740,7 +24789,7 @@ if (!function_exists('tronado_callback_url')) {
             $gift = ((float) $row['price'] * $cashback) / 100;
             // into the wallet the payment was made in, worded in the payer's language
             wallet_credit($user['id'], $gift, payment_currency($row));
-            sendmessage($user['id'], sprintf(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
+            sendmessage($user['id'], text_fill_s(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
         }
         $paidToman = (int) ($ipn['UserPaidTomanAmount'] ?? 0);
         tronado_admin_alert(sprintf(
@@ -25041,7 +25090,7 @@ if (!function_exists('hooshpay_callback_url')) {
             $gift = ((float) $row['price'] * $cashback) / 100;
             // into the wallet the payment was made in, worded in the payer's language
             wallet_credit($user['id'], $gift, payment_currency($row));
-            sendmessage($user['id'], sprintf(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
+            sendmessage($user['id'], text_fill_s(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
         }
         $payable = (int) ($d['payable_amount'] ?? 0);
         hooshpay_admin_alert(sprintf(
@@ -25328,7 +25377,7 @@ if (!function_exists('tetrapay_webhook_url')) {
             $gift = ((float) $row['price'] * $cashback) / 100;
             // into the wallet the payment was made in, worded in the payer's language
             wallet_credit($user['id'], $gift, payment_currency($row));
-            sendmessage($user['id'], sprintf(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
+            sendmessage($user['id'], text_fill_s(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
         }
         $methods = $textbotlang['hardcoded']['tetrapayMethods'];
         tetrapay_admin_alert(sprintf(

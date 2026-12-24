@@ -120,7 +120,7 @@ foreach ($rows as $row) {
         $result = ($row['price'] * $pricecashback) / 100;
         // into the wallet the payment was made in
         wallet_credit($reportUser['id'], $result, payment_currency($row));
-        $text_report = sprintf($textbotlang['paymentGateway']['giftReport'], $result);
+        $text_report = text_fill_s($textbotlang['paymentGateway']['giftReport'], $result);
         sendmessage($reportUser['id'], $text_report, null, 'HTML');
     }
     if (strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {

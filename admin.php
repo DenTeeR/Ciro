@@ -4129,22 +4129,34 @@ if (!function_exists('topup_gw_edit_payload')) {
                 );
             }
         }
+        // green + ✏️ once the admin has reworded it, the same signal the
+        // message list uses - read straight from the override store
+        $rn_edits = json_decode((string) (select("setting", "*", null, null, "select")['text_edit'] ?? ''), true);
+        $btRow = function ($k, $label) use (&$rows, $lang, $rn_edits) {
+            $isCustom = is_array($rn_edits) && bottext_dotted_isset($rn_edits[$lang] ?? null, $k);
+            $rows[] = [[
+                'text' => $label . ($isCustom ? ' ✏️' : ''),
+                'callback_data' => "bt_edit|{$lang}|{$k}",
+                'style' => $isCustom ? 'success' : 'primary',
+            ]];
+        };
+        $invKey = topup_gw_invoice_text_key($key);
+        if ($invKey !== null) {
+            // the invoice of the gateways whose message is a text of 🎨, and
+            // the buttons under it
+            $rows[] = [['text' => $tpT['slotSectionLabel']['invoice'], 'callback_data' => "tpslsep:{$lang}:{$key}:invoicetext"]];
+            foreach ($textbotlang['bottext']['items'] as $it) {
+                if (($it['key'] ?? '') === $invKey) {
+                    $btRow($invKey, $it['label']);
+                }
+            }
+            $pair($tpT['invoiceBtnStyleBtn'], "gwinvbtn:{$lang}:{$key}", null, null, !empty(topup_invoice_btnstyle_map_of($lang, $key)));
+        }
         if ($key === 'card') {
             // the exact-amount warning belongs to card-to-card's own invoice,
             // so it lives here rather than loose in the 💰 list
             $rn_key = 'textbot.cardRandomAmountNotice';
             $rn_label = '⚠️ هشدار مبلغ دقیق (کارت به کارت رندوم)';
-            // green + ✏️ once the admin has reworded it, the same signal the
-            // message list uses - read straight from the override store
-            $rn_edits = json_decode((string) (select("setting", "*", null, null, "select")['text_edit'] ?? ''), true);
-            $btRow = function ($k, $label) use (&$rows, $lang, $rn_edits) {
-                $isCustom = is_array($rn_edits) && bottext_dotted_isset($rn_edits[$lang] ?? null, $k);
-                $rows[] = [[
-                    'text' => $label . ($isCustom ? ' ✏️' : ''),
-                    'callback_data' => "bt_edit|{$lang}|{$k}",
-                    'style' => $isCustom ? 'success' : 'primary',
-                ]];
-            };
             $btRow($rn_key, $rn_label);
             // The receipt exchange is the tail of the card-to-card flow: the
             // customer is asked for a receipt, told off if it is neither a photo

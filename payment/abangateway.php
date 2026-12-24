@@ -68,7 +68,7 @@ if ($cashback > 0) {
     $reward = round($price * $cashback / 100, 2);
     // into the wallet the payment was made in
     wallet_credit($Balance_id['id'], $reward, payment_currency($Payment_report));
-    sendmessage($Balance_id['id'], sprintf($textbotlang['paymentGateway']['giftReport'], $reward), null, 'HTML');
+    sendmessage($Balance_id['id'], text_fill_s($textbotlang['paymentGateway']['giftReport'], $reward), null, 'HTML');
 }
 if (strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {
     telegram('sendmessage', [

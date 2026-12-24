@@ -599,6 +599,12 @@ return array (
         'section' => 'topup_flow',
       ),
       array (
+        'label' => '🌐 فاکتور FrenzyEx',
+        'key' => 'users.Balance.frenzyexInvoiceCreated',
+        'group' => 'topup',
+        'section' => 'topup_flow',
+      ),
+      array (
         'label' => '⚡ فاکتور ترونادو',
         'key' => 'users.Balance.tronadoInvoiceCreated',
         'group' => 'topup',
@@ -1424,6 +1430,15 @@ return array (
       'cx_p18' => array ('label' => '❌ کارت بانکی فعالی نیست', 'key' => 'users.Balance.noActiveCard', 'group' => 'topup', 'section' => 'topup_errors'),
       'cx_p19' => array ('label' => '❌ خطای ساخت لینک پرداخت', 'key' => 'users.Balance.errorLinkPayment', 'group' => 'topup', 'section' => 'topup_errors'),
       'cx_p20' => array ('label' => '❌ خطا در تایید', 'key' => 'users.Balance.confirmError', 'group' => 'topup', 'section' => 'topup_errors'),
+      // the invoices no other screen words, and what stands in for one
+      'cx_gi1' => array ('label' => '🧾 فاکتور زرین‌پال، CubePay، آبان و واریزا (مشترک)', 'key' => 'users.Balance.invoiceCreated2', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_gi2' => array ('label' => '🧾 فاکتور آقای پرداخت', 'key' => 'users.Balance.invoiceCreated', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_gi3' => array ('label' => '🧾 فاکتور درگاه پرداخت ریالی', 'key' => 'users.Balance.transactionCreated3', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_gi4' => array ('label' => '🧾 فاکتور پرداخت مستقیم ترون', 'key' => 'users.Balance.transactionCreatedTron', 'group' => 'topup', 'section' => 'topup_flow'),
+      'cx_gi5' => array ('label' => '❌ مبلغ کمتر از ۵۰۰۰ تومان (زرین‌پال و آقای پرداخت)', 'key' => 'users.Balance.zarinpal', 'group' => 'topup', 'section' => 'topup_errors'),
+      'cx_gi6' => array ('label' => '❌ مبلغ کمتر از ۲ ترون', 'key' => 'users.Balance.changeto', 'group' => 'topup', 'section' => 'topup_errors'),
+      'cx_gi7' => array ('label' => '📊 درگاه آبان شلوغه (سقف روزانه پر شده)', 'key' => 'users.Balance.queueBusy', 'group' => 'topup', 'section' => 'topup_errors'),
+      'cx_gi8' => array ('label' => '🎁 هدیه‌ی واریز رسید (کش‌بک درگاه)', 'key' => 'paymentGateway.giftReport', 'group' => 'topup', 'section' => 'topup_done'),
       'cx_p21' => array ('label' => '❌ مراحل خرید یا پرداخت از اول', 'key' => 'users.Balance.restartPurchaseOrPay', 'group' => 'topup', 'section' => 'topup_errors'),
       // 💰 افزایش موجودی به اندازهٔ کمبود (shortfall.php)
       // 💳 پرداخت مستقیم (directpay.php)
@@ -2022,8 +2037,8 @@ return array (
       'giftDepositIranpay' => '🎁 کاربر عزیز مبلغ %s تومان به عنوان هدیه واریز به حساب شما واریز گردید.',
       'invoiceCreated' => '✅ فاکتور پرداخت ایجاد شد.
 
-🔢 شماره فاکتور : %s
-💰 مبلغ فاکتور : %s تومان
+🔢 شماره فاکتور : {invoice}
+💰 مبلغ فاکتور : {price} تومان
 
 ❌ این تراکنش به مدت یک ساعت اعتبار دارد پس از آن امکان پرداخت این تراکنش امکان ندارد.        
 
@@ -2033,8 +2048,8 @@ return array (
       'invoiceCreated2' => '
 ✅ فاکتور پرداخت ایجاد شد.
 
-🔢 شماره فاکتور : %s
-💰 مبلغ فاکتور : %s تومان
+🔢 شماره فاکتور : {invoice}
+💰 مبلغ فاکتور : {price} تومان
 
 ❌ این تراکنش به مدت یک روز اعتبار دارد پس از آن امکان پرداخت این تراکنش امکان ندارد.
 
@@ -2145,8 +2160,8 @@ return array (
 ⚠️ مبلغ را دقیقاً به همین عدد واریز کنید؛ رقم‌های آخر عمدی است و تایید خودکار با همان انجام می‌شود.',
       'transactionCreated3' => '✅ تراکنش شما ایجاد شد
         
-🛒 کد پیگیری:  <code>%s</code> 
-💲 مبلغ تراکنش به تومان  : <code>%s</code> تومان
+🛒 کد پیگیری:  <code>{invoice}</code> 
+💲 مبلغ تراکنش به تومان  : <code>{price}</code> تومان
 
 
 💢 لطفا به این نکات قبل از پرداخت توجه کنید 👇
@@ -2167,11 +2182,11 @@ return array (
 ✅ در صورت مشکل، با پشتیبانی در ارتباط باشید.',
       'transactionCreatedTron' => '✅ فاکتور شما ایجاد شد
 
-🛒 کد پیگیری: <code>%s</code>
+🛒 کد پیگیری: <code>{invoice}</code>
 🌐 شبکه: TRX - ترون
-💳 آدرس ولت: <code>%s</code>
+💳 آدرس ولت: <code>{address}</code>
 
-📌 مقدار <code>%s</code> TRX  (معادل %s تومان)  را به آدرس ولت بالا واریز نمایید، سپس دکمه زیر را کلیک و رسید را ارسال کنید.
+📌 مقدار <code>{amount}</code> TRX  (معادل {price} تومان)  را به آدرس ولت بالا واریز نمایید، سپس دکمه زیر را کلیک و رسید را ارسال کنید.
 
 💢 لطفا به این نکات قبل از پرداخت توجه کنید 👇
 
@@ -10284,6 +10299,7 @@ nowpayments.io
         'amount' => '🎛 دکمه‌های زیر، همون‌هایی هستن که کاربر توی صفحه‌ی «مبلغ واریز» می‌بینه. روی هرکدوم بزنی، رنگ و اسم و جاش رو جدا تنظیم می‌کنی.',
         'custom' => '🎛 دکمه‌های زیر، همون‌هایی هستن که کاربر توی صفحه‌ی «مبلغ دلخواه» می‌بینه. تنظیماتشون از دکمه‌های بالا جداست.',
         'invoice' => '🧾 موارد زیر مربوط به خودِ فاکتوریه که بعد از انتخاب مبلغ ساخته می‌شه: متنش، متن وقتی منقضی می‌شه، و ظاهر دکمه‌هاش.',
+        'invoicetext' => '🧾 دو تا دکمه‌ی زیر مال فاکتوریه که بعد از انتخاب مبلغ برای مشتری میاد: متنش، و اسم و رنگ و ایموجی دکمه‌هاش.',
         'receipt' => '🧾 پیام‌های زیر مربوط به مرحله‌ی آخره: وقتی از کاربر رسید می‌خوایم، وقتی چیز نامعتبری می‌فرسته، و وقتی رسیدش ثبت شد و منتظر تایید مدیره.',
       ),
       'slotScreenAmount' => 'صفحه‌ی مبلغ واریز',

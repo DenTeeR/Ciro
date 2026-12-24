@@ -74,7 +74,7 @@ $response = json_decode($response,true);
         // into the wallet the payment was made in
         wallet_credit($Balance_id['id'], $result, payment_currency($Payment_report));
         $pricecashback =  number_format($pricecashback);
-        $text_report = sprintf($textbotlang['paymentGateway']['giftReport'], $result);
+        $text_report = text_fill_s($textbotlang['paymentGateway']['giftReport'], $result);
         sendmessage($Balance_id['id'], $text_report, null, 'HTML');
     }
     update("Payment_report","payment_Status","paid","id_order",$Payment_report['id_order']);

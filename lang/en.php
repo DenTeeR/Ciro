@@ -605,8 +605,8 @@ Use the button below to pay👇🏻',
                         'giftDepositIranpay' => '🎁 Dear user, the amount of %s Dollar has been deposited into your account as a gift.',
                         'invoiceCreated' => '✅ Payment invoice was created.
 
-🔢 Invoice number : %s
-💰 Invoice amount : %s Dollar
+🔢 Invoice number : {invoice}
+💰 Invoice amount : {price} Dollar
 
 ❌ This transaction is valid for one hour; after that, payment for this transaction is not possible.        
 
@@ -616,8 +616,8 @@ Use the button below to pay👇🏻',
                         'invoiceCreated2' => '
 ✅ Payment invoice was created.
             
-🔢 Invoice number : %s
-💰 Invoice amount : %s Dollar
+🔢 Invoice number : {invoice}
+💰 Invoice amount : {price} Dollar
 
 ❌ This transaction is valid for one day; after that, payment for this transaction is not possible.        
 
@@ -659,8 +659,8 @@ Use the button below to pay👇🏻',
 ✅ If you have a problem, you can contact support',
                         'transactionCreated3' => '✅ Your transaction was created
         
-🛒 Tracking code:  <code>%s</code> 
-💲 Transaction amount in Dollar  : <code>%s</code> Dollar
+🛒 Tracking code:  <code>{invoice}</code> 
+💲 Transaction amount in Dollar  : <code>{price}</code> Dollar
 
 
 💢 Please note these points before payment 👇
@@ -681,11 +681,11 @@ Use the button below to pay👇🏻',
 ✅ If you have a problem, contact support.',
                         'transactionCreatedTron' => '✅ Your invoice has been created
 
-🛒 Tracking code: <code>%s</code>
+🛒 Tracking code: <code>{invoice}</code>
 🌐 Network: TRX - Tron
-💳 Wallet address: <code>%s</code>
+💳 Wallet address: <code>{address}</code>
 
-📌 Please deposit <code>%s</code> TRX to the wallet address above, then click the button below and send the receipt.
+📌 Please deposit <code>{amount}</code> TRX to the wallet address above, then click the button below and send the receipt.
 
 💢 Please note these points before payment 👇
 🔸 If you enter the wallet address incorrectly, the transaction will not be confirmed and no refund is possible.

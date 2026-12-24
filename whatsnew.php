@@ -1906,4 +1906,32 @@ return [
             . "3️⃣ Part → screen → text or button, or 🔎\n"
             . "🌐 Web panel: شخصی‌سازی پیام‌های ربات → متن‌های ربات</blockquote>",
     ],
+    [
+        'n' => 109,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>🧾 <b>متن فاکتور و دکمه‌ی پرداختِ همه‌ی درگاه‌ها قابل تغییر شد</b>\n"
+            . "تا حالا متن فاکتور چند تا درگاه (مثل FrenzyEx، زرین‌پال، آقای پرداخت و پرداخت مستقیم ترون) توی 🎨 نبود. حالا همه‌شون هستن، دکمه‌ی «پرداخت» زیرشون هم همین‌طور.\n"
+            . "مثال: می‌تونی به‌جای «✅ فاکتور پرداخت ایجاد شد» بنویسی «فاکتورت آماده‌ست، مبلغ {price} تومن»، و اسم دکمه‌ی «پرداخت» رو بذاری «💳 بزن بریم».\n"
+            . "تا وقتی خودت چیزی رو عوض نکنی، مشتری همون قبلی‌ها رو می‌بینه.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 💰 افزایش موجودی\n"
+            . "2️⃣ 💳 کپشن و دکمه‌های درگاه‌ها ← دسته‌ی درگاه ← خود درگاه\n"
+            . "3️⃣ پایین صفحه، زیر «🧾 فاکتور و پیام‌هایش»: متن فاکتور و «🎨 ظاهر دکمه‌های پرداخت فاکتور»\n"
+            . "🌐 پنل وب: 🎨 متن‌های ربات ← 💰 افزایش موجودی ← 🧾 فاکتور درگاه‌ها</blockquote>\n\n"
+            . "<blockquote>✏️ <b>اسم درگاه رو از کجا عوض کنم؟</b>\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 💰 افزایش موجودی\n"
+            . "2️⃣ 🎨 ظاهر نمایش درگاه ها ← ✏️ نام سفارشی\n"
+            . "3️⃣ روی درگاه بزن و اسم جدید رو بفرست (فقط درگاه‌های روشن توی لیست هستن)</blockquote>",
+        'en' => "<blockquote>🧾 <b>Every gateway's invoice text and pay button can now be changed</b>\n"
+            . "The invoice of a few gateways (FrenzyEx, ZarinPal, AqayePardakht, direct TRON) was missing from 🎨. All of them are there now, with the pay button under them.\n"
+            . "Example: write \"Your invoice is ready, {price}\" instead of \"Payment invoice was created\", and call the button \"💳 Let's go\".\n"
+            . "Until you change something, customers see what they saw before.\n"
+            . "1️⃣ 🎨 Customize bot messages → 💰 Top-up\n"
+            . "2️⃣ 💳 Gateway captions and buttons → the group → the gateway\n"
+            . "3️⃣ At the bottom, under \"🧾 Invoice and its messages\": the invoice text and the look of its buttons\n"
+            . "🌐 Web panel: 🎨 Bot texts → 💰 Top-up → 🧾 Gateway invoices</blockquote>\n\n"
+            . "<blockquote>✏️ <b>Where do I change a gateway's name?</b>\n"
+            . "1️⃣ 🎨 Customize bot messages → 💰 Top-up\n"
+            . "2️⃣ 🎨 Gateway display → ✏️ Custom name\n"
+            . "3️⃣ Tap the gateway and send the new name (only gateways that are on are listed)</blockquote>",
+    ],
 ];

@@ -16,6 +16,10 @@ $say = function ($code, array $body) {
     echo json_encode($body, JSON_UNESCAPED_UNICODE);
     exit;
 };
+// FrenzyEx's create endpoint, for tests/rig/gateway_texts.php
+if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/frenzyex/api/v1/payment-requests') {
+    $say(201, ['request_id' => 'fx_' . bin2hex(random_bytes(4)), 'checkout_url' => 'https://fx.rig/checkout']);
+}
 $err = fn($http, $code, $more = []) => $say($http, ['error' => ['code' => $code, 'message' => 'rig: ' . $code] + $more]);
 if (!empty($s['down'])) {
     $err(500, 'INTERNAL');

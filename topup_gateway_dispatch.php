@@ -59,15 +59,9 @@ if (function_exists('sf_guard') && sf_guard()) {
         $payment_Status = "Unpaid";
         $Payment_Method = "aqayepardakht";
         $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice]);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['users']['Balance']['payments'], 'url' => "https://panel.aqayepardakht.ir/startpay/" . $pay['transid']],
-                ]
-            ]
-        ]);
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'aqayepardakht', ['url' => "https://panel.aqayepardakht.ir/startpay/" . $pay['transid']], $textbotlang)]]]);
         $price_format = number_format($user['Processing_value'], 0);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated'], $randomString, $price_format)
+        $textnowpayments = strtr($textbotlang['users']['Balance']['invoiceCreated'], ['{invoice}' => $randomString, '{price}' => $price_format])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'aqayepardakht', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpaqayepardakht');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
@@ -107,15 +101,9 @@ if (function_exists('sf_guard') && sf_guard()) {
         $payment_Status = "Unpaid";
         $Payment_Method = "zarinpal";
         $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice, $pay['data']['authority']]);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['users']['Balance']['payments'], 'url' => "https://www.zarinpal.com/pg/StartPay/" . $pay['data']['authority']],
-                ]
-            ]
-        ]);
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'zarinpal', ['url' => "https://www.zarinpal.com/pg/StartPay/" . $pay['data']['authority']], $textbotlang)]]]);
         $price_format = number_format($user['Processing_value'], 0);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, $price_format)
+        $textnowpayments = strtr($textbotlang['users']['Balance']['invoiceCreated2'], ['{invoice}' => $randomString, '{price}' => $price_format])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'zarinpal', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpzarinpal');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
@@ -381,8 +369,8 @@ if (function_exists('sf_guard') && sf_guard()) {
             }
             return;
         }
-        $paymentkeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['payment_link']]]]]);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, number_format($user['Processing_value'], 0))
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'cubepay', ['url' => $pay['payment_link']], $textbotlang)]]]);
+        $textnowpayments = strtr($textbotlang['users']['Balance']['invoiceCreated2'], ['{invoice}' => $randomString, '{price}' => number_format($user['Processing_value'], 0)])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'cubepay', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpcubepay');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
@@ -427,8 +415,8 @@ if (function_exists('sf_guard') && sf_guard()) {
             }
             return;
         }
-        $paymentkeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['payment_link']]]]]);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, number_format($user['Processing_value'], 0))
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'abangateway', ['url' => $pay['payment_link']], $textbotlang)]]]);
+        $textnowpayments = strtr($textbotlang['users']['Balance']['invoiceCreated2'], ['{invoice}' => $randomString, '{price}' => number_format($user['Processing_value'], 0)])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'abangateway', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpabangateway');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
@@ -461,8 +449,8 @@ if (function_exists('sf_guard') && sf_guard()) {
         }
         $stmt = $pdo->prepare("INSERT INTO Payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,id_invoice,dec_not_confirmed) VALUES (?,?,?,?,?,?,?,?)");
         $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), $user['Processing_value'], "Unpaid", $Payment_Method, $invoice, (string) ($pay['slug'] ?? '')]);
-        $paymentkeyboard = json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['Balance']['payments'], 'url' => $pay['pay_url']]]]]);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['invoiceCreated2'], $randomString, number_format($user['Processing_value'], 0))
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'variza', ['url' => $pay['pay_url']], $textbotlang)]]]);
+        $textnowpayments = strtr($textbotlang['users']['Balance']['invoiceCreated2'], ['{invoice}' => $randomString, '{price}' => number_format($user['Processing_value'], 0)])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'variza', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpvariza');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
@@ -546,14 +534,8 @@ if (function_exists('sf_guard') && sf_guard()) {
         }
         update("Payment_report", "dec_not_confirmed", $paylink['data']['id'], "id_order", $randomString);
         $pricetoman = number_format($user['Processing_value'], 0);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['keyboard']['diamondPayment'], 'url' => "t.me/AvidTrx_Bot?start=" . $paylink['data']['id']]
-                ],
-            ]
-        ]);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['transactionCreated3'], $randomString, $pricetoman)
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'iranpay3', ['url' => "t.me/AvidTrx_Bot?start=" . $paylink['data']['id']], $textbotlang)]]]);
+        $textnowpayments = strtr($textbotlang['users']['Balance']['transactionCreated3'], ['{invoice}' => $randomString, '{price}' => $pricetoman])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'iranpay3', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpiranpay3');
         topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard);
@@ -593,15 +575,9 @@ if (function_exists('sf_guard') && sf_guard()) {
         $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice]);
         topup_disc_promise_save($randomString, $from_id, $user['lang'] ?? 'fa', 'digitaltron', $user['Processing_value']);
         $affilnecurrency = pay_value("walletaddress", $user['lang'] ?? null);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['keyboard']['sendDepositLink'], 'callback_data' => "sendresidarze-{$randomString}"]
-                ]
-            ]
-        ]);
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[topup_gw_pay_button($user['lang'] ?? 'fa', 'digitaltron', ['callback_data' => "sendresidarze-{$randomString}"], $textbotlang)]]]);
         $formatprice = number_format($user['Processing_value'], 0);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['transactionCreatedTron'], $randomString, $affilnecurrency, $trxprice, $formatprice)
+        $textnowpayments = strtr($textbotlang['users']['Balance']['transactionCreatedTron'], ['{invoice}' => $randomString, '{address}' => $affilnecurrency, '{amount}' => $trxprice, '{price}' => $formatprice])
             . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'digitaltron', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helpofflinearze');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
