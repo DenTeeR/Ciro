@@ -38,6 +38,22 @@ $find = function (array $msgs, callable $f) {
 };
 $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?) ON DUPLICATE KEY UPDATE ValuePay = VALUES(ValuePay)")->execute(['frenzyex_api_key', 'fx_rig']);
 $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?) ON DUPLICATE KEY UPDATE ValuePay = VALUES(ValuePay)")->execute(['frenzyexstatus', 'onfrenzyex']);
+// off: nothing of it to change, and the way to turn it on
+$has = fn(array $msgs, $cb) => $find($msgs, fn($b) => ($b['callback_data'] ?? '') === $cb) !== null;
+$says = fn(array $msgs, $w) => str_contains(implode("\n", array_column($msgs, 0)), $w);
+$fxText = 'bt_edit|fa|users.Balance.frenzyexInvoiceCreated';
+$pdo->exec("UPDATE PaySetting SET ValuePay = 'offfrenzyex' WHERE NamePay = 'frenzyexstatus'");
+$page = $do('1000', 'cb', 'bt_group|fa|x:topup:invoice', '63');
+$ok(!$has($page, $fxText) && $has($page, 'bt_edit|fa|users.Balance.tetrapayInvoiceCreated'), 'the invoices page has the gateway that is on, not the one that is off');
+$ok($says($page, '💳 درگاه‌های پرداخت') && $says($page, 'FrenzyEx'), '... and says which are off and where to turn them on');
+$page = $do('1000', 'cb', 'topupgwgrp:fa:rialforex', '63');
+$ok(!$has($page, 'topupgw:fa:frenzyex') && $has($page, 'topupgw:fa:tetrapay') && $says($page, 'FrenzyEx'), '... the same in the list of gateways');
+$ok(!$has($do('1000', 'cb', 'topupgwlist:fa', '63'), 'topupgw:fa:card'), '... card-to-card too');
+foreach ([$fxText, 'topupgw:fa:frenzyex'] as $cb) {
+    $page = $do('1000', 'cb', $cb, '63');
+    $ok(count($page) === 1 && $says($page, 'خاموشه') && mb_strlen($page[0][0]) <= 200, "an old button to it ($cb) answers with a pop-up");
+}
+$pdo->exec("UPDATE PaySetting SET ValuePay = 'onfrenzyex' WHERE NamePay = 'frenzyexstatus'");
 $before = $pdo->query("SELECT text_edit, topup_invoice_btnstyle, lang_gateways FROM setting LIMIT 1")->fetch(PDO::FETCH_ASSOC);
 $pdo->exec("UPDATE setting SET lang_gateways = '{\"fa\":[\"frenzyex\"]}'");
 $pdo->exec("UPDATE user SET lang = 'fa', roll_Status = 1, verify = 1 WHERE id = '2000'");
@@ -51,8 +67,8 @@ $ok($inv && str_contains($inv[0], '50,000') && !preg_match('/\{(invoice|price|mi
 
 // its own page leads to the text and to the button
 $page = $do('1000', 'cb', 'topupgw:fa:frenzyex', '63');
-$ok($find($page, fn($b) => ($b['callback_data'] ?? '') === 'bt_edit|fa|users.Balance.frenzyexInvoiceCreated') !== null, '🎨 ← درگاه‌ها ← FrenzyEx has the invoice text');
-$ok($find($page, fn($b) => ($b['callback_data'] ?? '') === 'gwinvbtn:fa:frenzyex') !== null, '... and the look of its buttons');
+$ok($has($do('1000', 'cb', 'bt_group|fa|x:topup:invoice', '63'), $fxText) && $has($page, $fxText), 'on: the invoice text is on both pages');
+$ok($has($page, 'gwinvbtn:fa:frenzyex'), '... and the look of its buttons');
 
 $do('1000', 'cb', 'btact|text|fa|users.Balance.frenzyexInvoiceCreated', '63');
 $do('1000', 'text', 'فاکتور من {invoice} به مبلغ {price} تا {minutes} دقیقه، 50% هدیه');

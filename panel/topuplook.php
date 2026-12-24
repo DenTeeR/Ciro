@@ -16,7 +16,7 @@ $tp = $fa['Admin']['TopupPkg'];
 $lang = web_lang_pick();
 $tx = lang_tab_texts($lang);
 $names = gateway_registry($fa);
-$gws = array_values(array_filter(gateway_all_keys(), fn($k) => gateway_applicable_for_lang($k, $lang)));
+$gws = array_values(array_filter(gateway_all_keys(), fn($k) => gateway_live($k, $lang)));
 $key = (string) ($_GET['gw'] ?? $_POST['gw'] ?? '');
 $key = in_array($key, $gws, true) ? $key : ($gws[0] ?? '');
 $has = $key !== '' ? topup_gw_customizables($key) : [];
@@ -260,11 +260,12 @@ $chk = fn($name, $on, $label) => '<label class="lang-chip"><input type="checkbox
 
 <?= web_lang_tabs($lang, fn($code) => 'topuplook.php?' . http_build_query(['lang' => $code])) ?>
 <div class="lang-tabs fade-up">
-  <?php foreach ($gws as $g): $live = gateway_allowed_for_lang($g, $lang) && gateway_globally_on($g); ?>
-    <a href="topuplook.php?<?= http_build_query(['lang' => $lang, 'gw' => $g]) ?>" class="lang-tab<?= $g === $key ? ' on' : '' ?>"><?= $live ? '' : '⟦i:circle:muted⟧ ' ?><?= htmlspecialchars(ui_plain(trim(strip_tags((string) ($names[$g] ?? $g))))) ?></a>
+  <?php foreach ($gws as $g): ?>
+    <a href="topuplook.php?<?= http_build_query(['lang' => $lang, 'gw' => $g]) ?>" class="lang-tab<?= $g === $key ? ' on' : '' ?>"><?= htmlspecialchars(ui_plain(trim(strip_tags((string) ($names[$g] ?? $g))))) ?></a>
   <?php endforeach; ?>
 </div>
 
+<?= web_gateways_off_note($lang, bt_gateways_off($lang)) ?>
 <?php if ($key === ''): ?>
   <div class="notice notice-warn"><?= $t['discNoGateways'] ?></div>
 <?php else: ?>

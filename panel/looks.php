@@ -122,7 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $famWrites = [];
     if ($err === null && $kind === 'gateway') {
         foreach (array_keys(gateway_groups()) as $group) {
-            $p = (array) ($_POST['fam'][$group] ?? []);
+            // only the categories the form had: the others keep what they have
+            if (!isset($_POST['fam'][$group])) {
+                continue;
+            }
+            $p = (array) $_POST['fam'][$group];
             $name = trim((string) ($p['name'] ?? ''));
             if (containsHtmlMarkup($name) || mb_strlen($name) > 64) {
                 $err = $t['menuNameInvalid'];
@@ -173,6 +177,7 @@ $face = function ($key) use ($items, $section) {
 ?>
 
 <?= web_lang_tabs($lang, fn($code) => 'looks.php?' . http_build_query(['lang' => $code, 'kind' => $kind])) ?>
+<?= $kind === 'gateway' ? web_gateways_off_note($lang, bt_gateways_off($lang)) : '' ?>
 <div class="lang-tabs fade-up">
   <?php foreach ($kinds as $k => $label): ?>
     <a href="looks.php?<?= http_build_query(['lang' => $lang, 'kind' => $k]) ?>" class="lang-tab<?= $k === $kind ? ' on' : '' ?>"><?= htmlspecialchars($label) ?></a>
@@ -230,7 +235,7 @@ $face = function ($key) use ($items, $section) {
           <div class="set-ctl"><label class="lang-chip"><input type="checkbox" name="groups" value="1"<?= topup_group_methods_on($lang) ? ' checked' : '' ?>> <?= $t['refOn'] ?></label></div></div>
         <div class="set-row" style="flex-direction:column;align-items:stretch"><div><div class="set-label">⟦i:folder-kanban⟧ <?= $t['looksFamilies'] ?></div><div class="set-hint"><?= $t['looksFamiliesHint'] ?></div></div>
           <div class="tbl-wrap"><table class="tbl-xl"><tbody>
-          <?php foreach (array_keys(gateway_groups()) as $group): $fs = topup_group_btnstyle_for($lang, $group); $fname = trim(strip_tags((string) gateway_group_label($group, $famTx))); ?>
+          <?php foreach (array_filter(array_keys(gateway_groups()), fn($g) => (bool) array_filter(gateway_group_members($g, $lang), fn($k) => gateway_live($k, $lang))) as $group): $fs = topup_group_btnstyle_for($lang, $group); $fname = trim(strip_tags((string) gateway_group_label($group, $famTx))); ?>
             <tr>
               <td class="cs"><?= htmlspecialchars($fname) ?></td>
               <td><input type="text" class="input" name="fam[<?= $group ?>][name]" value="<?= htmlspecialchars((string) ($fs['label'] ?? '')) ?>" placeholder="<?= htmlspecialchars($fname) ?>" maxlength="64"></td>

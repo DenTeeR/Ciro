@@ -199,6 +199,79 @@ if (!function_exists('bt_map')) {
         return mb_strpos((string) $label, 'دکمه:') === 0 && strpos((string) $key, 'textbot.') === 0
             || in_array($key, ['textbot.cardRandomAmountNotice', 'users.Balance.askReceiptImage', 'users.Balance.receiptNeedsPhotoOrText', 'users.Balance.sendReceipt', 'users.Balance.linkpayments'], true);
     }
+    // the gateways whose customers read this text - a text of theirs is offered
+    // only while one of them is on; [] for a text of the whole shop
+    function bt_text_gateways($key)
+    {
+        static $of = null;
+        if ($of === null) {
+            $of = [
+                'users.Balance.cubepayCardDetails' => ['cubepay'],
+                'users.Balance.tetrapayReturnWaiting' => ['tetrapay'],
+                'users.Balance.tetrapayReturnPaid' => ['tetrapay'],
+                'users.Balance.tetrapayReturnExpired' => ['tetrapay'],
+                'users.Balance.zarinpal' => ['zarinpal', 'aqayepardakht'],
+                'users.Balance.changeto' => ['digitaltron'],
+                'users.Balance.queueBusy' => ['abangateway'],
+                'users.Balance.askReceiptOrTron' => ['digitaltron'],
+                'users.Balance.sendReceipt' => ['card', 'digitaltron'],
+                'users.Balance.sendReceiptAndConfig' => ['card', 'digitaltron'],
+            ];
+            foreach (['users.Balance.cardNotAvailable', 'users.Balance.noActiveCard', 'users.Balance.askReceiptImage', 'users.Balance.receiptNeedsPhotoOrText', 'users.Balance.receiptSentRenew',
+                'users.Balance.receiptSentExtraVolume', 'users.Balance.receiptSentExtraTime', 'users.Balance.onlyOneImage', 'users.Balance.receiptCooldown', 'textbot.cardRandomAmountNotice'] as $k) {
+                $of[$k] = ['card'];
+            }
+            foreach (gateway_all_keys() as $g) {
+                if (($k = topup_gw_invoice_text_key($g)) !== null) {
+                    $of[$k][] = $g;
+                }
+            }
+        }
+        return $of[(string) $key] ?? [];
+    }
+    function bt_text_off($key, $lang)
+    {
+        $of = bt_text_gateways($key);
+        return $of && !array_filter($of, fn($g) => gateway_live($g, $lang));
+    }
+    // of these gateways (all of them by default), the ones this language has
+    // but that are off
+    function bt_gateways_off($lang, $among = null)
+    {
+        return array_values(array_filter($among ?? gateway_all_keys(), fn($g) => gateway_applicable_for_lang($g, $lang) && !gateway_live($g, $lang)));
+    }
+    function bt_gateway_names(array $keys, $lang)
+    {
+        return array_map(fn($g) => trim(strip_tags((string) gateway_tab_name($lang, $g))), $keys);
+    }
+    // 🔒 under a list the off gateways are left out of: which, and where to turn
+    // them on; '' when none is
+    function bt_gateways_note($lang, array $off)
+    {
+        global $textbotlang;
+        if (!$off) {
+            return '';
+        }
+        $t = $textbotlang['bottext']['menu'];
+        $names = array_map(fn($n) => htmlspecialchars($n, ENT_NOQUOTES), bt_gateway_names(array_values(array_unique($off)), $lang));
+        return strtr($t['gwOffNote'], ['{list}' => implode('، ', $names)]);
+    }
+    // the same as a pop-up, for a tap on what belongs to a gateway that is off
+    function bt_gateway_off_alert(array $of, $lang)
+    {
+        global $textbotlang, $callback_query_id;
+        $t = $textbotlang['bottext']['menu'];
+        $off = bt_gateways_off($lang, $of);
+        telegram('answerCallbackQuery', [
+            'callback_query_id' => $callback_query_id,
+            'text' => strtr($t[$off ? 'gwOffAlert' : 'gwNotHere'], [
+                '{gateway}' => mb_strimwidth(implode(' / ', bt_gateway_names($off ?: $of, $lang)), 0, 60, '…'),
+                '{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang,
+            ]),
+            'show_alert' => true,
+            'cache_time' => 1,
+        ]);
+    }
     // the pages an old group name now means: a 🎨 message sent before the new
     // layout, and the buttons other menus open a group with, still land right
     function bt_map_alias($group)
@@ -445,7 +518,7 @@ if (!function_exists('bt_menu_payload')) {
             $l = bt_map_link($entry, $lang);
             return $l === null ? null : ['text' => $l[0], 'callback_data' => $l[1], 'style' => $l[2] ? 'success' : 'primary'];
         }
-        if (!isset($items[$entry])) {
+        if (!isset($items[$entry]) || bt_text_off($entry, $lang)) {
             return null;
         }
         $at = bt_item_lang($entry, $lang);
@@ -530,9 +603,11 @@ if (!function_exists('bt_menu_payload')) {
         $self = "x:{$s}" . ($page !== '' ? ":{$page}" : '') . ($err ? ':err' : '');
         $rows = [];
         $see = [];
+        $off = [];
         foreach (bt_map_items($s, $page, $err) as $entry) {
             $btn = bt_entry_button($entry, $lang, $decorate, $items);
             if ($btn === null) {
+                $off = array_merge($off, bt_gateways_off($lang, bt_text_gateways($entry)));
                 continue;
             }
             $rows[] = [$btn];
@@ -550,6 +625,7 @@ if (!function_exists('bt_menu_payload')) {
                 $rows[] = [['text' => bt_map_err_label(), 'callback_data' => "bt_group|{$lang}|{$self}:err", 'style' => bt_menu_touched("{$self}:err", $lang, $decorate, $items) ? 'success' : 'primary']];
             }
         }
+        $empty = !$rows;
         // only where there is something to put back, and it asks first
         if (bt_menu_touched($self, $lang, $decorate, $items, true)) {
             $rows[] = [['text' => $t['resetBtn'], 'callback_data' => "bt_rstask|{$lang}|{$self}", 'style' => 'danger']];
@@ -561,11 +637,14 @@ if (!function_exists('bt_menu_payload')) {
             $rows[] = $home;
         }
         $rows[] = $close;
-        $text = '<b>' . bt_map_path($self) . "</b>\n{$langName}\n\n" . ($page === '' && !$err ? $sec['about'] : $t[$err ? 'errAbout' : 'pageAbout']);
+        $text = '<b>' . bt_map_path($self) . "</b>\n{$langName}\n\n" . ($page === '' && !$err ? $sec['about'] : $t[$empty && $off ? 'gwPageEmpty' : ($err ? 'errAbout' : 'pageAbout')]);
         if ($see) {
             $text .= "\n\n" . $t['nowLabel'] . "\n<blockquote expandable>" . implode("\n", $see) . '</blockquote>';
         }
-        return [$text . "\n\n" . $t['legend'], json_encode(['inline_keyboard' => $rows])];
+        if ($off) {
+            $text .= "\n\n" . bt_gateways_note($lang, $off);
+        }
+        return [$text . ($empty ? '' : "\n\n" . $t['legend']), json_encode(['inline_keyboard' => $rows])];
     }
     // everything a search can land on: [callback, name, where, words], the map
     // first, then buttons whose editor is not a row of their own
@@ -575,6 +654,13 @@ if (!function_exists('bt_menu_payload')) {
         $all = [];
         foreach (bt_items_by_key() as $key => $it) {
             $page = bt_map_page($key);
+            if (bt_text_off($key, $lang)) {
+                // found, but locked: the tap says to turn its gateway on first
+                if (bt_gateways_off($lang, bt_text_gateways($key))) {
+                    $all[] = ["bt_edit|{$lang}|{$key}", '🔒 ' . $it['label'], bt_map_path($page !== '' ? $page : 'x:topup'), bt_item_text($key, $lang)];
+                }
+                continue;
+            }
             if ($page !== '') {
                 $live = in_array($key, bt_btnitem_keys(), true) ? genbtn_row_label($key, $lang) : null;
                 $all[] = ['bt_edit|' . bt_item_lang($key, $lang) . "|{$key}", $live !== null ? '🔘 ' . $live[0] : $it['label'], bt_map_path($page), $live !== null ? $live[0] : bt_item_text($key, $lang)];
@@ -608,7 +694,7 @@ if (!function_exists('bt_menu_payload')) {
         foreach (array_keys(gateway_registry($textbotlang)) as $k) {
             if (gateway_applicable_for_lang($k, $lang)) {
                 $name = gateway_tab_name($lang, $k);
-                $all[] = ["topupgw:{$lang}:{$k}", '💳 ' . $name, bt_map_path('x:topup'), $name];
+                $all[] = ["topupgw:{$lang}:{$k}", (gateway_live($k, $lang) ? '💳 ' : '🔒 ') . $name, bt_map_path('x:topup'), $name];
             }
         }
         foreach (volumepct_tiers_map() as $i => $tier) {
@@ -686,7 +772,7 @@ if (!function_exists('bt_menu_payload')) {
             }
         }
         foreach ($items as $key => $it) {
-            if (bt_map_page($key) === '' && mb_strpos((string) $it['label'], 'دکمه:') !== 0 && $decorate($key, '')[1] !== '') {
+            if (bt_map_page($key) === '' && mb_strpos((string) $it['label'], 'دکمه:') !== 0 && !bt_text_off($key, $lang) && $decorate($key, '')[1] !== '') {
                 $out[] = ["bt_edit|{$lang}|{$key}", $decorate($key, $it['label'])[0], bt_map_path('x:topup'), ''];
             }
         }
@@ -767,7 +853,8 @@ if (!function_exists('bt_menu_payload')) {
     }
     function bt_menu_reset($lang, $group)
     {
-        $keys = array_values(array_filter(bt_map_keys($group), fn($e) => $e[0] !== '@'));
+        // what an off gateway has was not on the list that was agreed to: it stays
+        $keys = array_values(array_filter(bt_map_keys($group), fn($e) => $e[0] !== '@' && !bt_text_off($e, $lang)));
         bottext_reset_keys(array_values(array_filter($keys, fn($k) => bt_item_lang($k, $lang) === $lang)), $lang);
         if ($shared = array_values(array_filter($keys, fn($k) => bt_item_lang($k, $lang) !== $lang))) {
             bottext_reset_keys($shared, 'fa');

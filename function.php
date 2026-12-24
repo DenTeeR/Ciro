@@ -9657,6 +9657,13 @@ if (!function_exists('gateway_applicable_for_lang')) {
         return $lang === 'fa' || !in_array($key, gateway_fa_only_keys(), true);
     }
 }
+if (!function_exists('gateway_live')) {
+    // on for this language's customers right now
+    function gateway_live($key, $lang)
+    {
+        return gateway_applicable_for_lang($key, $lang) && gateway_allowed_for_lang($key, $lang) && gateway_globally_on($key);
+    }
+}
 if (!function_exists('gateway_single_lang')) {
     // A gateway that exists in exactly one language. Its fields may still be
     // stored globally - that is gw_field_scope()'s business and none of this

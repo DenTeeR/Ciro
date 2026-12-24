@@ -156,7 +156,7 @@ if (!function_exists('btnset_hub_payload')) {
             [['text' => '🎭 ایموجی و استیکر دکمه‌ها', 'callback_data' => "btnset_open:emoji:{$lang}", 'style' => 'primary']],
             [['text' => '📐 چیدمان دکمه‌ها', 'callback_data' => "btnset_open:layout:{$lang}", 'style' => 'primary']],
             [['text' => '✏️ نام و نمایش دکمه‌ها', 'callback_data' => "btnset_open:rename:{$lang}", 'style' => 'primary']],
-            [['text' => $textbotlang['bottext']['backToListLabel'], 'callback_data' => "btact|back|{$lang}", 'style' => 'danger']],
+            [['text' => $textbotlang['bottext']['menu']['backBtn'], 'callback_data' => "bt_group|{$lang}|x:start", 'style' => 'danger']],
             [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']],
         ]];
         return json_encode($kb);
@@ -4248,8 +4248,12 @@ if (!function_exists('topup_gw_group_payload')) {
     function topup_gw_group_payload($lang, $group, $textbotlang)
     {
         $rows = [];
-        foreach (gateway_group_members($group, $lang) as $key) {
-            $rows[] = [gateway_tab_button($lang, $key, "topupgw:{$lang}:{$key}")];
+        $members = gateway_group_members($group, $lang);
+        foreach ($members as $key) {
+            // only what a customer can meet: an off one is named under the list
+            if (gateway_live($key, $lang)) {
+                $rows[] = [gateway_tab_button($lang, $key, "topupgw:{$lang}:{$key}")];
+            }
         }
         $rows[] = [['text' => $textbotlang['Admin']['GatewayLang']['backBtn'], 'callback_data' => "topupgwlist:{$lang}", 'style' => 'danger']];
         $rows[] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']];
@@ -4257,11 +4261,12 @@ if (!function_exists('topup_gw_group_payload')) {
             '{group}' => gateway_tab_group_name($lang, $group),
             '{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang,
         ]);
-        return [$cap, json_encode(['inline_keyboard' => $rows])];
+        $note = bt_gateways_note($lang, bt_gateways_off($lang, $members));
+        return [$cap . ($note !== '' ? "\n\n" . $note : ''), json_encode(['inline_keyboard' => $rows])];
     }
 }
 if (!function_exists('topup_gw_list_payload')) {
-    // every gateway, card-to-card included: it also has its own shortcut button
+    // every gateway that is on, card-to-card included: it also has its own shortcut button
     // on the 💰 screen, but listing it here too keeps this one place where the
     // whole set can be walked through
     function topup_gw_list_payload($lang, $textbotlang)
@@ -4271,7 +4276,7 @@ if (!function_exists('topup_gw_list_payload')) {
         // each row is the gateway as this tab's customer sees it: the tab's
         // own name, with the name and emoji set in 🎨 ظاهر نمایش درگاه ها
         foreach (array_keys(gateway_registry($textbotlang)) as $key) {
-            if (!gateway_applicable_for_lang($key, $lang)) {
+            if (!gateway_live($key, $lang)) {
                 continue;
             }
             // same families as 💎 مالی → 💳 درگاه‌های پرداخت, drawn at the
@@ -4289,10 +4294,10 @@ if (!function_exists('topup_gw_list_payload')) {
         }
         $rows[] = [['text' => $textbotlang['Admin']['GatewayLang']['backBtn'], 'callback_data' => "bt_group|{$lang}|x:topup", 'style' => 'danger']];
         $rows[] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'bt_close', 'style' => 'danger']];
-        $cap = strtr($textbotlang['Admin']['TopupPkg']['gwListCaption'], [
-            '{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang,
-        ]);
-        return [$cap, json_encode(['inline_keyboard' => $rows])];
+        $cap = $textbotlang['Admin']['TopupPkg'][$shown || count($rows) > 2 ? 'gwListCaption' : 'gwListNone'];
+        $cap = strtr($cap, ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);
+        $note = bt_gateways_note($lang, bt_gateways_off($lang));
+        return [$cap . ($note !== '' ? "\n\n" . $note : ''), json_encode(['inline_keyboard' => $rows])];
     }
 }
 if (!function_exists('card_invoice_btncolor_payload')) {
@@ -6622,11 +6627,16 @@ if (!function_exists('topup_group_hub_payload')) {
             ));
         return [$cap, json_encode(['inline_keyboard' => $rows])];
     }
+    // the categories a customer meets: those with a gateway that is on
+    function topup_groups_live($lang)
+    {
+        return array_values(array_filter(array_keys(gateway_groups()), fn($g) => (bool) array_filter(gateway_group_members($g, $lang), fn($k) => gateway_live($k, $lang))));
+    }
     function topup_group_color_payload($lang, $textbotlang)
     {
         $styleEmoji = ['' => '⚪', 'primary' => '🔵', 'success' => '🟢', 'danger' => '🔴'];
         $rows = [];
-        foreach (array_keys(gateway_groups()) as $group) {
+        foreach (topup_groups_live($lang) as $group) {
             $style = topup_group_btnstyle_for($lang, $group);
             $btn = topup_styled_button(gateway_group_label($group, lang_tab_texts($lang)), $style, "gwgrpcolpick:{$lang}:{$group}", 'primary');
             $color = (string) ($style['color'] ?? '');
@@ -6639,7 +6649,7 @@ if (!function_exists('topup_group_hub_payload')) {
     function topup_group_rename_payload($lang, $textbotlang)
     {
         $rows = [];
-        foreach (array_keys(gateway_groups()) as $group) {
+        foreach (topup_groups_live($lang) as $group) {
             $style = topup_group_btnstyle_for($lang, $group);
             $btn = topup_styled_button(gateway_group_label($group, lang_tab_texts($lang)), $style, "gwgrprenpick:{$lang}:{$group}", 'primary');
             if (trim((string) ($style['label'] ?? '')) !== '') {
@@ -14726,6 +14736,11 @@ SMS Forward پرداخت رو با پیامک واقعی بانک تایید م�
     Editmessagetext($from_id, $message_id, $tp_cap, $tp_kb, 'HTML');
 } elseif (preg_match('/^topupgw:([a-z]{2}):([a-z0-9]+)$/', $datain, $tp_m) && $adminrulecheck['rule'] == "administrator") {
     if (!in_array($tp_m[2], gateway_all_keys(), true)) {
+        return;
+    }
+    // a search result, or a list sent before it was turned off
+    if (!gateway_live($tp_m[2], $tp_m[1])) {
+        bt_gateway_off_alert([$tp_m[2]], $tp_m[1]);
         return;
     }
     // remember that this gateway's edits were started from 🎨 → 💰, so every
@@ -24045,6 +24060,9 @@ if ($datain == "linkappsetting") {
     $help_lang = $help_m[2];
     $help_kb = btnstyle_kindhub_payload($help_kind, $help_lang, $textbotlang);
     $help_caption = strtr($textbotlang['Admin']['BtnStyle'][btnstyle_kindhub_caption_key($help_kind)], ['{lang}' => $textbotlang['bottext']['langs'][$help_lang]]);
+    if ($help_kind === 'gateway' && ($gw_note = bt_gateways_note($help_lang, bt_gateways_off($help_lang))) !== '') {
+        $help_caption .= "\n\n" . $gw_note;
+    }
     Editmessagetext($from_id, $message_id, $help_caption, $help_kb, 'HTML');
 } elseif (preg_match('/^help_item:(\d+):(fa|en)$/', $datain, $help_m) && $adminrulecheck['rule'] == "administrator") {
     list($help_info, $help_kb) = help_item_menu_payload($help_m[1], $help_m[2], $textbotlang);
@@ -24568,6 +24586,10 @@ if ($datain == "linkappsetting") {
     $bt_key = subapps_legacy_key($dataget[2]);
     if (!in_array($bt_lang, panel_langs(), true)) {
         $bt_lang = 'fa';
+    }
+    if (bt_text_off($bt_key, $bt_lang)) {
+        bt_gateway_off_alert(bt_text_gateways($bt_key), $bt_lang);
+        return;
     }
     list($btm_text, $btm_kb) = bottext_item_menu_payload($bt_key, $bt_lang, $textbotlang);
     Editmessagetext($from_id, $message_id, $btm_text, $btm_kb, 'HTML');

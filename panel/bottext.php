@@ -211,6 +211,7 @@ foreach (genbtn_alias_map() as $alias => $key) {
 $counts = [];
 $changedIn = [];
 $visible = [];
+$gwOff = [];
 foreach ($labels as $key => $meta) {
     $default = $dig($defaults, $key);
     if ($default === null) {
@@ -229,6 +230,13 @@ foreach ($labels as $key => $meta) {
     }
     if ($query !== '' && mb_stripos($key . "\n" . $meta['label'] . "\n" . $current, $query) === false
         && mb_strpos(bt_menu_norm($meta['label'] . "\n" . $current), bt_menu_norm($query)) === false) {
+        continue;
+    }
+    // a text of gateways that are off is not offered; the page says so
+    if (bt_text_off($key, $lang)) {
+        if ($filtered ? ($section === '' || $sec === $section) : $onPage === $group) {
+            $gwOff = array_merge($gwOff, bt_gateways_off($lang, bt_text_gateways($key)));
+        }
         continue;
     }
     foreach (['*', $sec, $onPage] as $c) {
@@ -306,6 +314,7 @@ echo web_lang_assets();
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+<?= web_gateways_off_note($lang, $gwOff) ?>
 <div class="card fade-up" style="overflow:visible">
     <?php
     // what has its own editor, on the page the bot has it on

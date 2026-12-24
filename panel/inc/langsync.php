@@ -99,6 +99,19 @@ function web_lang_html(string $code, string $label): string
     return $flag !== '' ? $flag . htmlspecialchars(ui_plain($label)) : htmlspecialchars($label);
 }
 
+// 🔒 the bot's «only gateways that are on» note, with the way to turn one on
+function web_gateways_off_note(string $lang, array $off): string
+{
+    global $textbotlang;
+    if (!$off) {
+        return '';
+    }
+    $names = array_map('htmlspecialchars', bt_gateway_names(array_values(array_unique($off)), $lang));
+    $t = $textbotlang['panel'];
+    return '<div class="notice notice-warn gw-off" style="margin-bottom:14px">' . sprintf($t['gwOffNoteWeb'], 'gateways.php?lang=' . urlencode($lang))
+        . '<details style="margin-top:6px"><summary style="cursor:pointer">' . sprintf($t['gwOffListWeb'], count($names)) . '</summary>' . implode('، ', $names) . '</details></div>';
+}
+
 // the language tabs over a page; $url builds a tab's link from its code ('' = all),
 // $counts (code => n) puts how many there are beside a tab's name
 function web_lang_tabs(string $current, callable $url, bool $withAll = false, array $counts = []): string
