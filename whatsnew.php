@@ -1771,7 +1771,7 @@ return [
             . "1️⃣ توی پنل تتراپی (dash.tetra98.com) همین ربات رو برای درگاهت ثبت کن و کلید API بگیر.\n"
             . "2️⃣ پنل ادمین ← 💎 مالی ← 💳 درگاه‌های پرداخت ← 💱 درگاه‌های ارزی ریالی ← تتراپی ← ⚙️ تنظیمات ← «🔑 کلید API»\n"
             . "3️⃣ (پیشنهادی) یه کلید وب‌هوک هم توی پنل تتراپی بساز و توی «🔐 کلید امضای وب‌هوک» بزن، بعد درگاه رو روشن کن.\n"
-            . "🎨 متن فاکتور و پیام‌های برگشت: 🎨 شخصی‌سازی پیام‌های ربات ← 💰 افزایش موجودی (هر زبان جدا)\n"
+            . "🎨 متن فاکتور و پیام‌های برگشت: 🎨 شخصی‌سازی پیام‌های ربات ← 💰 پیام‌ها و ظاهر افزایش موجودی ← ⏳ در جریان پرداخت (هر زبان جدا)\n"
             . "🌐 پنل وب: درگاه‌های پرداخت ← تتراپی</blockquote>",
         'en' => "<blockquote>💠 <b>New: the TetraPay gateway, on its new version (v1)</b>\n"
             . "The old TetraPay gateway («درگاه پرداخت ریالی دوم») is gone and its new version is in the «💱 درگاه‌های ارزی ریالی» group. The customer pays online or card to card and the wallet is topped up automatically. For example:\n"
@@ -1783,7 +1783,7 @@ return [
             . "1️⃣ In TetraPay's panel (dash.tetra98.com) register this bot for your gateway and take the API key.\n"
             . "2️⃣ Admin panel → 💎 مالی → 💳 درگاه‌های پرداخت → 💱 درگاه‌های ارزی ریالی → تتراپی → ⚙️ تنظیمات → «🔑 کلید API»\n"
             . "3️⃣ (Recommended) make a webhook key in TetraPay's panel too, enter it under «🔐 کلید امضای وب‌هوک», then turn the gateway on.\n"
-            . "🎨 The invoice and the return messages: 🎨 شخصی‌سازی پیام‌های ربات → 💰 افزایش موجودی (per language)\n"
+            . "🎨 The invoice and the return messages: 🎨 شخصی‌سازی پیام‌های ربات → 💰 پیام‌ها و ظاهر افزایش موجودی → ⏳ در جریان پرداخت (per language)\n"
             . "🌐 Web panel: Payment gateways → TetraPay</blockquote>",
     ],
 ];
