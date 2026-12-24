@@ -1826,4 +1826,24 @@ return [
             . "3️⃣ «🔘 ویرایش دکمه‌های صفحه‌ی پشتیبانی» → layout, colour, emoji or name\n"
             . "🌐 Web panel: دکمه‌ها → صفحه‌ی پشتیبانی (سوالات متداول) (name, colour, emoji and hiding)</blockquote>",
     ],
+    [
+        'n' => 106,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>📚 <b>منوی آموزش با اسم دسته‌ی بلند هم باز می‌شه</b>\n"
+            . "اگه اسم یه دسته‌بندی آموزش بلند بود (بیشتر از حدود ۲۶ حرف)، تلگرام کل منو رو رد می‌کرد و مشتری با زدن «📚 آموزش» فقط استیکرش رو می‌دید. مثلاً:\n"
+            . "دسته‌ی «آموزش اتصال به سرویس در گوشی آیفون» منو رو از کار می‌نداخت؛ حالا عادی باز می‌شه.\n"
+            . "• ایموجی پریمیوم دسته‌ها و آموزش‌ها هم به مشتری نشون داده نمی‌شد؛ حالا نشون داده می‌شه.\n"
+            . "• لازم نیست کاری کنی؛ دسته‌ها و آموزش‌هات سر جاشونن.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 📚 پیام و دکمه‌های آموزش\n"
+            . "2️⃣ 📚 مدیریت آموزش‌ها (افزودن/ویرایش/حذف)، یا پایین‌تر 🎨 ظاهر دکمه‌های آموزش برای رنگ و ایموجی\n"
+            . "🌐 پنل وب: آموزش‌ها</blockquote>",
+        'en' => "<blockquote>📚 <b>The tutorials menu opens with a long category name too</b>\n"
+            . "When a tutorial category had a long name (past about 26 Persian letters), Telegram refused the whole menu and a customer tapping 📚 saw only its sticker. For example:\n"
+            . "the category «آموزش اتصال به سرویس در گوشی آیفون» broke the menu; now it opens as usual.\n"
+            . "• Premium emoji of categories and tutorials were not shown to customers either; now they are.\n"
+            . "• There is nothing to do; your categories and tutorials are where they were.\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 📚 پیام و دکمه‌های آموزش\n"
+            . "2️⃣ 📚 مدیریت آموزش‌ها (افزودن/ویرایش/حذف), or 🎨 ظاهر دکمه‌های آموزش below it for colour and emoji\n"
+            . "🌐 Web panel: آموزش‌ها</blockquote>",
+    ],
 ];

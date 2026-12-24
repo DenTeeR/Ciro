@@ -1,5 +1,5 @@
 <?php
-// php tap.php <user_id> text "<text>" | cb "<data>" [msg_id] | photo "<caption>"
+// php tap.php <user_id> text "<text>" | cb "<data>" [msg_id] | photo "<caption>" | video "<caption>"
 // Sends one update to the rig's bot and prints the Telegram calls it made.
 // Exit code 1 when the bot did not answer 200 or made no call at all.
 if (PHP_SAPI !== 'cli') {
@@ -23,6 +23,11 @@ if ($kind === 'cb') {
     $msg = ['message_id' => 100 + $upd, 'from' => $from, 'chat' => $chat, 'date' => time()];
     if ($kind === 'text') {
         $msg['text'] = $arg;
+    } elseif ($kind === 'video') {
+        $msg['video'] = ['file_id' => 'VIDEO_' . $upd, 'duration' => 5];
+        if ($arg !== '') {
+            $msg['caption'] = $arg;
+        }
     } elseif ($kind === 'photo') {
         $msg['photo'] = [['file_id' => 'PHOTO_small', 'width' => 90], ['file_id' => 'PHOTO_big_' . $upd, 'width' => 800]];
         if ($arg !== '') {

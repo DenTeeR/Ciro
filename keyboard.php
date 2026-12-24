@@ -900,6 +900,7 @@ $helpcwtgory = ['inline_keyboard' => []];
 $datahelp = [];
 $help_cat_disp_lang = $users['lang'] ?? 'fa';
 $help_cat_buttons_byfa = [];
+$help_cat_section = help_layout_section($help_cat_disp_lang, 'categories');
 // tutorials the admin left out of every category ("هیچ‌کدام") - they sit under
 // the category rows on the same screen instead of being unreachable
 $help_uncat_rows = [];
@@ -907,7 +908,7 @@ foreach ($help_cat_rows as $result) {
     $help_cat_raw = trim((string) ($result['category'] ?? ''));
     if ($help_cat_raw === '' || $help_cat_raw === '0') {
         $help_uncat_view = help_resolve_lang($result, $help_cat_disp_lang);
-        $help_uncat_rows[] = ['text' => $help_uncat_view['name'], 'callback_data' => "helpos_{$result['id']}"];
+        $help_uncat_rows[] = help_menu_button($help_uncat_view['name'], "helpos_{$result['id']}", $result['id'], help_layout_section($help_cat_disp_lang, 'tutorials'));
         continue;
     }
     if (in_array($result['category'], $datahelp))
@@ -917,22 +918,13 @@ foreach ($help_cat_rows as $result) {
     $datahelp[] = $result['category'];
     $help_cat_view = help_resolve_lang($result, $help_cat_disp_lang);
     $help_cat_label = ($help_cat_view['category'] !== '') ? $help_cat_view['category'] : $result['category'];
-    $help_cat_buttons_byfa[$result['category']] = ['text' => $help_cat_label, 'callback_data' => "helpctgoryـ{$result['category']}"];
+    // blue out of the box (tutorials are green)
+    $help_cat_buttons_byfa[$result['category']] = help_menu_button($help_cat_label, help_cat_callback($result['category']), $result['category'], $help_cat_section, 'primary');
 }
-// apply the admin's per-language order/width/emoji (📐 چیدمان / 🎭 ایموجی
-// under 🎨 نمایش دسته‌بندی و آموزش‌ها), keyed by the base (fa) category
+// apply the admin's per-language order and width (📐 چیدمان under
+// 🎨 نمایش دسته‌بندی و آموزش‌ها), keyed by the base (fa) category
 // string — see help_layout_items()'s docblock for why
-$help_cat_section = help_layout_section($help_cat_disp_lang, 'categories');
 $help_cat_ordered = help_layout_visible(help_layout_apply_order(array_keys($help_cat_buttons_byfa), $help_cat_section['order']), $help_cat_section);
-foreach ($help_cat_ordered as $help_cat_fa_key) {
-    $help_cat_emoji = $help_cat_section['emoji'][$help_cat_fa_key] ?? '';
-    if ($help_cat_emoji !== '') {
-        $help_cat_buttons_byfa[$help_cat_fa_key]['text'] = $help_cat_emoji . ' ' . $help_cat_buttons_byfa[$help_cat_fa_key]['text'];
-    }
-    // categories are blue out of the box (tutorials are green)
-    $help_cat_color = $help_cat_section['color'][$help_cat_fa_key] ?? '';
-    $help_cat_buttons_byfa[$help_cat_fa_key]['style'] = in_array($help_cat_color, ['primary', 'success', 'danger'], true) ? $help_cat_color : 'primary';
-}
 $helpcwtgory['inline_keyboard'] = array_merge($helpcwtgory['inline_keyboard'], help_layout_chunk_rows($help_cat_ordered, $help_cat_buttons_byfa, $help_cat_section['width']));
 foreach ($help_uncat_rows as $help_uncat_btn) {
     $helpcwtgory['inline_keyboard'][] = [$help_uncat_btn];

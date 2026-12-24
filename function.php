@@ -21374,6 +21374,45 @@ if (!function_exists('help_section_on')) {
         return is_array($rows) ? $rows : [];
     }
 }
+if (!function_exists('help_cat_callback')) {
+    // A category's button names it by a short code. The name itself used to go
+    // there, and Telegram takes 64 bytes at most: a name past about 26 Persian
+    // letters made it refuse the whole menu, so 📚 answered with nothing but
+    // its sticker.
+    function help_cat_callback($category)
+    {
+        return 'helpcat_' . substr(md5((string) $category), 0, 16);
+    }
+    // the tutorials behind a tapped category button; a menu sent before the
+    // codes («helpctgoryـ» + the name) still opens
+    function help_rows_for_callback($data)
+    {
+        if (strpos((string) $data, 'helpctgoryـ') === 0) {
+            return help_rows_for_user(substr((string) $data, strlen('helpctgoryـ')));
+        }
+        return array_values(array_filter(help_rows_for_user(), function ($row) use ($data) {
+            return help_cat_callback($row['category'] ?? '') === (string) $data;
+        }));
+    }
+}
+if (!function_exists('help_menu_button')) {
+    // one 📚 category or tutorial button as the customer gets it: its name with
+    // the emoji (normal or premium) and colour set in 🎨 ظاهر دکمه‌های آموزش
+    function help_menu_button($label, $callback, $key, array $section, $defaultColor = '')
+    {
+        $emo = help_layout_emoji_prefix((string) $key, $section);
+        $btn = ['text' => $emo['prefix'] . $label, 'callback_data' => $callback];
+        if ($emo['icon'] !== '') {
+            $btn['icon_custom_emoji_id'] = $emo['icon'];
+        }
+        $color = $section['color'][(string) $key] ?? '';
+        $color = in_array($color, ['primary', 'success', 'danger'], true) ? $color : $defaultColor;
+        if ($color !== '') {
+            $btn['style'] = $color;
+        }
+        return $btn;
+    }
+}
 if (!function_exists('help_category_list')) {
     // Categories used to exist only as whatever strings the tutorials happened
     // to carry, so a category could not be created before its first tutorial
@@ -22013,7 +22052,7 @@ if (!function_exists('help_layout_items')) {
     // language-independent), label == resolved name for $lang.
     // 'categories': key == the base (fa) category string (stable identity —
     // this is also what routes end-user taps, see keyboard.php's
-    // "helpctgoryـ{category}" callback_data), label == resolved per-language
+    // help_cat_callback()), label == resolved per-language
     // category text. Keying categories by the base string (not the resolved
     // label) matters: if the label were the key, re-translating a category's
     // display name would silently orphan any saved order/width/emoji for it.

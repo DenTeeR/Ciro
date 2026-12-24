@@ -4118,24 +4118,14 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         $helplist = help_rows_for_user();
         $helpidos = ['inline_keyboard' => []];
         $help_tut_buttons = [];
+        // the admin's per-language tutorial order/width/emoji/colour (🎨 ظاهر
+        // دکمه‌های آموزش)
+        $help_tut_section = help_layout_section($user['lang'], 'tutorials');
         foreach ($helplist as $result) {
             $help_resolved = help_resolve_lang($result, $user['lang']);
-            $help_tut_buttons[(string) $result['id']] = ['text' => $help_resolved['name'], 'callback_data' => "helpos_{$result['id']}"];
+            $help_tut_buttons[(string) $result['id']] = help_menu_button($help_resolved['name'], "helpos_{$result['id']}", $result['id'], $help_tut_section);
         }
-        // apply the admin's per-language tutorial order/width/emoji (📐
-        // چیدمان / 🎭 ایموجی under 🎨 نمایش دسته‌بندی و آموزش‌ها)
-        $help_tut_section = help_layout_section($user['lang'], 'tutorials');
         $help_tut_ordered = help_layout_visible(help_layout_apply_order(array_keys($help_tut_buttons), $help_tut_section['order']), $help_tut_section);
-        foreach ($help_tut_ordered as $help_tut_key) {
-            $help_tut_emoji = $help_tut_section['emoji'][$help_tut_key] ?? '';
-            if ($help_tut_emoji !== '') {
-                $help_tut_buttons[$help_tut_key]['text'] = $help_tut_emoji . ' ' . $help_tut_buttons[$help_tut_key]['text'];
-            }
-            $help_tut_color = $help_tut_section['color'][$help_tut_key] ?? '';
-            if ($help_tut_color !== '' && in_array($help_tut_color, ['primary', 'success', 'danger'], true)) {
-                $help_tut_buttons[$help_tut_key]['style'] = $help_tut_color;
-            }
-        }
         $helpidos['inline_keyboard'] = array_merge($helpidos['inline_keyboard'], help_layout_chunk_rows($help_tut_ordered, $help_tut_buttons, $help_tut_section['width']));
         if (feature_value('linkappstatus', $user['lang'] ?? 'fa', $setting['linkappstatus']) == "1") {
             $helpidos['inline_keyboard'][] = [
@@ -4155,26 +4145,17 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
             sendmessage($from_id, $help_list_caption, $json_list_help, 'HTML');
         }
     }
-} elseif (preg_match('/^helpctgoryـ(.*)/', $datain, $dataget)) {
-    $helplist = help_rows_for_user($dataget[1]);
+} elseif (preg_match('/^(helpcat_|helpctgoryـ)/', $datain)) {
+    $helplist = help_rows_for_callback($datain);
     $helpidos = ['inline_keyboard' => []];
     $help_tut_buttons = [];
+    $help_tut_section = help_layout_section($user['lang'], 'tutorials');
     foreach ($helplist as $result) {
         $help_resolved = help_resolve_lang($result, $user['lang']);
-        $help_tut_buttons[(string) $result['id']] = ['text' => $help_resolved['name'], 'callback_data' => "helpos_{$result['id']}"];
+        // tutorials are green out of the box (categories are blue)
+        $help_tut_buttons[(string) $result['id']] = help_menu_button($help_resolved['name'], "helpos_{$result['id']}", $result['id'], $help_tut_section, 'success');
     }
-    $help_tut_section = help_layout_section($user['lang'], 'tutorials');
     $help_tut_ordered = help_layout_visible(help_layout_apply_order(array_keys($help_tut_buttons), $help_tut_section['order']), $help_tut_section);
-    foreach ($help_tut_ordered as $help_tut_key) {
-        $help_tut_emoji = $help_tut_section['emoji'][$help_tut_key] ?? '';
-        if ($help_tut_emoji !== '') {
-            $help_tut_buttons[$help_tut_key]['text'] = $help_tut_emoji . ' ' . $help_tut_buttons[$help_tut_key]['text'];
-        }
-        // tutorials are green out of the box (categories are blue) - an admin
-        // colour set in 🎨 نمایش دسته‌بندی و آموزش‌ها still wins
-        $help_tut_color = $help_tut_section['color'][$help_tut_key] ?? '';
-        $help_tut_buttons[$help_tut_key]['style'] = in_array($help_tut_color, ['primary', 'success', 'danger'], true) ? $help_tut_color : 'success';
-    }
     $helpidos['inline_keyboard'] = array_merge($helpidos['inline_keyboard'], help_layout_chunk_rows($help_tut_ordered, $help_tut_buttons, $help_tut_section['width']));
     // own-key button of this caption ('hb'), so its label/colour/emoji are
     // editable in 🎨 شخصی‌سازی ← 📚 پیام و دکمه‌های آموزش like every other button

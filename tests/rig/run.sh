@@ -95,6 +95,9 @@ tap 2000 text /start
 step "☎️ the support page's buttons in 🎨"
 php "$HERE/support_buttons.php" || bad "support buttons (above)"
 
+step "📚 the tutorials menu"
+php "$HERE/help_menu.php" || bad "tutorials menu (above)"
+
 step "TetraPay: update of a bot that used its old API"
 php "$HERE/tetrapay_upgrade.php" || bad "TetraPay update (above)"
 
