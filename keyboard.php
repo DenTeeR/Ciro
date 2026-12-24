@@ -3157,7 +3157,7 @@ if (!empty($bcb_tap) && function_exists('genbtn_tap_sticker') && function_exists
 }
 $sticker_btn_key = null;
 $menu_tap_from_text = false;
-if (!empty($datain) && isset($sticker_callback_map[$datain]) && !$bcb_sent) {
+if (!empty($datain) && isset($sticker_callback_map[$datain]) && !$bcb_sent && empty($back_tap)) {
     $sticker_btn_key = $sticker_callback_map[$datain];
 } elseif (!empty($text)) {
     $text_stripped = strip_leading_emoji($text);
@@ -3181,7 +3181,7 @@ if ($menu_tap_from_text) {
     update("user", "menu_tap_id", $mt_msId > 0 ? $mt_msId . ':' . $sticker_btn_key : "0", "id", $from_id);
 } elseif ($sticker_btn_key !== null) {
     // a glass tap that RE-OPENS the same section (📚 آموزش -> a category ->
-    // بازگشت, which comes back as helpbtns) still shows the screen that tap
+    // a بازگشت sent before those carried "bk|") still shows the screen that tap
     // message opened, so its id has to survive - dropping it here is what left
     // the user's own "📚 آموزش" message behind when ❌ بستن was finally tapped.
     // A glass tap into a DIFFERENT section still drops it, as before.

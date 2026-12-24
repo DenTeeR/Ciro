@@ -1846,4 +1846,28 @@ return [
             . "2️⃣ 📚 مدیریت آموزش‌ها (افزودن/ویرایش/حذف), or 🎨 ظاهر دکمه‌های آموزش below it for colour and emoji\n"
             . "🌐 Web panel: آموزش‌ها</blockquote>",
     ],
+    [
+        'n' => 107,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>🖼 <b>دکمه‌ی برگشت دیگه استیکر تکراری نمی‌فرسته</b>\n"
+            . "توی «📚 آموزش»، برگشت از لیست آموزش‌ها به دسته‌بندی‌ها استیکر بخش رو دوباره می‌فرستاد و چت پر از استیکر می‌شد. مثلاً:\n"
+            . "مشتری سه بار وارد یه دسته می‌شد و برمی‌گشت؛ سه تا استیکر اضافه می‌موند. حالا فقط بار اول که «📚 آموزش» رو می‌زنه میاد.\n"
+            . "• برگشت از «📨 تیکت‌های من» به پشتیبانی هم همین‌طور شد.\n"
+            . "• لازم نیست کاری کنی. دکمه‌ای که قبل از آپدیت توی چت مشتری مونده، شاید یه بار دیگه استیکر بفرسته.\n"
+            . "عوض کردن یا برداشتن خود استیکر:\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات ← 🔘 تنظیمات دکمه‌های منوی اصلی\n"
+            . "2️⃣ 🎭 ایموجی و استیکر دکمه‌ها ← ✨ استیکر پریمیوم دکمه‌ها\n"
+            . "3️⃣ روی «📚 آموزش» بزن\n"
+            . "🌐 پنل وب: چیدمان کیبورد (منوی اصلی)</blockquote>",
+        'en' => "<blockquote>🖼 <b>The back button no longer sends the sticker again</b>\n"
+            . "In 📚 tutorials, going back from a category's tutorials to the categories sent the section's sticker again and the chat filled up with them. For example:\n"
+            . "a customer who opened a category and went back three times was left with three extra stickers. Now it comes once, when they tap 📚.\n"
+            . "• Going back from 📨 my tickets to support works the same way now.\n"
+            . "• There is nothing to do. A button left in a customer's chat from before the update may send it one more time.\n"
+            . "To change or remove the sticker itself:\n"
+            . "1️⃣ 🎨 شخصی‌سازی پیام‌های ربات → 🔘 تنظیمات دکمه‌های منوی اصلی\n"
+            . "2️⃣ 🎭 ایموجی و استیکر دکمه‌ها → ✨ استیکر پریمیوم دکمه‌ها\n"
+            . "3️⃣ Tap 📚 آموزش\n"
+            . "🌐 Web panel: چیدمان کیبورد (منوی اصلی)</blockquote>",
+    ],
 ];

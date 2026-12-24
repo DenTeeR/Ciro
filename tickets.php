@@ -288,7 +288,7 @@ if (!function_exists('tk_on')) {
             }
             $rows[] = $nav;
         }
-        $rows[] = [bt_button($lang, 'users.support.tkBackSupportBtn', $s['tkBackSupportBtn'], 'supportbtns', 'danger')];
+        $rows[] = [bt_button($lang, 'users.support.tkBackSupportBtn', $s['tkBackSupportBtn'], 'bk|supportbtns', 'danger')];
         $key = $total > 0 ? 'tkListCaption' : 'tkListEmpty';
         bottext_extras_key_hint('users.support.' . $key);
         $text = strtr($s[$key], ['{count}' => $total]);

@@ -77,6 +77,46 @@ $pdo->exec("UPDATE help SET category = '0'");
 $tut = $find($buttons($tap('2000', 'text', '/help')), 'کلیپ آیفون');
 $ok(($tut['icon_custom_emoji_id'] ?? '') === '5368324170671202287', 'also in the list without categories', $tut);
 
+// ---- going back inside the section sends no sticker again ----
+// one on the main-menu button, one on the category caption
+$main = $pdo->query("SELECT keyboardmain FROM setting")->fetchColumn();
+$layout = json_decode($main, true);
+foreach ($layout['keyboard'] as $r => $row) {
+    foreach ($row as $c => $b) {
+        if (in_array($b['text'] ?? '', ['text_help', 'text_support'], true)) {
+            $layout['keyboard'][$r][$c]['sticker'] = 'MENU_' . $b['text'];
+        }
+    }
+}
+$layout['text_stickers'] = ['users.help.categoryCaption' => 'CAPTION_help', 'users.support.btnsupport' => 'CAPTION_support'] + ($layout['text_stickers'] ?? []);
+$pdo->prepare("UPDATE setting SET keyboardmain = ?")->execute([json_encode($layout, JSON_UNESCAPED_UNICODE)]);
+$stickers = fn(array $calls) => array_values(array_map(fn($c) => $c['p']['sticker'], array_filter($calls, fn($c) => strcasecmp($c['m'], 'sendsticker') === 0)));
+$texts = fn(array $calls) => implode(' ', array_map(fn($c) => $c['p']['text'] ?? '', $calls));
+$last = fn(array $btns) => end($btns)['callback_data'] ?? '';
+$stickerId = fn() => (string) $pdo->query("SELECT menu_sticker_id FROM user WHERE id = '2000'")->fetchColumn();
+$t = require dirname(__DIR__, 2) . '/lang/fa.php';
+$pdo->prepare("UPDATE help SET category = ? WHERE id = ?")->execute([$long, $ids['کلیپ آیفون']]);
+$pdo->prepare("UPDATE help SET Media_os = '', type_Media_os = '' WHERE id = ?")->execute([$ids['کلیپ اندروید']]);
+
+$open = $tap('2000', 'text', $t['textbot']['help']);
+$ok($stickers($open) === ['MENU_text_help', 'CAPTION_help'], 'opening 📚 sends its stickers', $stickers($open));
+$kept = $stickerId();
+$list = $buttons($tap('2000', 'cb', $find($buttons($open), $long)['callback_data'] ?? '', '70'));
+$back = $tap('2000', 'cb', $last($list), '70');
+$ok($stickers($back) === [] && strpos($texts($back), $t['users']['help']['categoryCaption']) !== false, 'back from the tutorials to the categories sends none', $back);
+foreach (['کلیپ آیفون' => 'a video', 'کلیپ اندروید' => 'a text'] as $name => $kind) {
+    $back = $tap('2000', 'cb', $last($buttons($tap('2000', 'cb', 'helpos_' . $ids[$name], '70'))), '70');
+    $ok($stickers($back) === [] && $find($buttons($back), $long), "nor does back from {$kind}", $back);
+}
+$closed = array_map(fn($c) => (string) ($c['p']['message_id'] ?? ''), $tap('2000', 'cb', 'mmclose:he', '70'));
+$ok((int) $kept > 0 && in_array($kept, $closed, true), "❌ still takes the section's sticker away", [$kept, $closed]);
+$ok($stickers($tap('2000', 'cb', 'helpbtns', '70')) === ['MENU_text_help', 'CAPTION_help'], 'the glass main menu sends them as before');
+$tickets = $tap('2000', 'cb', 'tk|l|0', '70');
+$back = $tap('2000', 'cb', $last($buttons($tickets)), '70');
+$ok($stickers($back) === [] && strpos($texts($back), $t['users']['support']['btnsupport']) !== false, '☎️: back from the tickets sends none', $back);
+$ok($stickers($tap('2000', 'cb', 'supportbtns', '70')) === ['MENU_text_support', 'CAPTION_support'], 'and opening it does');
+
+$pdo->prepare("UPDATE setting SET keyboardmain = ?")->execute([$main]);
 $pdo->exec("DELETE FROM help");
 $pdo->exec("UPDATE setting SET help_categories = NULL, help_layout = NULL");
 exit($failed ? 1 : 0);

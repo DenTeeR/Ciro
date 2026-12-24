@@ -4162,7 +4162,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $help_cat_lang = $user['lang'] ?? 'fa';
     if (!bt_button_hidden($help_cat_lang, 'users.help.listCaption')) {
         $helpidos['inline_keyboard'][] = [
-            bt_button($help_cat_lang, 'users.help.listCaption', $textbotlang['users']['help']['backToCategoriesBtn'] ?? $textbotlang['users']['backmenu'], "helpbtns", 'danger'),
+            bt_button($help_cat_lang, 'users.help.listCaption', $textbotlang['users']['help']['backToCategoriesBtn'] ?? $textbotlang['users']['backmenu'], "bk|helpbtns", 'danger'),
         ];
     }
     $json_list_help = json_encode($helpidos);
@@ -4173,7 +4173,7 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
     $helpdata = select("help", "*", "id", $helpid, "select");
     if ($helpdata !== false) {
         $help_resolved = help_resolve_lang($helpdata, $user['lang']);
-        $help_back_cb = (strlen($help_resolved['media']) != 0) ? "helpbtn" : "helpbtns";
+        $help_back_cb = (strlen($help_resolved['media']) != 0) ? "bk|helpbtn" : "bk|helpbtns";
         // own-key button of the category caption ('hv'), so its label/colour/
         // emoji are editable in 🎨 شخصی‌سازی ← 📚 پیام و دکمه‌های آموزش
         $help_view_lang = $user['lang'] ?? 'fa';

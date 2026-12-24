@@ -334,6 +334,9 @@ if (!function_exists('bottext_send_extras')) {
     function bottext_send_extras($chat_id, $text, $bot_token = null)
     {
         static $bts_sent = [];
+        if (!empty($GLOBALS['back_tap']) && (string) $chat_id === (string) ($GLOBALS['from_id'] ?? '')) {
+            return 0;
+        }
         $bts_extras = bottext_extras_for_text($text, $chat_id);
         if ($bts_extras === null) {
             return 0;
@@ -637,6 +640,14 @@ $bcb_tap = null;
 if (preg_match('/^bcb\|([a-z0-9]{2})\|(.+)$/', $datain, $bcb_m)) {
     $bcb_tap = $bcb_m[1];
     $datain = $bcb_m[2];
+}
+// a 🔙 button that reopens the first screen of the section it is in arrives as
+// "bk|<action>": same action, but that screen's stickers came when the section
+// was opened and are still in the chat, so none is sent again
+$back_tap = false;
+if (strncmp($datain, 'bk|', 3) === 0) {
+    $back_tap = true;
+    $datain = substr($datain, 3);
 }
 $last_name = $update['message']['from']['last_name']  ?? $update["callback_query"]["from"]["last_name"] ?? $update["inline_query"]['from']['last_name'] ?? '';
 $first_name = $update['message']['from']['first_name']  ?? $update["callback_query"]["from"]["first_name"] ?? $update["inline_query"]['from']['first_name'] ?? '';
