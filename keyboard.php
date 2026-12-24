@@ -372,9 +372,8 @@ if ($adminrulecheck['rule'] == "administrator") {
             [['text' => $textbotlang['Admin']['Status']['btn']]],
             [['text' => $textbotlang['Admin']['btnKeyboard']['managementPanel']], ['text' => $textbotlang['Admin']['btnKeyboard']['addPanel']]],
             [['text' => $textbotlang['Admin']['btnKeyboard']['manageUser']], ['text' => $textbotlang['keyboard']['shopSettings']]],
-            // 📚 بخش آموزش moved into 🎨 شخصی‌سازی پیام‌های ربات ← 📚 پیام و دکمه‌های
-            // آموزش, so it is no longer a second entry point of its own here
-            [['text' => $textbotlang['keyboard']['supportSection']]],
+            // 📚 : adding and editing tutorials; how the customer sees them is in 🎨 ← 📚 آموزش
+            [['text' => $textbotlang['keyboard']['supportSection']], ['text' => $textbotlang['keyboard']['educationSection']]],
             [['text' => $textbotlang['keyboard']['botReport']], ['text' => $textbotlang['keyboard']['panelFeatures']]],
             [['text' => $textbotlang['keyboard']['generalSettings']], ['text' => $textbotlang['keyboard']['pendingReceipts']]],
             [['text' => $textbotlang['bottext']['open_button']]],

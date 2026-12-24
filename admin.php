@@ -2512,10 +2512,8 @@ if (!function_exists('help_home_payload')) {
             'callback_data' => "help_status:{$lang}:" . ($help_sec_on ? '1' : '0'),
             'style' => $help_sec_on ? 'success' : 'danger',
         ]];
-        // 🎨 نمایش دسته‌بندی و آموزش‌ها is reached from 🎨 شخصی‌سازی پیام‌های ربات ←
-        // 📚 پیام و دکمه‌های آموزش now; a second copy here just split one setting
-        // across two menus
-        $kb['inline_keyboard'][] = [['text' => '🔙 بازگشت به منوی قبل', 'callback_data' => "bt_group|{$lang}|x:help", 'style' => 'danger']];
+        // how the customer sees all this: the same page 🎨 has, back to here
+        $kb['inline_keyboard'][] = [['text' => '🎨 متن‌ها و دکمه‌ها', 'callback_data' => "bt_group|{$lang}|x:help", 'style' => 'primary']];
         $kb['inline_keyboard'][] = [['text' => $textbotlang['bottext']['btn_close'], 'callback_data' => 'help_close', 'style' => 'danger']];
         $help_caption_tpl = $help_tab_texts['Admin']['Help']['homeCaption'] ?? $textbotlang['Admin']['Help']['homeCaption'];
         $help_caption = strtr($help_caption_tpl, ['{lang}' => $textbotlang['bottext']['langs'][$lang] ?? $lang]);

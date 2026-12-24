@@ -156,7 +156,7 @@ $ok($back($k) === ['bt_group|fa|x:svc'], 'a page to its section', $back($k));
 $k = $step('bt_group|fa|x:svc');
 $ok($back($k) === ['btact|back|fa'], 'a section to the front page', $back($k));
 // from a feature's own settings: back to those, not into 🎨
-foreach (['arh|hub|fa' => 'x:svc:auto', 'wbh|hub|fa' => 'x:auto:back', 'wth|hub|fa' => 'x:account:wt', 'paygsec:fa' => 'x:payg'] as $hub => $page) {
+foreach (['help_lang:fa' => 'x:help', 'arh|hub|fa' => 'x:svc:auto', 'wbh|hub|fa' => 'x:auto:back', 'wth|hub|fa' => 'x:account:wt', 'paygsec:fa' => 'x:payg'] as $hub => $page) {
     $shown = null;
     $k = $step($hub);
     $ok(isset($k["bt_group|fa|{$page}"]), "{$hub} opens its texts", $k);
@@ -188,6 +188,27 @@ $k = $step('gwlang:fa');
 $ok(isset($k['gwgrp:fa']), 'the payment categories\' switch is in 💳 درگاه‌های پرداخت', $k);
 $k = $step('gwgrp:fa');
 $ok(isset($k['gwgrptog:fa']) && in_array('gwlang:fa', $back($k), true), 'with its switch, back to there', $k);
+
+// and by a button, not only for who knows its name: each is on the admin's keyboards
+$bottom = function ($what) use ($log, $say) {
+    $n = count(file($log));
+    $say('text', $what);
+    $all = [];
+    foreach (array_slice(file($log), $n) as $l) {
+        foreach (json_decode(json_decode($l, true)['p']['reply_markup'] ?? '', true)['keyboard'] ?? [] as $row) {
+            $all = array_merge($all, array_column($row, 'text'));
+        }
+    }
+    return $all;
+};
+foreach (['/panel' => ['📚 بخش آموزش'], '⚙️ تنظیمات عمومی' => ['🛡 دسترسی ادمین‌ها', '🌐 تنظیمات تغییر زبان'], '🏬 تنظیمات فروشگاه' => ['⏱ اکانت ساعتی', '🧩 حجم دلخواه', '💎 مالی']] as $menu => $btns) {
+    $has = $bottom($menu);
+    $ok(!array_diff($btns, $has), "{$menu} has " . implode(', ', $btns), $has);
+}
+[, $k] = $say('text', '💎 مالی');
+$ok(isset($k['gwgrp:fa']), '🗂 دسته‌بندی درگاه‌ها is in 💎 مالی', $k);
+[, $k] = $say('text', '📚 بخش آموزش');
+$ok(isset($k['help_add'], $k['help_view_list:fa'], $k['help_cats:fa']), 'tutorials are added and edited from 📚 بخش آموزش', $k);
 
 $pdo->prepare('UPDATE setting SET text_edit = ?, button_edit = ?')->execute($keep);
 echo $failed ? "  {$failed} failed\n" : '';

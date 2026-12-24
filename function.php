@@ -20226,7 +20226,7 @@ if (!function_exists('cfgcol_back_set')) {
         foreach ($keyboard as $row) {
             foreach ((array) $row as $btn) {
                 // (a 🔙 to such a screen is not one of its tabs)
-                if (!preg_match('/^\s*🔙/u', (string) ($btn['text'] ?? '')) && preg_match('/^(umlang:|paygsec:|arh\|hub\||wbh\|hub\||wth\|hub\||gwlang:)[a-z]{2}$/', (string) ($btn['callback_data'] ?? ''), $at)) {
+                if (!preg_match('/^\s*🔙/u', (string) ($btn['text'] ?? '')) && preg_match('/^(umlang:|paygsec:|help_lang:|arh\|hub\||wbh\|hub\||wth\|hub\||gwlang:)[a-z]{2}$/', (string) ($btn['callback_data'] ?? ''), $at)) {
                     return $at[1] . $to[1];
                 }
             }

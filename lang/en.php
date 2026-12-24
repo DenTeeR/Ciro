@@ -3533,6 +3533,7 @@ Current amount: %s',
 👤 <b>User management:</b> <i>search, user lists and broadcast messages</i>
 🏬 <b>Shop settings:</b> <i>products, gateways, discount codes and hourly accounts</i>
 🤙 <b>Support section:</b> <i>the support ID and departments</i>
+📚 <b>Tutorial section:</b> <i>adding and editing tutorials</i>
 🛠 <b>Panel features:</b> <i>each server\'s options</i>
 ⚙️ <b>General settings:</b> <i>channels, reports, admins, backup and update</i>
 💵 <b>Unconfirmed receipts:</b> <i>card-to-card payments waiting for approval</i>
