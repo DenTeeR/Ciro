@@ -1758,4 +1758,32 @@ return [
             . "🎨 Texts and buttons: 🎨 شخصی‌سازی پیام‌های ربات → 👤 مدیریت کاربر → 🎁 گیفت پیام همگانی (per language)\n"
             . "🌐 Web panel: Broadcast gifts (the list, gifts taken, end now) · bot texts → user management</blockquote>",
     ],
+    [
+        'n' => 103,
+        'date' => '2026-12-24',
+        'fa' => "<blockquote>💠 <b>جدید: درگاه «تتراپی» با نسخهٔ جدید (v1)</b>\n"
+            . "درگاه قدیمی تتراپی («درگاه پرداخت ریالی دوم») برداشته شد و نسخهٔ جدیدش اومد توی دستهٔ «💱 درگاه‌های ارزی ریالی». مشتری آنلاین یا کارت‌به‌کارت پرداخت می‌کنه و کیف پولش خودکار شارژ می‌شه. مثلاً:\n"
+            . "مشتری شارژ ۵۰٬۰۰۰ تومانی می‌زنه، دکمهٔ پرداخت بات تتراپی رو باز می‌کنه، پرداخت می‌کنه، برمی‌گرده به ربات و همون لحظه شارژ شده.\n"
+            . "• پیش‌فرض <b>خاموشه</b>. فقط اگه درگاه قبلی رو با کلید جدید (با <code>tp_live_</code> شروع می‌شه) داشتی، کلید و روشن/خاموش بودنش خودش منتقل شده؛ وگرنه باید کلید جدید بزنی.\n"
+            . "• کف و سقف، کش‌بک، بسته‌ها، اسم و رنگ دکمهٔ درگاه قبلی هم منتقل شده.\n"
+            . "• اگه مشتری برنگرده، ربات هر ۳ دقیقه خودش از تتراپی می‌پرسه. هر پرداخت فقط یک بار شارژ می‌شه.\n"
+            . "• اگه مبلغ واریزی کمتر از فاکتور باشه، خودکار شارژ نمی‌شه و توی گروه گزارش بهت خبر می‌ده.\n"
+            . "1️⃣ توی پنل تتراپی (dash.tetra98.com) همین ربات رو برای درگاهت ثبت کن و کلید API بگیر.\n"
+            . "2️⃣ پنل ادمین ← 💎 مالی ← 💳 درگاه‌های پرداخت ← 💱 درگاه‌های ارزی ریالی ← تتراپی ← ⚙️ تنظیمات ← «🔑 کلید API»\n"
+            . "3️⃣ (پیشنهادی) یه کلید وب‌هوک هم توی پنل تتراپی بساز و توی «🔐 کلید امضای وب‌هوک» بزن، بعد درگاه رو روشن کن.\n"
+            . "🎨 متن فاکتور و پیام‌های برگشت: 🎨 شخصی‌سازی پیام‌های ربات ← 💰 افزایش موجودی (هر زبان جدا)\n"
+            . "🌐 پنل وب: درگاه‌های پرداخت ← تتراپی</blockquote>",
+        'en' => "<blockquote>💠 <b>New: the TetraPay gateway, on its new version (v1)</b>\n"
+            . "The old TetraPay gateway («درگاه پرداخت ریالی دوم») is gone and its new version is in the «💱 درگاه‌های ارزی ریالی» group. The customer pays online or card to card and the wallet is topped up automatically. For example:\n"
+            . "a customer tops up 50,000 toman, the pay button opens TetraPay's bot, they pay, come back to the bot and it is already credited.\n"
+            . "• <b>Off</b> by default. Only if the old gateway had a new key (it starts with <code>tp_live_</code>) did the key and its on/off state move over by themselves; otherwise enter a new key.\n"
+            . "• The old gateway's range, cashback, packages, name and button colour moved over too.\n"
+            . "• If the customer does not come back, the bot asks TetraPay every 3 minutes. Each payment is credited only once.\n"
+            . "• A payment of less than the invoice is not credited automatically; the report group tells you about it.\n"
+            . "1️⃣ In TetraPay's panel (dash.tetra98.com) register this bot for your gateway and take the API key.\n"
+            . "2️⃣ Admin panel → 💎 مالی → 💳 درگاه‌های پرداخت → 💱 درگاه‌های ارزی ریالی → تتراپی → ⚙️ تنظیمات → «🔑 کلید API»\n"
+            . "3️⃣ (Recommended) make a webhook key in TetraPay's panel too, enter it under «🔐 کلید امضای وب‌هوک», then turn the gateway on.\n"
+            . "🎨 The invoice and the return messages: 🎨 شخصی‌سازی پیام‌های ربات → 💰 افزایش موجودی (per language)\n"
+            . "🌐 Web panel: Payment gateways → TetraPay</blockquote>",
+    ],
 ];

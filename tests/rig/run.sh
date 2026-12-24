@@ -15,7 +15,7 @@ HERE="$ROOT/tests/rig"
 export RIG_DIR=$(mktemp -d)
 export RIG_LOG="$RIG_DIR/tg_calls.jsonl"
 export DB_HOST=${DB_HOST:-127.0.0.1} DB_USER=${DB_USER:-rig} DB_PASS=${DB_PASS:-rigpass} DB_NAME=${DB_NAME:-ciro_rig}
-export BOT_PORT=${BOT_PORT:-18080} TG_PORT=${TG_PORT:-18081}
+export BOT_PORT=${BOT_PORT:-18080} TG_PORT=${TG_PORT:-18081} TETRA_PORT=${TETRA_PORT:-18082}
 BOT="$RIG_DIR/bot"
 fail=0
 step() { printf '\n== %s\n' "$*"; }
@@ -40,13 +40,15 @@ mysqli_set_charset(\$connect, "utf8mb4");
 \$adminnumber = '1000';
 \$domainhosts = '127.0.0.1:${BOT_PORT}';
 \$usernamebot = 'rigbot';
+defined('TETRAPAY_API_BASE') || define('TETRAPAY_API_BASE', 'http://127.0.0.1:${TETRA_PORT}');
 CFG
 
 step "servers"
 (cd "$HERE" && php -S 127.0.0.1:$TG_PORT fake_tg.php >"$RIG_DIR/fake_tg.log" 2>&1 &)
+(cd "$HERE" && php -S 127.0.0.1:$TETRA_PORT fake_tetra.php >"$RIG_DIR/fake_tetra.log" 2>&1 &)
 (cd "$BOT" && env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy php -S 127.0.0.1:$BOT_PORT >"$RIG_DIR/bot_server.log" 2>&1 &)
 for i in $(seq 1 20); do curl -s --noproxy '*' -o /dev/null "http://127.0.0.1:$TG_PORT/bot1/getMe" && break; sleep 0.5; done
-trap 'pkill -f "php -S 127.0.0.1:$TG_PORT" ; pkill -f "php -S 127.0.0.1:$BOT_PORT"' EXIT
+trap 'pkill -f "php -S 127.0.0.1:$TG_PORT" ; pkill -f "php -S 127.0.0.1:$TETRA_PORT" ; pkill -f "php -S 127.0.0.1:$BOT_PORT"' EXIT
 
 step "schema (table.php, twice: an update must work on what the install made)"
 (cd "$BOT" && php table.php >"$RIG_DIR/table1.log" 2>&1) || bad "table.php failed: $(tail -3 "$RIG_DIR/table1.log")"
@@ -71,6 +73,9 @@ tap 2000 cb "wt|x" 92
 tap 1000 cb "arh|hub|fa" 60
 tap 1000 cb "wbh|hub|fa" 61
 tap 1000 cb "wth|hub|fa" 62
+tap 1000 cb "gwgroup:fa:rialforex" 63
+tap 1000 cb "gwset:fa:tetrapay" 63
+tap 1000 cb "topupgwgrp:fa:rialforex" 64
 tap 1000 cb "bt_group|fa|misc" 63
 tap 1000 cb "bt_group|en|msmore" 63
 tap 1000 cb "bt_group|fa|account" 63
@@ -87,8 +92,14 @@ tap 1000 cb usertestrst_puoff 66
 tap 1000 cb usertestrst_hide 66
 tap 2000 text /start
 
+step "TetraPay: update of a bot that used its old API"
+php "$HERE/tetrapay_upgrade.php" || bad "TetraPay update (above)"
+
+step "TetraPay: invoices, return, webhook, cron"
+php "$HERE/tetrapay.php" || bad "TetraPay (above)"
+
 step "crons"
-for c in winback NoticationsService payment_expire configtest; do
+for c in winback NoticationsService payment_expire configtest tetrapay iranpay1; do
   echo "• cronbot/$c.php"
   (cd "$BOT/cronbot" && php "$c.php" >"$RIG_DIR/cron_$c.log" 2>&1) || bad "cronbot/$c.php exited with an error: $(tail -3 "$RIG_DIR/cron_$c.log")"
 done

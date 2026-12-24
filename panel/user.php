@@ -456,6 +456,7 @@ include __DIR__ . '/inc/layout_head.php';
                                     'plisio' => 'Plisio',
                                     'nowpayment' => 'NowPayment',
                                     'Star Telegram' => $textbotlang['panel']['userMethodTelegramStar'],
+                                    'tetrapay' => $textbotlang['panel']['paymentMethodTetrapay'],
                                     'Currency Rial 1' => $textbotlang['panel']['userMethodRial1'],
                                     'Currency Rial tow' => $textbotlang['panel']['userMethodRial2'],
                                     'Currency Rial 3' => $textbotlang['panel']['userMethodRial3'],

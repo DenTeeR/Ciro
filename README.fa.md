@@ -58,7 +58,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/DenTeeR/Ciro/master/install.sh
 </p>
 
 - **پنل‌های پشتیبانی‌شده:** Marzban، Marzneshin، X-UI، Hiddify، S-UI، WGDashboard، Mikrotik، IBSng، Alireza، Rebecca، Remnawave
-- **روش‌های پرداخت:** کارت‌به‌کارت، زرین‌پال، آقای پرداخت، IranPay، Plisio، NOWPayments، TRX، TON، USDT (BEP20)، ستارهٔ تلگرام
+- **روش‌های پرداخت:** کارت‌به‌کارت، زرین‌پال، آقای پرداخت، تتراپی، IranPay، Plisio، NOWPayments، TRX، TON، USDT (BEP20)، ستارهٔ تلگرام
 
 ---
 

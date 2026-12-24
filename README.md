@@ -52,7 +52,7 @@ Already running a bot of the original project, or an older version of this one? 
 </p>
 
 - **Panels:** Marzban, Marzneshin, X-UI, Hiddify, S-UI, WGDashboard, Mikrotik, IBSng, Alireza, Rebecca, Remnawave
-- **Payments:** card-to-card, Zarinpal, AqayePardakht, IranPay, Plisio, NOWPayments, TRX, TON, USDT (BEP20), Telegram Stars
+- **Payments:** card-to-card, Zarinpal, AqayePardakht, TetraPay, IranPay, Plisio, NOWPayments, TRX, TON, USDT (BEP20), Telegram Stars
 
 ---
 

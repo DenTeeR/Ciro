@@ -1,4 +1,6 @@
 <?php
+// Despite its name this settles «Currency Rial 3» (gateway key iranpay3); the
+// name stays because every installed crontab calls it.
 ini_set('error_log', 'error_log');
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../botapi.php';
@@ -29,7 +31,7 @@ while ($Payment_report = ($list_service)->fetch(PDO::FETCH_ASSOC)) {
     if (!payment_claim($Payment_report['id_order']))
         continue;
     DirectPayment($Payment_report['id_order']);
-    $pricecashback = select("PaySetting", "ValuePay", "NamePay", "chashbackiranpay1", "select")['ValuePay'];
+    $pricecashback = getPaySettingValue('chashbackiranpay3', '0');
     $Balance_id = select("user", "*", "id", $Payment_report['id_user'], "select");
     if ($pricecashback != "0") {
         $result = ($Payment_report['price'] * $pricecashback) / 100;

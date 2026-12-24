@@ -721,7 +721,9 @@ if (!function_exists('stats_keyboard')) {
             'zarinpal' => $textbotlang['textbot']['zarinPal'],
             'plisio' => $textbotlang['textbot']['nowPayment'],
             'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
-            'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
+            'tetrapay' => $textbotlang['textbot']['tetraPay'],
+            // the same company's old API, removed - its past payments stay
+            'Currency Rial 1' => $textbotlang['Admin']['gateway']['tetrapayOld'],
             'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
             'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
             'paymentnotverify' => $textbotlang['textbot']['paymentNotVerify'],
@@ -2649,7 +2651,6 @@ if (!function_exists('gw_legacy_settings_datain')) {
             // into it is retired in favor of the new screen.
             'plisio' => 'plisiosetting',
             'nowpayment' => 'nowpaymentsetting',
-            'iranpay1' => 'iranpay1setting',
             'iranpay3' => 'iranpay3setting',
             'aqayepardakht' => 'aqayepardakhtsetting',
             'zarinpal' => 'zarinpalsetting',
@@ -3428,6 +3429,14 @@ if (!function_exists('gateway_settings_payload')) {
             $kb['inline_keyboard'][] = [[
                 'text' => $textbotlang['Admin']['gateway']['tronadoCopyCallbackBtn'],
                 'copy_text' => ['text' => tronado_callback_url()],
+            ]];
+        }
+        if ($key === 'tetrapay') {
+            // only for an admin who also wants it on file in TetraPay's own
+            // panel - every invoice carries it anyway
+            $kb['inline_keyboard'][] = [[
+                'text' => $textbotlang['Admin']['gateway']['tetrapayCopyWebhookBtn'],
+                'copy_text' => ['text' => tetrapay_webhook_url()],
             ]];
         }
         $legacy = gw_legacy_settings_datain($key);
@@ -4477,6 +4486,9 @@ if (!function_exists('gateway_settings_caption')) {
             // on the screen where the admin sets the gateway up
             $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tronadoCallbackUrl'], tronado_callback_url());
             $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tronadoWageNow'], tronado_wage_percent());
+        }
+        if ($key === 'tetrapay') {
+            $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tetrapaySetup'], tetrapay_webhook_url());
         }
         if ($key === 'hooshpay') {
             // the callback address travels with every invoice, so there is
@@ -16550,8 +16562,6 @@ SMS Forward پرداخت رو با پیامک واقعی بانک تایید م�
     sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $NowPaymentsManage, 'HTML');
     update("PaySetting", "ValuePay", $text, "NamePay", "apinowpayment");
     step('home', $from_id);
-} elseif ($datain == "iranpay1setting" && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['users']['selectoption'], $Swapinokey, 'HTML');
 } elseif ($text == "API NOWPAYMENT") {
     $PaySetting = select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller")['ValuePay'];
     $texttronseller = sprintf($textbotlang['Admin']['gateway']['askNowPaymentsApi'], $PaySetting);
@@ -19460,13 +19470,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             $valuenew = "onnowpayment";
         }
         update("PaySetting", "ValuePay", $valuenew, "NamePay", "nowpaymentstatus");
-    } elseif ($type == "arzireyali1") {
-        if ($value == "onSwapinoBot") {
-            $valuenew = "offSwapinoBot";
-        } else {
-            $valuenew = "onSwapinoBot";
-        }
-        update("PaySetting", "ValuePay", $valuenew, "NamePay", "statusSwapWallet");
     } elseif ($type == "aqayepardakht") {
         if ($value == "onaqayepardakht") {
             $valuenew = "offaqayepardakht";
@@ -19521,7 +19524,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     $frenzyex = getPaySettingValue('frenzyexstatus', 'offfrenzyex');
     $cartotcart = getPaySettingValue('Cartstatus', 'offcard');
     $plisio = getPaySettingValue('nowpaymentstatus', 'offnowpayment');
-    $arzireyali1 = getPaySettingValue('statusSwapWallet', 'offSwapinoBot');
     $aqayepardakht = getPaySettingValue('statusaqayepardakht', 'offaqayepardakht');
     $affilnecurrency = getPaySettingValue('digistatus', 'offdigi');
     $arzireyali3 = getPaySettingValue('statusiranpay3', 'offiranpay3');
@@ -19536,10 +19538,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
         'onnowpayment' => $textbotlang['Admin']['Status']['statuson'],
         'offnowpayment' => $textbotlang['Admin']['Status']['statusoff']
     ][$plisio];
-    $arzireyali1status = [
-        'onSwapinoBot' => $textbotlang['Admin']['Status']['statuson'],
-        'offSwapinoBot' => $textbotlang['Admin']['Status']['statusoff']
-    ][$arzireyali1];
     $aqayepardakhtstatus = [
         'onaqayepardakht' => $textbotlang['Admin']['Status']['statuson'],
         'offaqayepardakht' => $textbotlang['Admin']['Status']['statusoff']
@@ -19592,11 +19590,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
                 ['text' => $textbotlang['keyboard']['settings'], 'callback_data' => "nowpaymentsetting"],
                 ['text' => $now_payment_status, 'callback_data' => "editpayment-nowpayment-$payment_status_nowpayment"],
                 ['text' => "📌 nowpayment", 'callback_data' => "nowpayment"],
-            ],
-            [
-                ['text' => $textbotlang['keyboard']['settings'], 'callback_data' => "iranpay1setting"],
-                ['text' => $arzireyali1status, 'callback_data' => "editpayment-arzireyali1-$arzireyali1"],
-                ['text' => $textbotlang['keyboard']['iranPay1Label'], 'callback_data' => "arzireyali1"],
             ],
             [
                 ['text' => $textbotlang['keyboard']['settings'], 'callback_data' => "iranpay3setting"],
@@ -19671,17 +19664,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $CartManage, 'HTML');
     step("home", $from_id);
     update("PaySetting", "ValuePay", $text, "NamePay", "chashbackiranpay3");
-} elseif ($text == $textbotlang['keyboard']['cashbackIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
-    step("getcashiranpay1", $from_id);
-} elseif ($user['step'] == "getcashiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['price']['priceSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    update("PaySetting", "ValuePay", $text, "NamePay", "chashbackiranpay1");
 } elseif ($text == $textbotlang['keyboard']['cashbackPlisio']) {
     sendmessage($from_id, $textbotlang['Admin']['price']['askPaymentCashback'], $backadmin, 'HTML');
     step("getcashplisio", $from_id);
@@ -20137,38 +20119,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
     sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $tronnowpayments, 'HTML');
     step("home", $from_id);
     update("PaySetting", "ValuePay", $text, "NamePay", "maxbalancedigitaltron");
-} elseif ($text == $textbotlang['keyboard']['minAmountIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
-    step("getmainiranpay1", $from_id);
-} elseif ($user['step'] == "getmainiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    $limitErr = limit_conflict_text(true, $text, pay_value("maxbalanceiranpay1", null, ''), 'fa', $textbotlang);
-    if ($limitErr !== null) {
-        sendmessage($from_id, $limitErr, $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['minDepositSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    update("PaySetting", "ValuePay", $text, "NamePay", "minbalanceiranpay1");
-} elseif ($text == $textbotlang['keyboard']['maxAmountIranPay1']) {
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['askMaxDeposit'], $backadmin, 'HTML');
-    step("getmaaxiranpay1", $from_id);
-} elseif ($user['step'] == "getmaaxiranpay1") {
-    if (!ctype_digit($text)) {
-        sendmessage($from_id, $textbotlang['common']['invalidInput'], $backadmin, 'HTML');
-        return;
-    }
-    $limitErr = limit_conflict_text(false, $text, pay_value("minbalanceiranpay1", null, ''), 'fa', $textbotlang);
-    if ($limitErr !== null) {
-        sendmessage($from_id, $limitErr, $backadmin, 'HTML');
-        return;
-    }
-    sendmessage($from_id, $textbotlang['Admin']['Balance']['maxDepositSaved'], $Swapinokey, 'HTML');
-    step("home", $from_id);
-    update("PaySetting", "ValuePay", $text, "NamePay", "maxbalanceiranpay1");
 } elseif ($text == $textbotlang['keyboard']['minAmountAqayePardakht']) {
     sendmessage($from_id, $textbotlang['Admin']['Balance']['askMinDeposit'], $backadmin, 'HTML');
     step("getmainaqayepardakht", $from_id);
@@ -20500,40 +20450,6 @@ if ($datain == "settimecornremove" && $adminrulecheck['rule'] == "administrator"
             'videoid' => $videoid
         ));
         update("PaySetting", "ValuePay", $data, "NamePay", "helpplisio");
-    } else {
-        sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
-        return;
-    }
-    step('home', $from_id);
-    sendmessage($from_id, $textbotlang['Admin']['Help']['tutorialSaved'], $CartManage, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setEducationIranPay1'] && $adminrulecheck['rule'] == "administrator") {
-    sendmessage($from_id, $textbotlang['Admin']['Help']['askTutorialMedia'], $backadmin, 'HTML');
-    step("gethelpiranpay1", $from_id);
-} elseif ($user['step'] == "gethelpiranpay1") {
-    if ($text) {
-        if (intval($text) == 2) {
-            update("PaySetting", "ValuePay", "0", "NamePay", "helpiranpay1");
-        } else {
-            $data = json_encode(array(
-                'type' => "text",
-                'text' => topup_caption_text_from_update($text, $update)
-            ));
-            update("PaySetting", "ValuePay", $data, "NamePay", "helpiranpay1");
-        }
-    } elseif ($photo) {
-        $data = json_encode(array(
-            'type' => "photo",
-            'text' => premium_emoji_html_from_entities($update['message']['caption'] ?? $caption, $update['message']['caption_entities'] ?? []),
-            'photoid' => $photoid
-        ));
-        update("PaySetting", "ValuePay", $data, "NamePay", "helpiranpay1");
-    } elseif ($video) {
-        $data = json_encode(array(
-            'type' => "video",
-            'text' => premium_emoji_html_from_entities($update['message']['caption'] ?? $caption, $update['message']['caption_entities'] ?? []),
-            'videoid' => $videoid
-        ));
-        update("PaySetting", "ValuePay", $data, "NamePay", "helpiranpay1");
     } else {
         sendmessage($from_id, $textbotlang['Admin']['Help']['invalidContent'], $backadmin, 'HTML');
         return;
@@ -23684,15 +23600,6 @@ if ($datain == "linkappsetting") {
     }
     sendmessage($from_id, $textbotlang['Admin']['Payment']['excludeListTitle'], null, 'HTML');
     sendmessage($from_id, $list, null, 'HTML');
-} elseif ($text == $textbotlang['keyboard']['setApi'] && $adminrulecheck['rule'] == "administrator") {
-    $PaySetting = select("PaySetting", "ValuePay", "NamePay", "marchent_floypay")['ValuePay'];
-    $textaqayepardakht = sprintf($textbotlang['Admin']['gateway']['askApiCode2'], $PaySetting);
-    sendmessage($from_id, $textaqayepardakht, $backadmin, 'HTML');
-    step('marchent_floypay', $from_id);
-} elseif ($user['step'] == "marchent_floypay") {
-    sendmessage($from_id, $textbotlang['Admin']['SettingnowPayment']['saveApi'], $Swapinokey, 'HTML');
-    update("PaySetting", "ValuePay", $text, "NamePay", "marchent_floypay");
-    step('home', $from_id);
 } elseif ($text == $textbotlang['keyboard']['panelSetting']) {
     $panel = select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
     if (!$panel) {

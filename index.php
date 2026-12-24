@@ -342,6 +342,20 @@ if (floor($TimeLastMessage / 60) >= 1) {
 }
 
 
+// back from paying on TetraPay (tetrapay_return_url()): ask about that order now
+// instead of leaving it to the webhook or the cron. A credited one has already
+// sent the customer its own message.
+if (preg_match('/^\/start ttp-([a-f0-9]{10})$/', (string) $text, $tt_m)) {
+    $tt_row = select("Payment_report", "*", "id_order", $tt_m[1], "select");
+    if (is_array($tt_row) && $tt_row['Payment_Method'] === 'tetrapay' && (string) $tt_row['id_user'] === (string) $from_id) {
+        $tt_key = ['already' => 'tetrapayReturnPaid', 'waiting' => 'tetrapayReturnWaiting', 'failed' => 'tetrapayReturnExpired'][tetrapay_return_state($tt_row)] ?? null;
+        if ($tt_key !== null) {
+            bottext_extras_key_hint('users.Balance.' . $tt_key);
+            sendmessage($from_id, strtr($textbotlang['users']['Balance'][$tt_key], ['{invoice}' => $tt_m[1]]), $keyboard, 'HTML');
+        }
+        return;
+    }
+}
 if (strpos($text, "/start ") !== false && $user['step'] != "gettextSystemMessage") {
     $affiliatesid = explode(" ", $text)[1];
     if (!in_array($affiliatesid, ['start', "usertest", "/start", "buy", "help"])) {
@@ -5525,10 +5539,10 @@ if ($user['step'] == "createusertest" || preg_match('/locationtest_(.*)/', $data
         sendmessage($from_id, $tp_okCap, $tp_okKb, 'HTML');
     }
     return;
-} elseif ($datain === 'iranpay2') {
-    // the original bot's own Tronado gateway was removed - a method list sent
-    // before the update can still carry its button, and a tap must say so
-    // instead of spinning and doing nothing
+} elseif ($datain === 'iranpay1' || $datain === 'iranpay2') {
+    // gateways that were removed (TetraPay's old API, the original bot's own
+    // Tronado) - a method list sent before the update can still carry their
+    // button, and a tap must say so instead of spinning and doing nothing
     telegram('answerCallbackQuery', [
         'callback_query_id' => $callback_query_id,
         'text' => $textbotlang['users']['Balance']['methodRemoved'],

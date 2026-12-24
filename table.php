@@ -825,7 +825,6 @@ try {
         ['apinowpayment', '0'],
         ['nowpaymentstatus', 'offnowpayment'],
         ['digistatus', 'offdigi'],
-        ['statusSwapWallet', 'offnSolutions'],
         ['statusaqayepardakht', 'offaqayepardakht'],
         ['merchant_id_aqayepardakht', '0'],
         ['minbalance', '20000'],
@@ -836,7 +835,6 @@ try {
         ['chashbackstar', '0'],
         ['chashbackperfect', '0'],
         ['chashbackaqaypardokht', '0'],
-        ['chashbackiranpay1', '0'],
         ['chashbackplisio', '0'],
         ['chashbackzarinpal', '0'],
         ['chashbackfrenzyex', '0'],
@@ -878,6 +876,11 @@ try {
         ['hooshpay_secret', '0'],
         ['hooshpay_fee_mode', '0'],
         ['chashbackhooshpay', '0'],
+        // درگاه ارزی ریالی تتراپی (TetraPay v1) - off until set up
+        ['statustetrapay', 'offtetrapay'],
+        ['tetrapay_api_key', '0'],
+        ['tetrapay_webhook_secret', '0'],
+        ['chashbacktetrapay', '0'],
         ['minbalancecart', $main],
         ['maxbalancecart', $max],
         ['minbalancestar', $main],
@@ -886,8 +889,6 @@ try {
         ['maxbalanceplisio', $max],
         ['minbalancedigitaltron', $main],
         ['maxbalancedigitaltron', $max],
-        ['minbalanceiranpay1', $main],
-        ['maxbalanceiranpay1', $max],
         ['minbalanceaqayepardakht', $main],
         ['maxbalanceaqayepardakht', $max],
         ['minbalancepaynotverify', $main],
@@ -910,6 +911,8 @@ try {
         ['maxbalancetronado', 500000],
         ['minbalancehooshpay', $main],
         ['maxbalancehooshpay', $max],
+        ['minbalancetetrapay', $main],
+        ['maxbalancetetrapay', $max],
         ['minbalanceiranpay', $main],
         ['maxbalanceiranpay', $max],
         ['minbalancenowpayment', $main],
@@ -921,7 +924,6 @@ try {
         ['helpaqayepardakht', '2'],
         ['helpstar', '2'],
         ['helpplisio', '2'],
-        ['helpiranpay1', '2'],
         ['helpiranpay3', '2'],
         ['helpperfectmony', '2'],
         ['helpzarinpal', '2'],
@@ -931,6 +933,7 @@ try {
         ['helpvariza', '2'],
         ['helptronado', '2'],
         ['helphooshpay', '2'],
+        ['helptetrapay', '2'],
         ['helpnowpayment', '2'],
         ['helpofflinearze', '2'],
         ['autoconfirmcart', 'offauto'],
@@ -938,7 +941,6 @@ try {
         ['statusstar', '0'],
         ['statusnowpayment', '0'],
         ['Exception_auto_cart', '{}'],
-        ['marchent_floypay', '0'],
     ];
     if (!$table_exists) {
         $result = $pdo->query("CREATE TABLE PaySetting (
@@ -1545,7 +1547,7 @@ addFieldToTable("user", "topup_custom_msg_id", "0", "VARCHAR(50)");
 addFieldToTable("setting", "topup_minmax", '{}', "TEXT");
 addFieldToTable("setting", "topup_btnstyle", '{}', "TEXT");
 addFieldToTable("setting", "lang_gwsettings", '{}', "TEXT");
-addFieldToTable("setting", "gw_currency_map", '{"card":"IRT","zarinpal":"IRT","aqayepardakht":"IRT","iranpay1":"IRT","iranpay3":"IRT","paymentnotverify":"IRT","plisio":"USD","nowpayment":"USD","digitaltron":"USD"}', "TEXT");
+addFieldToTable("setting", "gw_currency_map", '{"card":"IRT","zarinpal":"IRT","aqayepardakht":"IRT","tetrapay":"IRT","iranpay3":"IRT","paymentnotverify":"IRT","plisio":"USD","nowpayment":"USD","digitaltron":"USD"}', "TEXT");
 addFieldToTable("product", "currency", "IRT", "VARCHAR(10)");
 addFieldToTable("user", "currency", "IRT", "VARCHAR(10)");
 // ---- a wallet per currency (wallet_switch_lang in function.php) ----
@@ -1836,6 +1838,68 @@ try {
     }
 } catch (\Throwable $e) {
     error_log('short message merge: ' . $e->getMessage());
+}
+// TetraPay's old API (gateway key iranpay1, «درگاه پرداخت ریالی دوم») was removed
+// in favour of TetraPay's v1 (key tetrapay). Once, on the first run that still
+// finds the old gateway's settings: what the admin had set moves over - its look,
+// name, order, limits and packages always, and the key with the on/off switch
+// when it is a v1 key (tp_live_). Its old payments stay as history.
+try {
+    $ttp_old = $pdo->query("SELECT NamePay, ValuePay FROM PaySetting WHERE NamePay IN ('statusSwapWallet', 'marchent_floypay', 'chashbackiranpay1', 'minbalanceiranpay1', 'maxbalanceiranpay1', 'helpiranpay1')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    if (isset($ttp_old['statusSwapWallet'])) {
+        $ttp_new = [
+            'chashbacktetrapay' => $ttp_old['chashbackiranpay1'] ?? null,
+            'minbalancetetrapay' => $ttp_old['minbalanceiranpay1'] ?? null,
+            'maxbalancetetrapay' => $ttp_old['maxbalanceiranpay1'] ?? null,
+            'helptetrapay' => $ttp_old['helpiranpay1'] ?? null,
+        ];
+        if (strpos(trim((string) ($ttp_old['marchent_floypay'] ?? '')), 'tp_live_') === 0 && in_array(trim((string) getPaySettingValue('tetrapay_api_key', '')), ['', '0'], true)) {
+            $ttp_new['tetrapay_api_key'] = trim($ttp_old['marchent_floypay']);
+            $ttp_new['statustetrapay'] = $ttp_old['statusSwapWallet'] === 'onSwapinoBot' ? 'ontetrapay' : null;
+        }
+        foreach ($ttp_new as $ttp_name => $ttp_value) {
+            if ($ttp_value !== null) {
+                pay_global_set($ttp_name, $ttp_value);
+            }
+        }
+        // every per-gateway map in setting is keyed (or lists) by the gateway's key
+        foreach ($pdo->query("SELECT * FROM setting LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [] as $ttp_col => $ttp_json) {
+            if (!is_string($ttp_json) || strpos($ttp_json, '"iranpay1"') === false || strpos($ttp_json, '"tetrapay"') !== false) {
+                continue;
+            }
+            $ttp_json = str_replace('"iranpay1"', '"tetrapay"', $ttp_json);
+            if (is_array(json_decode($ttp_json, true))) {
+                update("setting", $ttp_col, $ttp_json, null, null);
+            }
+        }
+        // a name the admin gave the old gateway's button is this one's too
+        $ttp_te = json_decode((string) $pdo->query("SELECT text_edit FROM setting LIMIT 1")->fetchColumn(), true);
+        $ttp_changed = false;
+        foreach (is_array($ttp_te) ? $ttp_te : [] as $ttp_lang => $ttp_tab) {
+            if (is_array($ttp_tab) && isset($ttp_tab['textbot']['iranPay2']) && !isset($ttp_tab['textbot']['tetraPay'])) {
+                $ttp_te[$ttp_lang]['textbot']['tetraPay'] = $ttp_tab['textbot']['iranPay2'];
+                unset($ttp_te[$ttp_lang]['textbot']['iranPay2']);
+                $ttp_changed = true;
+            }
+        }
+        if ($ttp_changed) {
+            update("setting", "text_edit", json_encode($ttp_te, JSON_UNESCAPED_UNICODE), null, null);
+        }
+        $pdo->exec("UPDATE topup_discount_user SET gateway = 'tetrapay' WHERE gateway = 'iranpay1'");
+        $pdo->exec("DELETE FROM PaySetting WHERE NamePay IN ('statusSwapWallet', 'minbalanceiranpay1', 'maxbalanceiranpay1', 'helpiranpay1')");
+    }
+    // An update deletes no file, so the old callback is still there. It, the
+    // old key and its cashback go once no invoice of the old gateway is open: a customer paying
+    // on one while the bot updates must still be credited.
+    if ((int) $pdo->query("SELECT COUNT(*) FROM Payment_report WHERE Payment_Method = 'Currency Rial 1' AND payment_Status = 'Unpaid'")->fetchColumn() === 0) {
+        $pdo->exec("DELETE FROM PaySetting WHERE NamePay IN ('marchent_floypay', 'chashbackiranpay1')");
+        $ttp_file = __DIR__ . '/payment/iranpay1.php';
+        if (is_file($ttp_file) && strpos((string) @file_get_contents($ttp_file), 'marchent_floypay') !== false) {
+            @unlink($ttp_file);
+        }
+    }
+} catch (\Throwable $e) {
+    error_log('tetrapay migration: ' . $e->getMessage());
 }
 // with its secret, and asking for chat_member too
 webhook_register();

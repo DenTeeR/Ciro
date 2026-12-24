@@ -52,7 +52,6 @@ while ($result = $stmt->fetch(PDO::FETCH_ASSOC)) {
         'zarinpal' => $textbotlang['textbot']['zarinPal'],
         'plisio' => $textbotlang['textbot']['nowPayment'],
         'arze digital offline' => $textbotlang['textbot']['nowPaymentTron'],
-        'Currency Rial 1' => $textbotlang['textbot']['iranPay2'],
         'Currency Rial 2' => $textbotlang['textbot']['iranPay3'],
         'Currency Rial 3' => $textbotlang['textbot']['iranPay1'],
         'Currency Rial tow' => $textbotlang['hardcoded']['gatewayRialName1'],

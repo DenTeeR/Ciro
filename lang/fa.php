@@ -757,6 +757,30 @@ return array (
         'section' => 'topup_flow',
       ),
       array (
+        'label' => '💠 فاکتور تتراپی',
+        'key' => 'users.Balance.tetrapayInvoiceCreated',
+        'group' => 'topup',
+        'section' => 'topup_flow',
+      ),
+      array (
+        'label' => '💠 تتراپی: برگشت، پرداخت هنوز تایید نشده',
+        'key' => 'users.Balance.tetrapayReturnWaiting',
+        'group' => 'topup',
+        'section' => 'topup_flow',
+      ),
+      array (
+        'label' => '💠 تتراپی: برگشت، پرداخت قبلاً تایید شده',
+        'key' => 'users.Balance.tetrapayReturnPaid',
+        'group' => 'topup',
+        'section' => 'topup_flow',
+      ),
+      array (
+        'label' => '💠 تتراپی: برگشت، مهلت لینک تموم شده',
+        'key' => 'users.Balance.tetrapayReturnExpired',
+        'group' => 'topup',
+        'section' => 'topup_flow',
+      ),
+      array (
         'label' => '⛔️ «کارت‌به‌کارت برای حساب شما فعال نیست»',
         'key' => 'users.Balance.cardNotAvailable',
         'group' => 'topup',
@@ -2197,6 +2221,24 @@ return array (
 <blockquote>⚠️ دقیقاً همین «مبلغ قابل پرداخت» رو کارت‌به‌کارت کن؛ رقم‌های آخرش عمدیه و تایید خودکار با همونه. شماره‌ی کارت توی صفحه‌ی پرداخت هست. بعد از تایید، کیف پولت خودکار شارژ می‌شه و پیامش برات میاد.</blockquote>
 
 جهت پرداخت از دکمه زیر استفاده کنید👇🏻',
+      // TetraPay's: {payable} is what the customer pays there, with their share
+      // of its fee. Then what they read when they come back from it to the bot.
+      'tetrapayInvoiceCreated' => '✅ فاکتور پرداخت ایجاد شد.
+
+🔢 شماره فاکتور : <code>{invoice}</code>
+💰 مبلغ شارژ کیف پول : <b>{price}</b> تومان
+💳 مبلغ قابل پرداخت : <b>{payable}</b> تومان
+
+🕐 <b>مهلت پرداخت:</b> <b>{minutes} دقیقه</b>
+
+<blockquote>دکمه‌ی زیر صفحه‌ی پرداخت تتراپی رو باز می‌کنه و روش پرداخت رو همون‌جا انتخاب می‌کنی. بعد از تایید، کیف پولت خودکار شارژ می‌شه و پیامش همین‌جا برات میاد.</blockquote>
+
+جهت پرداخت از دکمه زیر استفاده کنید👇🏻',
+      'tetrapayReturnWaiting' => '⏳ پرداخت فاکتور <code>{invoice}</code> هنوز تایید نشده.
+
+<blockquote>اگه پرداخت کردی، لازم نیست کاری بکنی؛ به محض تایید، خودکار اعمال می‌شه و پیامش برات میاد. اگه هنوز پرداخت نکردی، از دکمه‌ی همون فاکتور دوباره وارد شو.</blockquote>',
+      'tetrapayReturnPaid' => '✅ پرداخت فاکتور <code>{invoice}</code> قبلاً تایید و اعمال شده.',
+      'tetrapayReturnExpired' => '⌛️ مهلت پرداخت فاکتور <code>{invoice}</code> تموم شده و پرداختی براش ثبت نشده. اگه هنوز می‌خوای پرداخت کنی، یه فاکتور جدید بساز.',
       'queueBusy' => 'تعداد افراد در صف درخواست درگاه پرداخت بشدت زیاد است 📊
 
 ‼️درحال حاظر از روش پرداخت دیگری استفاده کنید',
@@ -4371,6 +4413,7 @@ n2',
         'frenzyex' => 'پرداخت FrenzyEx',
         'tronado' => 'پرداخت ترونادو',
         'hooshpay' => 'پرداخت هوش‌پی',
+        'tetrapay' => 'پرداخت تتراپی',
         'payment_expire' => 'انقضای فاکتورها',
         'NoticationsService' => 'هشدار حجم و زمان سرویس‌ها',
         'activeconfig' => 'فعال‌سازی گروهی سرویس‌ها',
@@ -4627,6 +4670,15 @@ nowpayments.io
 2️⃣ کلید API، آدرس ولت TRX و کلید امضای IPN رو از دکمه‌های بالا وارد کنید.
 3️⃣ اگه «Dispute Callback» رو توی مینی‌اپ ترونادو (کسب‌وکار ← تنظیمات) روشن کنید، همین آدرس رو اونجا هم بذارید؛ اعتراض‌های پذیرفته‌شده براتون گزارش می‌شه.</blockquote>
 اگه خبر پرداختی نرسه، ربات هر ۳ دقیقه خودش وضعیت سفارش‌های باز رو از ترونادو می‌پرسه.',
+      'tetrapayOld' => 'تتراپی (قدیمی)',
+      'tetrapayCopyWebhookBtn' => '📋 کپی آدرس وب‌هوک',
+      'tetrapaySetup' => '<blockquote>1️⃣ توی پنل تتراپی (dash.tetra98.com) برای درگاهت همین ربات یا دامنه‌ی همین ربات رو ثبت کن و کلید API رو بردار (با tp_live_ شروع می‌شه).
+2️⃣ کلید رو از دکمه‌ی «🔑 کلید API» همین‌جا وارد کن.
+3️⃣ (پیشنهادی) توی «تنظیمات» درگاه تتراپی یه کلید وب‌هوک بساز (با whsec_ شروع می‌شه و فقط یک‌بار نشون داده می‌شه) و توی «🔐 کلید امضای وب‌هوک» بزن تا پرداخت‌ها همون لحظه تایید بشن.</blockquote>
+🔗 آدرس وب‌هوک (خودکار همراه هر فاکتور فرستاده می‌شه):
+<code>%s</code>
+
+اگه مشتری برنگرده یا وب‌هوک نرسه، ربات هر ۳ دقیقه خودش وضعیت فاکتورهای باز رو از تتراپی می‌پرسه.',
       'hooshpaySetup' => '🔗 آدرس کال‌بک (خودکار همراه هر فاکتور فرستاده می‌شه، لازم نیست جایی ثبتش کنید):
 <code>%s</code>
 
@@ -4655,9 +4707,6 @@ split: کارمزد نصف‌نصف.
       'askApiCode' => '📌 کد api خود را ارسال نمایید.
         
         مرچنت فعلی شما : %s',
-      'askApiCode2' => 'api دریافت شده را در این بخش ارسال کنید
-        
-مرچنت کد فعلی شما : %s',
     ),
     'getlimitusertest' => 
     array (
@@ -7111,6 +7160,11 @@ f,n.n2',
 ✍️ دلیل خطا : %s
 
 آیدی کابر : %s
+نام کاربری کاربر : @%s',
+      'errorTetrapayLink' => '⭕️ خطا در ساخت لینک تتراپی
+✍️ دلیل خطا : %s
+
+آیدی کاربر : %s
 نام کاربری کاربر : @%s',
       'errorHooshpayLink' => '⭕️ خطا در ساخت لینک هوش‌پی
 ✍️ دلیل خطا : %s
@@ -10530,7 +10584,6 @@ nowpayments.io
 💡 در صورتی که جواب سوالتون رو نگرفتید میتونید به «پشتیبانی» مراجعه کنید.',
     'help' => '📚 آموزش',
     'iranPay1' => 'درگاه  پرداخت ریالی',
-    'iranPay2' => 'درگاه  پرداخت ریالی دوم',
     'iranPay3' => 'درگاه  پرداخت ریالی سوم',
     'manual' => '✅ سرویس با موفقیت ایجاد شد
 
@@ -10590,6 +10643,7 @@ nowpayments.io
     'frenzyEx' => 'درگاه ارزی ریالی FrenzyEx',
     'tronadoPay' => 'درگاه ارزی ریالی ترونادو',
     'hooshPay' => 'درگاه ارزی ریالی هوش‌پی',
+    'tetraPay' => 'درگاه ارزی ریالی تتراپی',
     'cubePay' => 'CubePay',
     'abanGateway' => 'آبان گیت‌وی',
     'varizaPay' => 'واریزا (کارت به کارت خودکار)',
@@ -10681,7 +10735,6 @@ nowpayments.io
     'cartToCartGateway' => '🔌 کارت به کارت',
     'cashbackAqayePardakht' => '💰 کش بک آقای پرداخت',
     'cashbackCartToCart' => '💰 کش بک کارت به کارت',
-    'cashbackIranPay1' => '💰 کش بک ارزی ریالی',
     'cashbackIranPay3' => '💰 کش بک ارزی ریالی سوم',
     'cashbackNowPayment' => '💰 کش بک nowpayment',
     'cashbackPlisio' => '💰 کش بک plisio',
@@ -10872,7 +10925,6 @@ nowpayments.io
     'increaseGroupPrice' => '⬆️ افزایش گروهی قیمت',
     'infoRefreshed' => '♻️ اطلاعات سرویس با موفقیت بروزرسانی شد',
     'infoUpdated' => 'اطلاعات بروزرسانی گردید',
-    'iranPay1Label' => '📌 ارزی ریالی اول',
     'iranPay3Label' => '📌ارزی ریالی سوم',
     'lastHourStats' => '⏱️ یک ساعت اخیر',
     'lastMonth' => '⛅️ ماه قبل',
@@ -10891,7 +10943,6 @@ nowpayments.io
     'maxAmountAqayePardakht' => '⬆️ حداکثر مبلغ آقای پرداخت',
     'maxAmountCartToCart' => '⬆️ حداکثر مبلغ کارت به کارت',
     'maxAmountCryptoOffline' => '⬆️ حداکثر مبلغ رمزارز آفلاین',
-    'maxAmountIranPay1' => '⬆️ حداکثر مبلغ ارزی ریالی',
     'maxAmountIranPay3' => '⬆️ حداکثر مبلغ ارزی ریالی سوم',
     'maxAmountNowPayment' => '⬆️ حداکثر مبلغ nowpayment',
     'maxAmountPlisio' => '⬆️ حداکثر مبلغ plisio',
@@ -10904,7 +10955,6 @@ nowpayments.io
     'minAmountAqayePardakht' => '⬇️ حداقل مبلغ آقای پرداخت',
     'minAmountCartToCart' => '⬇️ حداقل مبلغ کارت به کارت',
     'minAmountCryptoOffline' => '⬇️ حداقل مبلغ رمزارز آفلاین',
-    'minAmountIranPay1' => '⬇️ حداقل مبلغ ارزی ریالی',
     'minAmountIranPay3' => '⬇️ حداقل مبلغ ارزی ریالی سوم',
     'minAmountNowPayment' => '⬇️ حداقل مبلغ nowpayment',
     'minAmountPlisio' => '⬇️ حداقل مبلغ plisio',
@@ -10994,13 +11044,11 @@ nowpayments.io
     'serviceStatus' => 'وضعیت سرویس',
     'setAffiliateBanner' => '🏞 تنظیم بنر زیرمجموعه گیری',
     'setAffiliatePercent' => '🧮 تنظیم درصد زیرمجموعه',
-    'setApi' => 'تنظیم api',
     'setAqayePardakhtMerchant' => 'تنظیم مرچنت آقای پرداخت',
     'setCardNumber' => '💳 تنظیم شماره کارت',
     'setEducationAqayePardakht' => '📚 تنظیم آموزش درگاه اقای پرداخت',
     'setEducationCartToCart' => '📚 تنظیم آموزش کارت به کارت',
     'setEducationCryptoOffline' => '📚 تنظیم آموزش  ارزی افلاین',
-    'setEducationIranPay1' => '📚 تنظیم آموزش ارزی ریالی اول',
     'setEducationIranPay3' => '📚 تنظیم آموزش ارزی ریالی سوم',
     'setEducationNowPayment' => '📚 تنظیم آموزش nowpayment',
     'setEducationPlisio' => '📚 تنظیم آموزش plisio',
@@ -11141,6 +11189,7 @@ nowpayments.io
     'paymentMethodFrenzyEx' => 'FrenzyEx',
     'paymentMethodTronado' => 'ترونادو',
     'paymentMethodHooshpay' => 'هوش‌پی',
+    'paymentMethodTetrapay' => 'تتراپی',
     'svcPageTitle' => 'پیام‌ها و دکمه‌های سرویس',
     'svcPageLede' => 'بعد از خرید: دکمه‌های وضعیت سرویس و پیام‌های دریافت، نحوه‌ی تحویل کانفیگ، هشدارهای اتمام حجم و زمان و استیکر دکمه‌های بستن — برای هر زبان',
     'svcStatus' => 'دکمه‌های وضعیت سرویس',
@@ -12562,7 +12611,7 @@ nowpayments.io
     'paymentMethodAqayePardakht' => 'آقای پرداخت',
     'paymentMethodCardToCard' => 'کارت به کارت',
     'paymentMethodCryptoOffline' => 'ارز دیجیتال آفلاین',
-    'paymentMethodRialGateway1' => 'درگاه ریالی ۱',
+    'paymentMethodRialGateway1' => 'تتراپی (قدیمی)',
     'paymentMethodRialGateway2' => 'درگاه ریالی ۲',
     'paymentMethodRialGateway3' => 'درگاه ریالی ۳',
     'paymentMethodTelegramStar' => 'استار تلگرام',
@@ -12805,7 +12854,7 @@ nowpayments.io
     'userMethodAqayePardakht' => 'آقای پرداخت',
     'userMethodCardToCard' => 'کارت→کارت',
     'userMethodCrypto' => 'ارز دیجیتال',
-    'userMethodRial1' => 'ریالی ۱',
+    'userMethodRial1' => 'تتراپی (قدیمی)',
     'userMethodRial2' => 'ریالی ۲',
     'userMethodRial3' => 'ریالی ۳',
     'userMethodTelegramStar' => 'استار تلگرام',
@@ -12983,6 +13032,8 @@ nowpayments.io
 نام کاربری کاربر : %s
 مبلغ تراکنش %s
 روش پرداخت :  درگاه آقای پرداخت',
+    // only the removed gateway's callback (payment/iranpay1.php) still sends this,
+    // on a server where table.php left it for an invoice open during the update
     'reportIranpay' => '💵 پرداخت جدید
         
 آیدی عددی کاربر : %s
@@ -14141,6 +14192,37 @@ nowpayments.io
 ⚡ ترون دریافتی: <b>%s TRX</b>
 🧾 فاکتور: <code>%s</code>
 🔗 هش: <code>%s</code>',
+    'tetrapayMethods' => array (
+      'online' => 'آنلاین',
+      'card' => 'کارت به کارت',
+    ),
+    'tetrapayPaymentLog' => '💵 <b>پرداخت تتراپی دریافت شد</b>
+
+👤 آیدی کاربر: <code>%s</code>
+👤 یوزرنیم: %s
+💰 مبلغ شارژ: %s تومان
+💳 پرداختی مشتری: %s تومان
+🏦 خالص شما: %s تومان
+🔘 روش: %s
+💳 کارت: <code>%s</code>
+🧾 فاکتور: <code>%s</code>
+🆔 توکن تتراپی: <code>%s</code>',
+    'tetrapayPartialWhy' => 'کم‌واریزی: %s تومان به‌جای %s تومان',
+    'tetrapayMismatch' => '⚠️ <b>تتراپی: پرداخت تایید شد ولی با فاکتور جور درنمیاد</b>
+
+🧾 فاکتور: <code>%s</code>
+👤 آیدی کاربر: <code>%s</code>
+🆔 توکن تتراپی: <code>%s</code>
+✍️ اختلاف: %s
+<blockquote>ربات این پرداخت رو خودکار شارژ نکرد. اگه درسته، از «مدیریت کاربر» کیف پول مشتری رو دستی شارژ کنید.</blockquote>',
+    'tetrapayNotCredited' => '⚠️ <b>تتراپی: پرداخت تایید شد ولی سفارش شارژ نشد</b>
+
+🧾 فاکتور: <code>%s</code>
+📌 وضعیت سفارش در ربات: %s',
+    'tetrapayCreditFailed' => '❌ <b>تتراپی: پرداخت تایید شد ولی شارژ با خطا روبه‌رو شد</b>
+
+🧾 فاکتور: <code>%s</code>
+✍️ خطا: %s',
     'hooshpayPaymentLog' => '💵 <b>پرداخت هوش‌پی دریافت شد</b>
 
 👤 آیدی کاربر: <code>%s</code>

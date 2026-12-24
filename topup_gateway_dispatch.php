@@ -297,6 +297,59 @@ if (function_exists('sf_guard') && sf_guard()) {
         ]) . topup_disc_caption_block($from_id, $hp_lang, 'hooshpay', $textbotlang, $user['Processing_value'], true);
         topup_linkmsg_help($from_id, 'helphooshpay');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
+    } elseif ($datain == "tetrapay") {
+        // درگاه ارزی ریالی تتراپی: the range is the admin's own
+        // (minbalancetetrapay/maxbalancetetrapay); an amount outside the
+        // account's range on TetraPay is refused there, with the range told to
+        // the admin
+        $tt_lang = $user['lang'] ?? 'fa';
+        [$mainbalance, $maxbalance] = topup_checkout_limits($tt_lang, 'tetrapay');
+        if (topup_amount_out_of_range($user['Processing_value'], $mainbalance, $maxbalance)) {
+            topup_range_notice($from_id, $tt_lang, 'tetrapay', $mainbalance, $maxbalance, $textbotlang);
+            return;
+        }
+        deletemessage($from_id, $message_id);
+        topup_linkmsg_show($from_id, $tt_lang, 'tetrapay', $textbotlang['users']['Balance']['linkpayments']);
+        $randomString = bin2hex(random_bytes(5));
+        $pay = createPayTetraPay($user['Processing_value'], $randomString);
+        if (empty($pay['ok'])) {
+            topup_linkmsg_drop($from_id);
+            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
+            step('home', $from_id);
+            if (strlen($setting['Channel_Report']) > 0) {
+                telegram('sendmessage', [
+                    'chat_id' => $setting['Channel_Report'],
+                    'message_thread_id' => $errorreport,
+                    'text' => sprintf($textbotlang['Admin']['reportgroup']['errorTetrapayLink'], htmlspecialchars((string) ($pay['error'] ?? '')), $from_id, $username),
+                    'parse_mode' => "HTML"
+                ]);
+            }
+            return;
+        }
+        // the link's token is kept with the order: whatever settles it asks
+        // TetraPay about this token and no other
+        $invoice = "{$user['Processing_value_tow']}|{$user['Processing_value_one']}";
+        $stmt = $pdo->prepare("INSERT INTO Payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,id_invoice,dec_not_confirmed) VALUES (?,?,?,?,?,?,?,?)");
+        $stmt->execute([$from_id, $randomString, date('Y/m/d H:i:s'), $user['Processing_value'], "Unpaid", "tetrapay", $invoice, $pay['token']]);
+        // through the styling helper like every other invoice button, so
+        // 🎨 شخصی‌سازی can rename/recolour it; blue unless the admin says otherwise
+        $tt_payBtn = topup_styled_button(
+            $textbotlang['users']['Balance']['payments'],
+            topup_invoice_btnstyle_for($tt_lang, 'tetrapay', 'pay'),
+            '',
+            topup_invoice_btnstyle_default_color('pay', 'tetrapay')
+        );
+        $tt_payBtn['url'] = $pay['url'];
+        $paymentkeyboard = json_encode(['inline_keyboard' => [[$tt_payBtn]]]);
+        $textnowpayments = strtr($textbotlang['users']['Balance']['tetrapayInvoiceCreated'], [
+            '{invoice}' => $randomString,
+            '{price}' => number_format($user['Processing_value'], 0),
+            // with the customer's share of the fee, when the account has one
+            '{payable}' => number_format($pay['payable'] ?? $user['Processing_value'], 0),
+            '{minutes}' => topup_expire_minutes($tt_lang, 'tetrapay'),
+        ]) . topup_disc_caption_block($from_id, $tt_lang, 'tetrapay', $textbotlang, $user['Processing_value'], true);
+        topup_linkmsg_help($from_id, 'helptetrapay');
+        topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
     } elseif ($datain == "cubepay") {
         [$mainbalance, $maxbalance] = topup_checkout_limits($user['lang'] ?? 'fa', 'cubepay');
         if (topup_amount_out_of_range($user['Processing_value'], $mainbalance, $maxbalance)) {
@@ -446,74 +499,7 @@ if (function_exists('sf_guard') && sf_guard()) {
         }
         topup_linkmsg_help($from_id, 'helpnowpayment');
         topup_track_invoice_message($built['randomString'], topup_linkmsg_finish($from_id, $built['text'], $built['keyboard']));
-    } elseif ($datain == "iranpay1") {
-        $rates = rate_arze();
-        // the TRON half can fail while the dollar half is fine, and this
-        // gateway divides by it
-        if ($rates === null || (int) ($rates['TRX'] ?? 0) <= 0) {
-            topup_linkmsg_drop($from_id);
-            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-            step('home', $from_id);
-            return;
-        }
-        $trx = $rates['TRX'];
-        $usd = $rates['USD'];
-        $trxprice = round($user['Processing_value'] / $trx, 2);
-        $usdprice = $user['Processing_value'] / $usd;
-        [$mainbalance, $maxbalance] = topup_checkout_limits($user['lang'] ?? 'fa', 'iranpay1');
-        if (topup_amount_out_of_range($user['Processing_value'], $mainbalance, $maxbalance)) {
-            topup_range_notice($from_id, $user['lang'] ?? 'fa', 'iranpay1', $mainbalance, $maxbalance, $textbotlang);
-            return;
-        }
-        deletemessage($from_id, $message_id);
-        topup_linkmsg_show($from_id, $user['lang'] ?? 'fa', 'iranpay1', $textbotlang['users']['Balance']['linkpayments']);
-        $dateacc = date('Y/m/d H:i:s');
-        $randomString = bin2hex(random_bytes(5));
-        $invoice = "{$user['Processing_value_tow']}|{$user['Processing_value_one']}";
-        $stmt = $pdo->prepare("INSERT INTO Payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,id_invoice) VALUES (?,?,?,?,?,?,?)");
-        $payment_Status = "Unpaid";
-        $Payment_Method = "Currency Rial 1";
-        $stmt->execute([$from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice]);
-        $pay = createInvoiceiranpay1($user['Processing_value'], $randomString);
-        if ($pay['status'] != "100") {
-            $text_error = $pay['message'];
-            topup_linkmsg_drop($from_id);
-            sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-            step('home', $from_id);
-            $ErrorsLinkPayment = sprintf($textbotlang['Admin']['reportgroup']['errorPaymentLink'], $text_error, $from_id, $Payment_Method, $username);
-            if (strlen($setting['Channel_Report']) > 0) {
-                telegram('sendmessage', [
-                    'chat_id' => $setting['Channel_Report'],
-                    'message_thread_id' => $errorreport,
-                    'text' => $ErrorsLinkPayment,
-                    'parse_mode' => "HTML"
-                ]);
-            }
-            return;
-        }
-        update("Payment_report", "dec_not_confirmed", $pay['Authority'], "id_order", $randomString);
-        $paymentkeyboard = json_encode([
-            'inline_keyboard' => [
-                [
-                    ['text' => $textbotlang['keyboard']['payment'], 'url' => $pay['payment_url_bot']]
-                ]
-            ]
-        ]);
-        $pricetoman = number_format($user['Processing_value'], 0);
-        $textnowpayments = sprintf($textbotlang['users']['Balance']['transactionCreated'], $randomString, $pricetoman)
-            . topup_disc_caption_block($from_id, $user['lang'] ?? 'fa', 'iranpay1', $textbotlang, $user['Processing_value'], true);
-        topup_linkmsg_help($from_id, 'helpiranpay1');
-        topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
     } elseif ($datain == "iranpay3") {
-        $dateacc = date('Y/m/d');
-        $query = "SELECT SUM(price) as price FROM Payment_report WHERE  Payment_Method = 'Currency Rial 1' AND  time LIKE '%$dateacc%'";
-        $stmt = $pdo->prepare($query);
-        $stmt->execute();
-        $sumpayment = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (intval($sumpayment['price']) > 1000000) {
-            sendmessage($from_id, $textbotlang['users']['Balance']['queueBusy'], null, 'HTML');
-            return;
-        }
         $rates = rate_arze();
         // the TRON half can fail while the dollar half is fine, and this
         // gateway divides by it

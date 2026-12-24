@@ -497,7 +497,6 @@ $PaySettingnow = getPaySettingValue("nowpaymentstatus");
 $PaySettingaqayepardakht = getPaySettingValue("statusaqayepardakht");
 $PaySettingpv = pay_value("Cartstatuspv", $users['lang'] ?? null, 'offcardpv');
 $usernamecart = getPaySettingValue("CartDirect");
-$Swapino = getPaySettingValue("statusSwapWallet");
 $paymentverify = pay_value("checkpaycartfirst", $users['lang'] ?? null, 'offpayverify');
 $stmt = $pdo->prepare("SELECT * FROM Payment_report WHERE id_user = :user_id AND payment_Status = 'paid' ");
 $stmt->bindValue(':user_id', $from_id);
@@ -543,11 +542,6 @@ if ($affilnecurrency == "ondigi") {
         ['text' => $customer_texts['textbot']['nowPaymentTron'], 'callback_data' => "digitaltron"]
     ];
 }
-if ($Swapino == "onSwapinoBot") {
-    $step_payment['inline_keyboard'][] = [
-        ['text' => $customer_texts['textbot']['iranPay2'], 'callback_data' => "iranpay1"]
-    ];
-}
 if ($arzireyali3 == "oniranpay3" && $paymentexits >= 2) {
     $step_payment['inline_keyboard'][] = [
         ['text' => $customer_texts['textbot']['iranPay1'], 'callback_data' => "iranpay3"]
@@ -576,6 +570,11 @@ if (getPaySettingValue("statustronado") == "ontronado") {
 if (getPaySettingValue("statushooshpay") == "onhooshpay") {
     $step_payment['inline_keyboard'][] = [
         ['text' => $customer_texts['textbot']['hooshPay'], 'callback_data' => "hooshpay"]
+    ];
+}
+if (getPaySettingValue("statustetrapay") == "ontetrapay") {
+    $step_payment['inline_keyboard'][] = [
+        ['text' => $customer_texts['textbot']['tetraPay'], 'callback_data' => "tetrapay"]
     ];
 }
 if (getPaySettingValue("statuscubepay") == "oncubepay") {
@@ -1850,14 +1849,6 @@ if (glass_on($users['lang'] ?? 'fa', $setting)) {
     }
 }
 $keyboardagent = json_encode($keyboardagent);
-$Swapinokey = json_encode([
-    'keyboard' => [
-        [['text' => $textbotlang['keyboard']['setEducationIranPay1']]],
-        [['text' => $textbotlang['Admin']['backAdminBtn']], ['text' => $textbotlang['Admin']['backMenuBtn']]]
-    ],
-    'resize_keyboard' => true
-]);
-
 $tronnowpayments = json_encode([
     'keyboard' => [
         [['text' => $textbotlang['keyboard']['setEducationCryptoOffline']]],

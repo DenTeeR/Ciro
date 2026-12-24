@@ -844,6 +844,22 @@ Use the button below to pay 👇🏻',
 <blockquote>⚠️ Transfer exactly this «amount to pay» card to card; its last digits are on purpose and the automatic confirmation relies on them. The card number is on the payment page. Once it is confirmed, your wallet is topped up automatically and you get a message.</blockquote>
 
 Use the button below to pay 👇🏻',
+                        'tetrapayInvoiceCreated' => '✅ Payment invoice was created.
+
+🔢 Invoice number: <code>{invoice}</code>
+💰 Wallet top-up: <b>{price}</b> Toman
+💳 Amount to pay: <b>{payable}</b> Toman
+
+🕐 <b>Payment deadline:</b> <b>{minutes} minutes</b>
+
+<blockquote>The button below opens the TetraPay payment page, where you choose how to pay. Once it is confirmed, your wallet is topped up automatically and you get a message right here.</blockquote>
+
+Use the button below to pay 👇🏻',
+                        'tetrapayReturnWaiting' => '⏳ The payment of invoice <code>{invoice}</code> is not confirmed yet.
+
+<blockquote>If you have paid, there is nothing more to do: it is applied automatically as soon as it is confirmed, and you get a message. If you have not, open it again from the button of that invoice.</blockquote>',
+                        'tetrapayReturnPaid' => '✅ The payment of invoice <code>{invoice}</code> is already confirmed and applied.',
+                        'tetrapayReturnExpired' => '⌛️ The time to pay invoice <code>{invoice}</code> is over and no payment was recorded for it. If you still want to pay, create a new invoice.',
                         'tronadoInvoiceCreated' => '✅ Payment invoice was created.
 
 🔢 Invoice number: <code>{invoice}</code>
@@ -2707,6 +2723,7 @@ To show premium emoji, the bot owner needs Telegram Premium or the bot needs a u
                                 'frenzyex' => 'FrenzyEx payments',
                                 'tronado' => 'Tronado payments',
                                 'hooshpay' => 'HooshPay payments',
+                                'tetrapay' => 'TetraPay payments',
                                 'payment_expire' => 'Invoice expiry',
                                 'NoticationsService' => 'Service volume/time warnings',
                                 'activeconfig' => 'Bulk service activation',
@@ -2917,9 +2934,6 @@ Your current merchant code: %s',
                         'askApiCode' => '📌 Send your API code.
         
         Your current merchant: %s',
-                        'askApiCode2' => 'Send the received api in this section
-        
-Your current merchant code: %s',
                 ],
                 'getlimitusertest' => [
                         'getId' => 'Send the test account creation limit',
@@ -4755,6 +4769,7 @@ Connection link:
                 'frenzyEx' => 'FrenzyEx rial crypto gateway',
                 'tronadoPay' => 'Tronado rial crypto gateway',
                 'hooshPay' => 'HooshPay rial crypto gateway',
+                'tetraPay' => 'TetraPay rial crypto gateway',
                 'cubePay' => 'CubePay',
                 'abanGateway' => 'AbanGateway',
                 'varizaPay' => 'Variza (automatic card to card)',
@@ -4833,7 +4848,6 @@ After joining, click the check membership button',
 💡 If you didn\'t get the answer to your question, you can contact «support».',
                 'help' => '📚 Tutorial',
                 'iranPay1' => 'Rial payment gateway',
-                'iranPay2' => 'Second rial payment gateway',
                 'iranPay3' => 'Third rial payment gateway',
                 'manual' => '✅ Service was created successfully
 
@@ -4975,7 +4989,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'cartToCartGateway' => '🔌 Card to card',
                 'cashbackAqayePardakht' => '💰 Aghaye Pardakht cashback',
                 'cashbackCartToCart' => '💰 Card-to-card cashback',
-                'cashbackIranPay1' => '💰 Rial currency cashback',
                 'cashbackIranPay3' => '💰 Third Rial currency cashback',
                 'cashbackNowPayment' => '💰 nowpayment cashback',
                 'cashbackPlisio' => '💰 plisio cashback',
@@ -5112,7 +5125,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'increaseGroupPrice' => '⬆️ Bulk price increase',
                 'infoRefreshed' => '♻️ Service information updated successfully',
                 'infoUpdated' => 'Information was updated',
-                'iranPay1Label' => '📌 First Rial currency',
                 'iranPay3Label' => '📌Third Rial currency',
                 'lastHourStats' => '⏱️ Last hour',
                 'lastMonth' => '⛅️ Previous month',
@@ -5131,7 +5143,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'maxAmountAqayePardakht' => '⬆️ Maximum Aghaye Pardakht amount',
                 'maxAmountCartToCart' => '⬆️ Maximum card-to-card amount',
                 'maxAmountCryptoOffline' => '⬆️ Maximum offline crypto amount',
-                'maxAmountIranPay1' => '⬆️ Maximum Rial currency amount',
                 'maxAmountIranPay3' => '⬆️ Maximum third Rial currency amount',
                 'maxAmountNowPayment' => '⬆️ Maximum nowpayment amount',
                 'maxAmountPlisio' => '⬆️ Maximum plisio amount',
@@ -5143,7 +5154,6 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'minAmountAqayePardakht' => '⬇️ Minimum Aghaye Pardakht amount',
                 'minAmountCartToCart' => '⬇️ Minimum card-to-card amount',
                 'minAmountCryptoOffline' => '⬇️ Minimum offline crypto amount',
-                'minAmountIranPay1' => '⬇️ Minimum Rial currency amount',
                 'minAmountIranPay3' => '⬇️ Minimum third Rial currency amount',
                 'minAmountNowPayment' => '⬇️ Minimum nowpayment amount',
                 'minAmountPlisio' => '⬇️ Minimum plisio amount',
@@ -5234,13 +5244,11 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'serviceStatus' => 'Service status',
                 'setAffiliateBanner' => '🏞 Set referral banner',
                 'setAffiliatePercent' => '🧮 Set referral percentage',
-                'setApi' => 'Set api',
                 'setAqayePardakhtMerchant' => 'Set Aghaye Pardakht merchant',
                 'setCardNumber' => '💳 Set card number',
                 'setEducationAqayePardakht' => '📚 Set Aghaye Pardakht gateway tutorial',
                 'setEducationCartToCart' => '📚 Set card-to-card tutorial',
                 'setEducationCryptoOffline' => '📚 Set offline currency tutorial ',
-                'setEducationIranPay1' => '📚 Set first Rial currency tutorial',
                 'setEducationIranPay3' => '📚 Set third Rial currency tutorial',
                 'setEducationNowPayment' => '📚 Set nowpayment tutorial',
                 'setEducationPlisio' => '📚 Set plisio tutorial',
@@ -5369,6 +5377,7 @@ We hope you had a good experience with the ease and speed of your service. If yo
                 'paymentMethodFrenzyEx' => 'FrenzyEx',
                 'paymentMethodTronado' => 'Tronado',
                 'paymentMethodHooshpay' => 'HooshPay',
+                'paymentMethodTetrapay' => 'TetraPay',
                 'svcPageTitle' => 'Service messages and buttons',
                 'svcPageLede' => 'After buying: service status and delivery-message buttons, config delivery, usage warnings and the sticker of the close buttons — per language',
                 'svcStatus' => 'Service status buttons',
@@ -6790,7 +6799,7 @@ Its progress shows here and in the bot; the final report, with the exact number,
                 'paymentMethodAqayePardakht' => 'Aghaye Pardakht',
                 'paymentMethodCardToCard' => 'Card to card',
                 'paymentMethodCryptoOffline' => 'Offline cryptocurrency',
-                'paymentMethodRialGateway1' => 'Rial gateway 1',
+                'paymentMethodRialGateway1' => 'TetraPay (old)',
                 'paymentMethodRialGateway2' => 'Rial gateway 2',
                 'paymentMethodRialGateway3' => 'Rial gateway 3',
                 'paymentMethodTelegramStar' => 'Telegram Stars',
@@ -7033,7 +7042,7 @@ Its progress shows here and in the bot; the final report, with the exact number,
                 'userMethodAqayePardakht' => 'Aghaye Pardakht',
                 'userMethodCardToCard' => 'Card→card',
                 'userMethodCrypto' => 'Cryptocurrency',
-                'userMethodRial1' => 'Rial 1',
+                'userMethodRial1' => 'TetraPay (old)',
                 'userMethodRial2' => 'Rial 2',
                 'userMethodRial3' => 'Rial 3',
                 'userMethodTelegramStar' => 'Telegram Stars',
@@ -7208,6 +7217,8 @@ User numeric ID : %s
 User username : %s
 Transaction amount %s
 Payment method :  Aghaye Pardakht gateway',
+                // only the removed gateway's callback (payment/iranpay1.php) still sends this,
+                // on a server where table.php left it for an invoice open during the update
                 'reportIranpay' => '💵 New payment
         
 User numeric ID : %s

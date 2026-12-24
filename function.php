@@ -3521,9 +3521,6 @@ if (!function_exists('gw_field_registry')) {
                 ['field' => 'walletaddressusdtbep', 'type' => 'text', 'label' => 'usdtbepWalletLabel'],
                 ['field' => 'usdtbepInvoiceExpireMinutes', 'type' => 'number', 'label' => 'invoiceExpireLabel'],
             ],
-            'iranpay1' => [
-                ['field' => 'marchent_floypay', 'type' => 'text', 'label' => 'merchantLabel', 'scope' => 'global'],
-            ],
             'iranpay3' => [
                 ['field' => 'apiiranpay', 'type' => 'text', 'label' => 'apiKeyLabel', 'scope' => 'global'],
             ],
@@ -3556,6 +3553,13 @@ if (!function_exists('gw_field_registry')) {
                 ['field' => 'hooshpay_fee_mode', 'type' => 'text', 'label' => 'hooshpayFeeModeLabel', 'scope' => 'global'],
                 ['field' => 'chashbackhooshpay', 'type' => 'text', 'label' => 'cashbackLabel', 'scope' => 'global'],
                 ['field' => 'hooshpayInvoiceExpireMinutes', 'type' => 'number', 'label' => 'invoiceExpireLabel'],
+            ],
+            // read with getPaySettingValue() by createPayTetraPay()/tetrapay_settle()
+            'tetrapay' => [
+                ['field' => 'tetrapay_api_key', 'type' => 'text', 'label' => 'apiKeyLabel', 'scope' => 'global'],
+                ['field' => 'tetrapay_webhook_secret', 'type' => 'text', 'label' => 'webhookSecretLabel', 'scope' => 'global'],
+                ['field' => 'chashbacktetrapay', 'type' => 'text', 'label' => 'cashbackLabel', 'scope' => 'global'],
+                ['field' => 'tetrapayInvoiceExpireMinutes', 'type' => 'number', 'label' => 'invoiceExpireLabel'],
             ],
             'cubepay' => [
                 ['field' => 'cubepay_api_token', 'type' => 'text', 'label' => 'apiKeyLabel', 'scope' => 'global'],
@@ -3956,13 +3960,13 @@ if (!function_exists('gateway_registry')) {
             'trx' => $textbotlang['textbot']['trxPayment'],
             'usdtbep' => $textbotlang['textbot']['usdtbepPayment'],
             'digitaltron' => $textbotlang['textbot']['nowPaymentTron'],
-            'iranpay1' => $textbotlang['textbot']['iranPay2'],
             'iranpay3' => $textbotlang['textbot']['iranPay1'],
             'aqayepardakht' => $textbotlang['textbot']['aqayePardakht'],
             'zarinpal' => $textbotlang['textbot']['zarinPal'],
             'frenzyex' => $textbotlang['textbot']['frenzyEx'],
             'tronado' => $textbotlang['textbot']['tronadoPay'],
             'hooshpay' => $textbotlang['textbot']['hooshPay'],
+            'tetrapay' => $textbotlang['textbot']['tetraPay'],
             'cubepay' => $textbotlang['textbot']['cubePay'],
             'abangateway' => $textbotlang['textbot']['abanGateway'],
             'variza' => $textbotlang['textbot']['varizaPay'],
@@ -3991,7 +3995,7 @@ if (!function_exists('gateway_groups')) {
             // rial processors - every one of these is fa-only (see
             // gateway_fa_only_keys), so the group simply never appears on the
             // other language tabs
-            'rial' => ['iranpay1', 'iranpay3', 'aqayepardakht', 'zarinpal', 'cubepay', 'abangateway', 'variza', 'paymentnotverify'],
+            'rial' => ['iranpay3', 'aqayepardakht', 'zarinpal', 'cubepay', 'abangateway', 'variza', 'paymentnotverify'],
             // rial-priced, but settled through a forex/crypto processor rather
             // than a rial PSP - its own family, directly under the rial one,
             // so it is configured from its own button instead of being mixed
@@ -3999,8 +4003,8 @@ if (!function_exists('gateway_groups')) {
             // Tronado belongs here for the same reason: the invoice is in toman,
             // the shop is paid in TRX
             // HooshPay too: a toman invoice paid card to card, settled to the
-            // shop in USDT
-            'rialforex' => ['frenzyex', 'tronado', 'hooshpay'],
+            // shop in USDT; and TetraPay, online or card to card
+            'rialforex' => ['tetrapay', 'frenzyex', 'tronado', 'hooshpay'],
         ];
     }
 }
@@ -4134,8 +4138,8 @@ if (!function_exists('gateway_all_keys')) {
     // (card-to-card is keyed by name because it can render as a url button).
     function gateway_all_keys()
     {
-        return ['card', 'plisio', 'nowpayment', 'ton', 'trx', 'usdtbep', 'digitaltron', 'iranpay1',
-            'iranpay3', 'aqayepardakht', 'zarinpal', 'frenzyex', 'tronado', 'hooshpay', 'cubepay', 'abangateway', 'variza', 'paymentnotverify', 'startelegrams'];
+        return ['card', 'plisio', 'nowpayment', 'ton', 'trx', 'usdtbep', 'digitaltron',
+            'iranpay3', 'aqayepardakht', 'zarinpal', 'frenzyex', 'tronado', 'hooshpay', 'tetrapay', 'cubepay', 'abangateway', 'variza', 'paymentnotverify', 'startelegrams'];
     }
 }
 if (!function_exists('gateway_lang_map')) {
@@ -7238,11 +7242,11 @@ if (!function_exists('topup_usd_rate')) {
             'frenzyex' => 'frenzyex',
             'tronado' => 'tronado',
             'hooshpay' => 'hooshpay',
+            'tetrapay' => 'tetrapay',
             'cubepay' => 'cubepay',
             'abangateway' => 'abangateway',
             'variza' => 'variza',
             'aqayepardakht' => 'aqayepardakht',
-            'iranpay1' => 'iranpay1',
             'iranpay3' => 'iranpay',
         ][$key] ?? null;
     }
@@ -8218,7 +8222,7 @@ if (!function_exists('topup_invoice_btnstyle_items')) {
                 'paid' => $b['paidInvoiceBtn'],
             ];
         }
-        if ($key === 'frenzyex' || $key === 'tronado' || $key === 'hooshpay') {
+        if (in_array($key, ['frenzyex', 'tronado', 'hooshpay', 'tetrapay'], true)) {
             // no 'reissue': an expired FrenzyEx invoice is removed rather than
             // turned into a "ساخت فاکتور جدید" button, because there is no
             // frenzyex_invoice_build() for index.php's gwreissue: handler to
@@ -8337,6 +8341,7 @@ if (!function_exists('topup_expire_minutes')) {
             'frenzyex' => 'frenzyexInvoiceExpireMinutes',
             'tronado' => 'tronadoInvoiceExpireMinutes',
             'hooshpay' => 'hooshpayInvoiceExpireMinutes',
+            'tetrapay' => 'tetrapayInvoiceExpireMinutes',
         ][$key] ?? null;
     }
     // How long this gateway's invoice stays payable, set per language on the
@@ -8490,11 +8495,11 @@ if (!function_exists('topup_gateway_key_by_method')) {
             'frenzyex' => 'frenzyex',
             'tronado' => 'tronado',
             'hooshpay' => 'hooshpay',
+            'tetrapay' => 'tetrapay',
             'cubepay' => 'cubepay',
             'AbanGateway' => 'abangateway',
             'variza' => 'variza',
             'aqayepardakht' => 'aqayepardakht',
-            'Currency Rial 1' => 'iranpay1',
             'Currency Rial 3' => 'iranpay3',
             'paymentnotverify' => 'paymentnotverify',
         ];
@@ -8837,7 +8842,7 @@ if (!function_exists('topup_gw_customizables')) {
         // its family, but unlike them it renders its own payment button, so it
         // gets the button-styling screen the online family has - without the
         // invoice/expired captions, which it does not build in the chat.
-        if ($key === 'frenzyex' || $key === 'tronado' || $key === 'hooshpay') {
+        if (in_array($key, ['frenzyex', 'tronado', 'hooshpay', 'tetrapay'], true)) {
             return ['custom', 'linkmsg', 'range', 'notnumber', 'paidalert', 'btnstyle'];
         }
         return ['custom', 'linkmsg', 'range', 'notnumber', 'paidalert'];
@@ -9500,7 +9505,7 @@ if (!function_exists('gateway_fa_only_keys')) {
     // where it actually protects the real checkout flow.
     function gateway_fa_only_keys()
     {
-        return ['zarinpal', 'frenzyex', 'tronado', 'hooshpay', 'cubepay', 'abangateway', 'variza', 'aqayepardakht', 'iranpay1', 'iranpay3', 'paymentnotverify'];
+        return ['zarinpal', 'frenzyex', 'tronado', 'hooshpay', 'tetrapay', 'cubepay', 'abangateway', 'variza', 'aqayepardakht', 'iranpay3', 'paymentnotverify'];
     }
 }
 // read and written by the bot's 💳 hub and by the web panel alike
@@ -9518,8 +9523,6 @@ if (!function_exists('gateway_globally_on')) {
                 return (string) getPaySettingValue('statusnowpayment') === '1';
             case 'digitaltron':
                 return getPaySettingValue('digistatus') === 'ondigi';
-            case 'iranpay1':
-                return getPaySettingValue('statusSwapWallet') === 'onSwapinoBot';
             case 'iranpay3':
                 return getPaySettingValue('statusiranpay3') === 'oniranpay3';
             case 'aqayepardakht':
@@ -9532,6 +9535,8 @@ if (!function_exists('gateway_globally_on')) {
                 return getPaySettingValue('statustronado') === 'ontronado';
             case 'hooshpay':
                 return getPaySettingValue('statushooshpay') === 'onhooshpay';
+            case 'tetrapay':
+                return getPaySettingValue('statustetrapay') === 'ontetrapay';
             case 'cubepay':
                 return getPaySettingValue('statuscubepay') === 'oncubepay';
             case 'abangateway':
@@ -9562,13 +9567,13 @@ if (!function_exists('gateway_globally_set')) {
             'plisio' => ['nowpaymentstatus', 'onnowpayment', 'offnowpayment'],
             'nowpayment' => ['statusnowpayment', '1', '0'],
             'digitaltron' => ['digistatus', 'ondigi', 'offdigi'],
-            'iranpay1' => ['statusSwapWallet', 'onSwapinoBot', 'offSwapinoBot'],
             'iranpay3' => ['statusiranpay3', 'oniranpay3', 'offiranpay3'],
             'aqayepardakht' => ['statusaqayepardakht', 'onaqayepardakht', 'offaqayepardakht'],
             'zarinpal' => ['zarinpalstatus', 'onzarinpal', 'offzarinpal'],
             'frenzyex' => ['frenzyexstatus', 'onfrenzyex', 'offfrenzyex'],
             'tronado' => ['statustronado', 'ontronado', 'offtronado'],
             'hooshpay' => ['statushooshpay', 'onhooshpay', 'offhooshpay'],
+            'tetrapay' => ['statustetrapay', 'ontetrapay', 'offtetrapay'],
             'cubepay' => ['statuscubepay', 'oncubepay', 'offcubepay'],
             'abangateway' => ['statusabangateway', 'onabangateway', 'offabangateway'],
             'variza' => ['statusvariza', 'onvariza', 'offvariza'],
@@ -10214,7 +10219,6 @@ if (!function_exists('money_input_steps')) {
             'getmaincart', 'getmaxcart',
             'getmainplisio', 'getmaxplisio',
             'getmaindigitaltron', 'getmaxdigitaltron',
-            'getmainiranpay1', 'getmaaxiranpay1',
             'getmainaqayepardakht', 'getmaaxaqayepardakht',
             'getmainaqzarinpal', 'getmaaxzarinpal',
             'minbalanceiranpay', 'maxbalanceiranpay',
@@ -10595,6 +10599,9 @@ function bot_cron_commands()
         // HooshPay: its signed callback (payment/hooshpay.php) is the main path,
         // this asks about the invoices whose callback never came
         "*/3 * * * * flock -n /tmp/mz_hooshpay.lock curl -s --max-time 170 https://$domainhosts/cronbot/hooshpay.php > /dev/null 2>&1",
+        // TetraPay: the customer's return and its signed webhook are the main
+        // paths, this asks about the invoices neither came for
+        "*/3 * * * * flock -n /tmp/mz_tetrapay.lock curl -s --max-time 170 https://$domainhosts/cronbot/tetrapay.php > /dev/null 2>&1",
         "*/5 * * * * flock -n /tmp/mz_payment_expire.lock curl -s --max-time 280 https://$domainhosts/cronbot/payment_expire.php > /dev/null 2>&1",
         // --- stretched: these were the load ---
         "*/5 * * * * flock -n /tmp/mz_notifications.lock curl -s --max-time 280 https://$domainhosts/cronbot/NoticationsService.php > /dev/null 2>&1",
@@ -10881,37 +10888,6 @@ function verifpay($id)
 
 
     return $response;
-}
-function createInvoiceiranpay1($amount, $id_invoice)
-{
-    global $domainhosts;
-    $PaySetting = select("PaySetting", "*", "NamePay", "marchent_floypay", "select")['ValuePay'];
-    $curl = curl_init();
-    $amount = intval($amount);
-    $data = [
-        "ApiKey" => $PaySetting,
-        "Hash_id" => $id_invoice,
-        "Amount" => $amount . "0",
-        "CallbackURL" => "https://$domainhosts/payment/iranpay1.php"
-    ];
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => "https://tetra98.com/api/create_order",
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 0,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($data),
-        CURLOPT_HTTPHEADER => array(
-            'accept: application/json',
-            'Content-Type: application/json'
-        ),
-    ));
-
-    $response = curl_exec($curl);
-    return json_decode($response, true);
 }
 function sanitizeUserName($userName)
 {
@@ -17297,10 +17273,11 @@ if (!function_exists('topup_disc_method_to_gateway')) {
             'cubepay' => 'cubepay',
             'AbanGateway' => 'abangateway',
             'variza' => 'variza',
-            'Currency Rial 1' => 'iranpay1',
-            // the original bot's Tronado gateway, removed - kept only so a
-            // customer's old payments through it still count as top-ups
+            // two gateways that were removed (TetraPay's old API, and the
+            // original bot's Tronado) - kept only so a customer's old
+            // payments through them still count as top-ups
             // (the «new users only» discount rule asks exactly that)
+            'Currency Rial 1' => 'iranpay1',
             'Currency Rial 2' => 'iranpay2',
             'Currency Rial 3' => 'iranpay3',
             'arze digital offline' => 'digitaltron',
@@ -17316,6 +17293,7 @@ if (!function_exists('topup_disc_method_to_gateway')) {
             'frenzyex' => 'frenzyex',
             'tronado' => 'tronado',
             'hooshpay' => 'hooshpay',
+            'tetrapay' => 'tetrapay',
         ];
         return $map[(string) $method] ?? null;
     }
@@ -17415,7 +17393,7 @@ if (!function_exists('topup_disc_user_has_any_paid_topup')) {
     // gateway) - backs the "فقط کاربران جدید" (new-users-only) restriction on
     // both the auto discount and discount codes. Called from inside
     // topup_disc_award(), itself called from DirectPayment(). $exceptOrder is
-    // the row being credited: FrenzyEx, Tronado, HooshPay, TON, TRX and USDT-BEP20 flip it to
+    // the row being credited: FrenzyEx, Tronado, HooshPay, TetraPay, TON, TRX and USDT-BEP20 flip it to
     // 'paid' BEFORE DirectPayment() (their double-credit guard), so without it
     // a user's very first top-up counted as an earlier one and lost a
     // new-users-only discount.
@@ -25448,6 +25426,315 @@ if (!function_exists('hooshpay_callback_url')) {
             htmlspecialchars($tracking !== '' ? $tracking : '-')
         ), 'paymentreport');
         return 'credited';
+    }
+}
+// ---- درگاه ارزی ریالی تتراپی (TetraPay / Tetra98, API v1) ----
+// A toman invoice the customer pays online or card to card through TetraPay.
+// From TetraPay's documentation (tetra98.com/docs):
+//   1. POST /payments - amount in RIAL as a string, order_id is this bot's
+//      id_order. The same order_id with the same amount returns the same
+//      link, so asking again never makes a second invoice
+//   2. the customer pays on bot_payment_url (TetraPay's bot) and is sent back
+//      to callback_url: this bot (/start ttp-<order>, index.php), or the page
+//      payment/tetrapay.php for an account registered with a website only
+//   3. TetraPay POSTs a signed payment.paid (payment/tetrapay_webhook.php)
+//      when the admin has set the webhook key; cronbot/tetrapay.php asks about
+//      the open invoices either way
+// All of them credit through tetrapay_settle() only, and only on TetraPay's
+// own answer to POST /payments/{token}/verify.
+if (!function_exists('tetrapay_webhook_url')) {
+    function tetrapay_webhook_url()
+    {
+        global $domainhosts;
+        return "https://{$domainhosts}/payment/tetrapay_webhook.php";
+    }
+    // Where the customer is sent after paying: back into this bot, or the
+    // result page. null when the bot's username is not known.
+    function tetrapay_return_url($order_id, $intoBot)
+    {
+        global $domainhosts, $usernamebot;
+        if (!$intoBot) {
+            return "https://{$domainhosts}/payment/tetrapay.php?order=" . rawurlencode((string) $order_id);
+        }
+        $bot = ltrim(trim((string) $usernamebot), '@');
+        return preg_match('/^[A-Za-z0-9_]+$/', $bot) ? "https://t.me/{$bot}?start=ttp-{$order_id}" : null;
+    }
+    // a setting the admin never filled reads back as the row's default '0'
+    function tetrapay_setting($name)
+    {
+        $v = trim((string) getPaySettingValue($name, ''));
+        return $v === '0' ? '' : $v;
+    }
+    // toman → TetraPay's amount: rial, as a string of digits
+    function tetrapay_rial($toman)
+    {
+        return (string) ((int) round((float) $toman) * 10);
+    }
+    function tetrapay_toman($rial)
+    {
+        return number_format(((float) $rial) / 10);
+    }
+    // One request to TetraPay. TETRAPAY_API_BASE only exists for a test rig, or
+    // for TetraPay's own sandbox (https://api.sandbox.tetra98.com/api/v1) on a
+    // TEST bot: a sandbox payment credits a real wallet with no money behind it.
+    function tetrapay_request($method, $path, ?array $body = null)
+    {
+        $base = defined('TETRAPAY_API_BASE') ? rtrim((string) TETRAPAY_API_BASE, '/') : 'https://api.tetra98.com/api/v1';
+        $headers = ['Accept: application/json', 'Authorization: Bearer ' . tetrapay_setting('tetrapay_api_key')];
+        $curl = curl_init();
+        $opts = [
+            CURLOPT_URL => $base . $path,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            // bounded: a customer is waiting on this tap
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_CUSTOMREQUEST => $method,
+        ];
+        if ($body !== null) {
+            $headers[] = 'Content-Type: application/json';
+            $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } elseif ($method === 'POST') {
+            // verify has no body, which still has to be said
+            $headers[] = 'Content-Length: 0';
+        }
+        $opts[CURLOPT_HTTPHEADER] = $headers;
+        curl_setopt_array($curl, $opts);
+        $response = curl_exec($curl);
+        $error = $response === false ? curl_error($curl) : '';
+        $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        return [
+            'http_code' => $httpCode,
+            'body' => is_array($decoded) ? $decoded : null,
+            'raw' => is_string($response) ? mb_substr($response, 0, 300) : '',
+            'error' => $error,
+        ];
+    }
+    function tetrapay_error_code(array $r)
+    {
+        return (string) ($r['body']['error']['code'] ?? '');
+    }
+    // why a call failed, in TetraPay's own (Persian) words when it gave any
+    function tetrapay_error_text(array $r)
+    {
+        $e = is_array($r['body']['error'] ?? null) ? $r['body']['error'] : [];
+        $msg = trim((string) ($e['message'] ?? ''));
+        if ($msg === '' && !$e) {
+            return $r['error'] !== '' ? $r['error'] : 'HTTP ' . $r['http_code'] . ($r['raw'] !== '' ? ' — ' . $r['raw'] : '');
+        }
+        if (isset($e['min'], $e['max'])) {
+            $msg .= ' (' . tetrapay_toman($e['min']) . ' - ' . tetrapay_toman($e['max']) . ' تومان)';
+        }
+        if (is_array($e['fields'] ?? null)) {
+            $msg .= ' (' . implode(', ', array_map(fn($f) => is_scalar($f) ? (string) $f : json_encode($f, JSON_UNESCAPED_UNICODE), $e['fields'])) . ')';
+        }
+        return trim((string) ($e['code'] ?? '') . ': ' . $msg, ': ');
+    }
+    // Creates (or finds again) the payment link of one top-up of $price toman.
+    // TetraPay refuses an address the account is not registered with BEFORE it
+    // creates anything, so such a refusal is answered with the other address:
+    // an account with a bot returns into the bot, one with only a website to
+    // the page. A webhook it refuses is left out - the cron covers for it.
+    function createPayTetraPay($price, $order_id)
+    {
+        if (tetrapay_setting('tetrapay_api_key') === '') {
+            return ['ok' => false, 'error' => 'tetrapay: the API key is not set'];
+        }
+        $page = tetrapay_return_url($order_id, false);
+        $body = [
+            'amount' => tetrapay_rial($price),
+            'order_id' => (string) $order_id,
+            'callback_url' => tetrapay_return_url($order_id, true) ?? $page,
+            'description' => 'TopUp - ' . $order_id,
+        ];
+        if (tetrapay_setting('tetrapay_webhook_secret') !== '') {
+            $body['webhook_url'] = tetrapay_webhook_url();
+        }
+        for ($try = 0; $try < 3; $try++) {
+            $r = tetrapay_request('POST', '/payments', $body);
+            $code = tetrapay_error_code($r);
+            if ($code === 'INVALID_CALLBACK' && $body['callback_url'] !== $page) {
+                $body['callback_url'] = $page;
+                continue;
+            }
+            if (in_array($code, ['INVALID_WEBHOOK', 'WEBHOOK_NOT_CONFIGURED'], true) && isset($body['webhook_url'])) {
+                error_log('tetrapay: webhook refused - ' . tetrapay_error_text($r));
+                unset($body['webhook_url']);
+                continue;
+            }
+            break;
+        }
+        $d = is_array($r['body']) ? $r['body'] : [];
+        $token = trim((string) ($d['token'] ?? ''));
+        $url = '';
+        foreach (['bot_payment_url', 'payment_url'] as $k) {
+            if ($url === '' && strpos((string) ($d[$k] ?? ''), 'https://') === 0) {
+                $url = (string) $d[$k];
+            }
+        }
+        if ($r['http_code'] < 200 || $r['http_code'] >= 300 || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $token) || $url === '') {
+            return ['ok' => false, 'error' => 'tetrapay: ' . tetrapay_error_text($r)];
+        }
+        $payable = (float) ($d['payable_amount'] ?? 0);
+        return [
+            'ok' => true,
+            'token' => $token,
+            'url' => $url,
+            // toman, with whatever share of the fee the customer carries
+            'payable' => $payable > 0 ? (int) ceil($payable / 10) : null,
+        ];
+    }
+    // TetraPay's final word on a link; null when it could not be asked ($http
+    // says why). On an unpaid link it only reports the state and records nothing.
+    function tetrapay_verify($token, &$http = null)
+    {
+        $r = tetrapay_request('POST', '/payments/' . rawurlencode((string) $token) . '/verify');
+        $http = $r['http_code'];
+        return ($r['http_code'] >= 200 && $r['http_code'] < 300 && isset($r['body']['status'])) ? $r['body'] : null;
+    }
+    // the link's token, kept with the order (a « | MARK» may follow it)
+    function tetrapay_row_token(array $row)
+    {
+        return trim(explode('|', (string) ($row['dec_not_confirmed'] ?? ''))[0]);
+    }
+    // X-TetraPay-Signature: t=<unix>,v1=<hex>, where v1 is HMAC-SHA256 of
+    // «t.body» with the webhook key; refused when t is over five minutes off
+    function tetrapay_signature_ok($rawBody, $header, $secret, $now = null)
+    {
+        $parts = [];
+        foreach (explode(',', (string) $header) as $p) {
+            $kv = explode('=', trim($p), 2);
+            if (count($kv) === 2) {
+                $parts[$kv[0]] = $kv[1];
+            }
+        }
+        $t = (string) ($parts['t'] ?? '');
+        $v1 = strtolower((string) ($parts['v1'] ?? ''));
+        if ((string) $secret === '' || !preg_match('/^\d{1,12}$/', $t) || $v1 === '' || abs(($now ?? time()) - (int) $t) > 300) {
+            return false;
+        }
+        return hash_equals(hash_hmac('sha256', $t . '.' . $rawBody, (string) $secret), $v1);
+    }
+    function tetrapay_admin_alert($text, $topic = 'errorreport')
+    {
+        $setting = select("setting", "*", null, null, "select");
+        if (strlen((string) ($setting['Channel_Report'] ?? '')) === 0) {
+            return;
+        }
+        telegram('sendmessage', [
+            'chat_id' => $setting['Channel_Report'],
+            'message_thread_id' => select("topicid", "idreport", "report", $topic, "select")['idreport'] ?? null,
+            'text' => $text,
+            'parse_mode' => "HTML",
+        ]);
+    }
+    // The one place a TetraPay payment is credited, for the webhook, the return
+    // and the cron alike. $v is TetraPay's answer to verify - never a webhook
+    // body or a status in an address. Returns what happened:
+    // credited | already | unpaid | mismatch | failed
+    function tetrapay_settle(array $row, array $v)
+    {
+        global $pdo;
+        $textbotlang = lang_tab_texts('fa');
+        $orderId = (string) $row['id_order'];
+        $token = tetrapay_row_token($row);
+        if (($v['status'] ?? '') !== 'paid') {
+            return 'unpaid';
+        }
+        // the answer has to be about THIS link and order, for THIS amount, paid
+        // in full. TetraPay takes a card-to-card of less than the invoice when
+        // the shop accepts it in TetraPay's own panel: what that is worth here
+        // is the admin's decision, not a full credit. Neither is ever credited
+        // on its own, and the admin is told once (the row keeps an ASCII marker
+        // so a resent webhook or the next cron run stays quiet).
+        $why = null;
+        $received = $v['received_amount'] ?? null;
+        $payable = (int) ($v['payable_amount'] ?? 0);
+        if ($token === '' || (string) ($v['token'] ?? '') !== $token) {
+            $why = 'token ' . (string) ($v['token'] ?? '-') . " ≠ {$token}";
+        } elseif ((string) ($v['order_id'] ?? '') !== $orderId) {
+            $why = 'order_id ' . (string) ($v['order_id'] ?? '-') . " ≠ {$orderId}";
+        } elseif ((string) ($v['amount'] ?? '') !== tetrapay_rial($row['price'])) {
+            $why = tetrapay_toman($v['amount'] ?? 0) . ' ≠ ' . number_format((float) $row['price']) . ' تومان';
+        } elseif (!empty($v['partial']) || ($received !== null && (int) $received < $payable)) {
+            $why = sprintf($textbotlang['hardcoded']['tetrapayPartialWhy'], tetrapay_toman($received ?? 0), tetrapay_toman($payable));
+        }
+        if ($why !== null) {
+            $note = (string) ($row['dec_not_confirmed'] ?? '');
+            if (strpos($note, '| MISMATCH') === false) {
+                error_log("tetrapay: paid but {$why} - order={$orderId}");
+                update("Payment_report", "dec_not_confirmed", trim($note . ' | MISMATCH'), "id_order", $orderId);
+                tetrapay_admin_alert(sprintf($textbotlang['hardcoded']['tetrapayMismatch'], $orderId, $row['id_user'], htmlspecialchars($token), htmlspecialchars($why)));
+            }
+            return 'mismatch';
+        }
+        // claim before crediting: only the call that flips the row goes on to
+        // DirectPayment(), so the webhook, the customer's return and the cron at
+        // the same moment can never credit twice. 'expire' counts too - a payment
+        // TetraPay confirms after the bot closed the invoice is still credited.
+        $claim = $pdo->prepare("UPDATE Payment_report SET payment_Status = 'paid' WHERE id_order = ? AND payment_Status IN ('Unpaid', 'expire')");
+        $claim->execute([$orderId]);
+        clearSelectCache('Payment_report');
+        if ($claim->rowCount() !== 1) {
+            $now = (string) (select("Payment_report", "payment_Status", "id_order", $orderId, "select")['payment_Status'] ?? '');
+            if ($now !== 'paid') {
+                error_log("tetrapay: paid on TetraPay but order={$orderId} is \"{$now}\" here");
+                tetrapay_admin_alert(sprintf($textbotlang['hardcoded']['tetrapayNotCredited'], $orderId, htmlspecialchars($now)));
+            }
+            return 'already';
+        }
+        try {
+            DirectPayment($orderId, __DIR__ . '/images.jpg');
+        } catch (\Throwable $e) {
+            // already 'paid': a later webhook or cron run cannot credit it
+            // twice - nor finish it, so the admin is told exactly which order
+            error_log("tetrapay: DirectPayment failed - order={$orderId}: " . $e->getMessage());
+            tetrapay_admin_alert(sprintf($textbotlang['hardcoded']['tetrapayCreditFailed'], $orderId, htmlspecialchars($e->getMessage())));
+            return 'failed';
+        }
+        $user = select("user", "*", "id", $row['id_user'], "select");
+        $cashback = (float) money_normalize(tetrapay_setting('chashbacktetrapay'));
+        if ($cashback > 0 && is_array($user)) {
+            $gift = ((float) $row['price'] * $cashback) / 100;
+            // into the wallet the payment was made in, worded in the payer's language
+            wallet_credit($user['id'], $gift, payment_currency($row));
+            sendmessage($user['id'], sprintf(payer_texts($user['id'])['paymentGateway']['giftReport'], $gift), null, 'HTML');
+        }
+        $methods = $textbotlang['hardcoded']['tetrapayMethods'];
+        tetrapay_admin_alert(sprintf(
+            $textbotlang['hardcoded']['tetrapayPaymentLog'],
+            $row['id_user'],
+            htmlspecialchars((string) ($user['username'] ?? '-')),
+            number_format((float) $row['price']),
+            tetrapay_toman($payable),
+            tetrapay_toman($v['net_amount'] ?? 0),
+            $methods[(string) ($v['method'] ?? '')] ?? '-',
+            htmlspecialchars((string) ($v['masked_card'] ?? '-')),
+            $orderId,
+            htmlspecialchars($token)
+        ), 'paymentreport');
+        return 'credited';
+    }
+    // The customer is back from TetraPay (into the bot or on the page): asks
+    // about their order and settles it. success | already | failed | waiting -
+    // the states payment_result_page() draws.
+    function tetrapay_return_state(array $row)
+    {
+        if ($row['payment_Status'] === 'paid') {
+            return 'already';
+        }
+        $token = tetrapay_row_token($row);
+        $v = $token !== '' ? tetrapay_verify($token) : null;
+        if (!is_array($v)) {
+            return 'waiting';
+        }
+        $did = tetrapay_settle($row, $v);
+        if ($did === 'credited' || $did === 'already') {
+            return $did === 'credited' ? 'success' : 'already';
+        }
+        // «expired» is TetraPay's word for a link nobody paid in time
+        return $v['status'] === 'expired' ? 'failed' : 'waiting';
     }
 }
 function createPayaqayepardakht($price, $order_id)
