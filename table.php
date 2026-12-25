@@ -838,6 +838,9 @@ try {
         ['chashbackplisio', '0'],
         ['chashbackzarinpal', '0'],
         ['chashbackfrenzyex', '0'],
+        // what FrenzyEx's payment page accepts, in TRX (0 = no limit)
+        ['frenzyex_min_trx', '0.3'],
+        ['frenzyex_max_trx', '200'],
         ['checkpaycartfirst', 'offpayverify'],
         ['zarinpalstatus', 'offzarinpal'],
         ['merchant_zarinpal', '0'],

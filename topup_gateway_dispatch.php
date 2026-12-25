@@ -108,10 +108,8 @@ if (function_exists('sf_guard') && sf_guard()) {
         topup_linkmsg_help($from_id, 'helpzarinpal');
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
     } elseif ($datain == "frenzyex") {
-        // no hardcoded floor like zarinpal's own "< 5000" check above - this
-        // gateway relies only on the admin-configurable range (minbalancefrenzyex/
-        // maxbalancefrenzyex), same as every other rial-group gateway besides
-        // zarinpal itself
+        // the admin's range (minbalancefrenzyex/maxbalancefrenzyex) inside the
+        // one FrenzyEx's own payment page holds to (frenzyex_range_toman)
         [$mainbalance, $maxbalance] = topup_checkout_limits($user['lang'] ?? 'fa', 'frenzyex');
         if (topup_amount_out_of_range($user['Processing_value'], $mainbalance, $maxbalance)) {
             topup_range_notice($from_id, $user['lang'] ?? 'fa', 'frenzyex', $mainbalance, $maxbalance, $textbotlang);

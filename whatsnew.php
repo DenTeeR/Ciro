@@ -1990,4 +1990,26 @@ return [
             . "1️⃣ 🏬 Shop settings → 🏦 Top-up packages → TetraPay\n"
             . "2️⃣ Custom amount</blockquote>",
     ],
+    [
+        'n' => 112,
+        'date' => '2026-12-25',
+        'fa' => "<blockquote>🌐 <b>FrenzyEx: فاکتوری که نشه پرداختش کرد دیگه ساخته نمی‌شه</b>\n"
+            . "صفحه‌ی پرداخت FrenzyEx فقط مبلغ‌های بین ۰٫۳ تا ۲۰۰ ترون رو قبول می‌کنه، ولی ربات برای مبلغ کمتر هم فاکتور می‌ساخت و مشتری موقع پرداخت خطا می‌دید.\n"
+            . "حالا ربات این بازه رو با قیمت روز ترون به تومان تبدیل می‌کنه و از اول به مشتری می‌گه.\n"
+            . "مثال: اگه هر ترون ۸۰٬۰۰۰ تومن باشه، حداقل ۲۷٬۰۰۰ تومن می‌شه. یه کم بیشتر از ۰٫۳ ترون گرفته شده، چون قیمت FrenzyEx با قیمت ربات یه کم فرق داره.\n"
+            . "لازم نیست چیزی رو روشن کنی. اگه FrenzyEx حداقل یا حداکثرش رو عوض کرد:\n"
+            . "1️⃣ 🏬 تنظیمات فروشگاه ← 💎 مالی ← 💳 درگاه‌های پرداخت\n"
+            . "2️⃣ 💱 درگاه‌های ارزی ریالی ← FrenzyEx\n"
+            . "3️⃣ «کمترین مبلغی که FrenzyEx قبول می‌کنه» یا «بیشترین مبلغ…» رو به ترون بفرست\n"
+            . "در پنل وب: درگاه‌ها ← FrenzyEx</blockquote>",
+        'en' => "<blockquote>🌐 <b>FrenzyEx: no more invoices that cannot be paid</b>\n"
+            . "FrenzyEx's payment page only takes 0.3 to 200 TRX, but the bot made invoices for less too, and the customer met an error when paying.\n"
+            . "The bot now turns that range into toman at today's TRX price and tells the customer at once.\n"
+            . "Example: at 80,000 toman a TRX the minimum is 27,000. It is a little above 0.3 TRX, because FrenzyEx's price differs slightly from the bot's.\n"
+            . "Nothing to turn on. If FrenzyEx changes its limits:\n"
+            . "1️⃣ 🏬 Shop settings → 💎 Finance → 💳 Payment gateways\n"
+            . "2️⃣ 💱 Rial-to-crypto gateways → FrenzyEx\n"
+            . "3️⃣ Send the smallest or the largest amount FrenzyEx takes, in TRX\n"
+            . "On the web panel: Gateways → FrenzyEx</blockquote>",
+    ],
 ];

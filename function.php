@@ -3451,7 +3451,7 @@ if (!function_exists('gw_field_scope')) {
     }
     function gw_field_is_numeric($field)
     {
-        return in_array($field['label'] ?? '', ['cashbackLabel', 'feeLabel', 'dailyLimitLabel', 'tronadoWageLabel', 'tronadoMinLabel'], true);
+        return in_array($field['label'] ?? '', ['cashbackLabel', 'feeLabel', 'dailyLimitLabel', 'tronadoWageLabel', 'tronadoMinLabel', 'frenzyexMinLabel', 'frenzyexMaxLabel'], true);
     }
 }
 if (!function_exists('pay_global_set')) {
@@ -3533,6 +3533,8 @@ if (!function_exists('gw_field_registry')) {
             'frenzyex' => [
                 ['field' => 'frenzyex_api_key', 'type' => 'text', 'label' => 'apiKeyLabel', 'scope' => 'global'],
                 ['field' => 'frenzyex_callback_secret', 'type' => 'text', 'label' => 'callbackSecretLabel', 'scope' => 'global'],
+                ['field' => 'frenzyex_min_trx', 'type' => 'text', 'label' => 'frenzyexMinLabel', 'scope' => 'global'],
+                ['field' => 'frenzyex_max_trx', 'type' => 'text', 'label' => 'frenzyexMaxLabel', 'scope' => 'global'],
                 ['field' => 'frenzyexInvoiceExpireMinutes', 'type' => 'number', 'label' => 'invoiceExpireLabel'],
             ],
             // everything here is read with getPaySettingValue() by
@@ -7161,7 +7163,8 @@ if (!function_exists('topup_usd_rate')) {
         $tronado = ['floorText' => 'tronadoFloorText', 'askMin' => 'askMinTronado', 'below' => 'minBelowTronadoFloor'];
         $tetrapay = ['floorText' => 'tetrapayFloorText', 'askMin' => 'askMinTetrapay', 'below' => 'minBelowTetrapayFloor'];
         $usd = ['floorText' => 'minUsdFloorText', 'askMin' => 'askMinOnline', 'below' => 'minBelowFloor'];
-        return (['tronado' => $tronado, 'tetrapay' => $tetrapay][$key] ?? $usd)[$kind];
+        $frenzyex = ['floorText' => 'frenzyexFloorText', 'askMin' => 'askMinFrenzyex', 'below' => 'minBelowFrenzyexFloor'];
+        return (['tronado' => $tronado, 'tetrapay' => $tetrapay, 'frenzyex' => $frenzyex][$key] ?? $usd)[$kind];
     }
     // A method list for an amount that is already known - a renewal, a direct
     // payment, what a purchase lacks: a gateway with a floor of its own above
@@ -7216,6 +7219,10 @@ if (!function_exists('topup_usd_rate')) {
         if ($key === 'tetrapay') {
             return function_exists('tetrapay_range') ? tetrapay_range()[0] : null;
         }
+        // FrenzyEx's is in TRX (frenzyex_range_toman)
+        if ($key === 'frenzyex') {
+            return function_exists('frenzyex_range_toman') ? frenzyex_range_toman()[0] : null;
+        }
         $rate = topup_usd_rate();
         if ($rate <= 0) {
             return null;
@@ -7235,6 +7242,9 @@ if (!function_exists('topup_usd_rate')) {
     // it has no such ceiling or it is not known: the floor's counterpart.
     function topup_hard_max_toman($key)
     {
+        if ($key === 'frenzyex' && function_exists('frenzyex_range_toman')) {
+            return frenzyex_range_toman()[1];
+        }
         return $key === 'tetrapay' && function_exists('tetrapay_range') ? tetrapay_range()[1] : null;
     }
     // Payment_report and PaySetting each name the gateways differently; this
@@ -24520,6 +24530,34 @@ if (!function_exists('frenzyex_callback_url')) {
             @mkdir(dirname($file), 0775, true);
         }
         @file_put_contents($file, (string) time(), LOCK_EX);
+    }
+}
+if (!function_exists('frenzyex_range_toman')) {
+    // FrenzyEx makes an invoice of any amount, and only its payment page then
+    // refuses one outside 0.3 to 200 TRX. A figure of the admin's own
+    // (frenzyex_min_trx, frenzyex_max_trx) replaces those; 0 is no limit.
+    function frenzyex_limit_trx($side)
+    {
+        $raw = trim((string) getPaySettingValue("frenzyex_{$side}_trx", ''));
+        $v = strtr($raw, array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٫', -1, PREG_SPLIT_NO_EMPTY), str_split('0123456789.')));
+        return is_numeric($v) && (float) $v >= 0 ? (float) $v : ['min' => 0.3, 'max' => 200.0][$side];
+    }
+    // The same range in toman, as [min, max]; null for a side with no limit,
+    // and for both when there is no TRX price now. FrenzyEx converts at a price
+    // of its own, so a tenth is kept clear of each end, and the figures the
+    // customer reads are whole thousands.
+    function frenzyex_range_toman()
+    {
+        $min = frenzyex_limit_trx('min');
+        $max = frenzyex_limit_trx('max');
+        $rate = $min > 0 || $max > 0 ? nobitex_rate_toman('trx') : 0;
+        if ($rate <= 0) {
+            return [null, null];
+        }
+        return [
+            $min > 0 ? (int) (ceil(round($min * $rate * 1.1 / 1000, 6)) * 1000) : null,
+            $max > 0 ? (int) (floor(round($max * $rate * 0.9 / 1000, 6)) * 1000) : null,
+        ];
     }
 }
 // One POST to FrenzyEx's v1 create endpoint: the real HTTP status and the

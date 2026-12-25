@@ -9848,6 +9848,8 @@ nowpayments.io
       'tronadoIpnKeyLabel' => '🔐 کلید امضای IPN (IpnSigningKey)',
       'tronadoWageLabel' => '💸 سهم فروشگاه از کارمزد (۰ تا ۱۰۰ درصد)',
       'tronadoMinLabel' => '⬇️ کمترین مبلغی که ترونادو قبول می‌کنه (تومان، ۰ یعنی بدون محدودیت)',
+      'frenzyexMinLabel' => '⬇️ کمترین مبلغی که FrenzyEx قبول می‌کنه (به TRX، ۰ یعنی بدون محدودیت)',
+      'frenzyexMaxLabel' => '⬆️ بیشترین مبلغی که FrenzyEx قبول می‌کنه (به TRX، ۰ یعنی بدون محدودیت)',
       'hooshpaySecretLabel' => '🔐 کلید Secret (امضای کال‌بک)',
       'hooshpayFeeModeLabel' => '💸 کارمزد با کی باشه (buyer / seller / split)',
       'inheritedAs' => 'پیش‌فرض (%s)',
@@ -10290,6 +10292,20 @@ nowpayments.io
 <blockquote>⬆️ حداکثر: {max}</blockquote>
 
 🔒 تتراپی برای هر حساب یه بازه‌ی مجاز داره و بیرون از اون فاکتور نمی‌سازه. ربات اون بازه رو از خود تتراپی گرفته و رعایتش می‌کنه؛ برای مبلغ‌های آماده و پرداخت مستقیم هم همین‌طوره.',
+      // FrenzyEx's is in TRX, so in toman it moves with the price
+      'frenzyexFloorText' => 'کف خود FrenzyEx: {price} {currency}',
+      'askMinFrenzyex' => '⬇️ حداقل مبلغ رو به <b>{currency}</b> بفرست.
+
+حداقل FrenzyEx به ترونه و با قیمت امروز حدود {minprice} {currency} می‌شه، پس حداقل نمی‌تونه از این کمتر باشه.',
+      'minBelowFrenzyexFloor' => '⚠️ حداقل نمی‌تونه کمتر از کف خود FrenzyEx (امروز {price} {currency}) باشه.',
+      'minmaxCaptionFrenzyex' => '#️⃣ <b>حداقل و حداکثر مبلغ دلخواه</b>
+
+این محدودیت فقط روی گزینهٔ «مبلغ دلخواه» همین درگاه/زبون اثر داره.
+
+<blockquote>⬇️ حداقل: {min}</blockquote>
+<blockquote>⬆️ حداکثر: {max}</blockquote>
+
+🔒 FrenzyEx یه حداقل و حداکثر به ترون داره و صفحه‌ی پرداختش بیرون از اون رو قبول نمی‌کنه. ربات اون رو با قیمت روز ترون به تومان تبدیل می‌کنه و رعایتش می‌کنه؛ برای مبلغ‌های آماده و پرداخت مستقیم هم همین‌طوره.',
       'minAboveMax' => '⚠️ حداقل نمی‌تونه از حداکثرِ فعلی ({max} {currency}) بیشتر باشه - وگرنه هیچ مبلغی قبول نمی‌شه. اول حداکثر رو بیشتر کن، یا عدد کمتری بفرست.',
       'maxBelowMin' => '⚠️ حداکثر نمی‌تونه از حداقلِ فعلی ({min} {currency}) کمتر باشه - وگرنه هیچ مبلغی قبول نمی‌شه. عدد بیشتری بفرست.',
       'editNotNumberBtn' => '✏️ ویرایش خطای «فقط عدد»',

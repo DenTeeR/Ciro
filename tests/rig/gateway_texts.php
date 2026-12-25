@@ -105,6 +105,35 @@ foreach (gateway_all_keys() as $g) {
 }
 $ok(!$bad, 'every gateway\'s invoice and pay button can be edited' . ($bad ? ': not ' . implode(', ', $bad) : ''));
 
+// FrenzyEx's own range, 0.3 to 200 TRX - at the rig's 30,000 toman a TRX, with
+// a tenth kept clear: 10,000 to 5,400,000
+$set = fn($k, $v) => $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?) ON DUPLICATE KEY UPDATE ValuePay = VALUES(ValuePay)")->execute([$k, $v]);
+$limits = $pdo->query("SELECT NamePay, ValuePay FROM PaySetting WHERE NamePay IN ('minbalancefrenzyex', 'maxbalancefrenzyex')")->fetchAll(PDO::FETCH_KEY_PAIR);
+$set('minbalancefrenzyex', '1000');
+$set('maxbalancefrenzyex', '90000000');
+$pays = function ($amount) use ($pdo, $do, $find) {
+    $pdo->prepare("UPDATE user SET step = 'get_step_payment', Processing_value = ?, Processing_value_one = '0', Processing_value_tow = '0', short_ctx = NULL WHERE id = '2000'")->execute([$amount]);
+    $GLOBALS['heard'] = $do('2000', 'cb', 'frenzyex', '70');
+    return $find($GLOBALS['heard'], fn($b) => ($b['url'] ?? '') === 'https://fx.rig/checkout') !== null;
+};
+$told = fn() => $says($GLOBALS['heard'], '10,000') && $says($GLOBALS['heard'], '5,400,000');
+$ok(!$pays('7000') && $told(), "less than FrenzyEx's payment page takes: no invoice, the customer is told the range");
+$ok(!$pays('6000000') && $told(), '... and more than it takes');
+$ok($pays('10000') && $pays('5400000'), '... its two ends are inside');
+$ok($says($do('1000', 'cb', 'topupminmax:fa:frenzyex', '63'), 'کف خود FrenzyEx: 10,000'), "... and the admin's min/max screen shows it");
+$set('frenzyex_min_trx', '۰٫۵');
+$ok(!$pays('16000') && $pays('17000'), '... a minimum the admin changed, in Persian digits, is the one used');
+$set('frenzyex_min_trx', '0');
+$ok($pays('2000'), '... and 0 is none');
+$set('frenzyex_min_trx', '0.3');
+$down = getenv('RIG_DIR') . '/rates_down';
+touch($down);
+$ok($pays('7000'), 'no TRX price: only the admin\'s own range, as before');
+unlink($down);
+foreach ($limits as $k => $v) {
+    $set($k, $v);
+}
+
 $do('1000', 'cb', 'help_ren_reset:gateway:fa', '63');
 $pdo->exec("UPDATE PaySetting SET ValuePay = 'offfrenzyex' WHERE NamePay = 'frenzyexstatus'");
 $pdo->prepare("UPDATE setting SET text_edit = ?, topup_invoice_btnstyle = ?, lang_gateways = ?")->execute(array_values($before));

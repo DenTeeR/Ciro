@@ -3236,7 +3236,7 @@ if (!function_exists('topup_minmax_payload')) {
         // screen was ever used, so saying "unlimited" here would be a lie
         $effMax = topup_effective_limits($lang, $key)[1];
         $maxText = $effMax !== null ? money($effMax, $cur) : $t['noLimit'];
-        $cap = strtr($t[$floor === null ? 'minmaxCaption' : ($key === 'tetrapay' ? 'minmaxCaptionTetrapay' : 'minmaxCaptionOnline')], ['{min}' => $minText, '{max}' => $maxText]);
+        $cap = strtr($t[$floor === null ? 'minmaxCaption' : (['tetrapay' => 'minmaxCaptionTetrapay', 'frenzyex' => 'minmaxCaptionFrenzyex'][$key] ?? 'minmaxCaptionOnline')], ['{min}' => $minText, '{max}' => $maxText]);
         // this screen sets limits and nothing else - styling the buttons of the
         // amount flow lives in 🎨 → 💳 درگاه‌ها, one place instead of two
         $kb = json_encode(['inline_keyboard' => [
@@ -4544,7 +4544,7 @@ if (!function_exists('gateway_effective_report')) {
             $floor = topup_usd_floor_toman($lang, $key);
             $note = '';
             if ($floor !== null && $min !== null && (int) $min === (int) $floor) {
-                $note = $key === 'tronado' ? ' — کف خود ترونادو' : ($key === 'tetrapay' ? ' — کف خود تتراپی' : (topup_has_usd_floor($key) ? ' — کف ۱ دلار' : ' — کف ۱ استار'));
+                $note = $key === 'tronado' ? ' — کف خود ترونادو' : ($key === 'tetrapay' ? ' — کف خود تتراپی' : ($key === 'frenzyex' ? ' — کف خود FrenzyEx' : (topup_has_usd_floor($key) ? ' — کف ۱ دلار' : ' — کف ۱ استار')));
             }
             $lines[] = "• حداقل مبلغ: <b>" . ($min === null ? '—' : number_format((float) $min)) . " {$cur}</b> ({$rangeSrc}{$note})";
             $lines[] = "• حداکثر مبلغ: <b>" . ($max === null ? '—' : number_format((float) $max)) . " {$cur}</b>";
