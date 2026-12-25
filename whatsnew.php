@@ -2012,4 +2012,24 @@ return [
             . "3️⃣ Send the smallest or the largest amount FrenzyEx takes, in TRX\n"
             . "On the web panel: Gateways → FrenzyEx</blockquote>",
     ],
+    [
+        'n' => 113,
+        'date' => '2026-12-25',
+        'fa' => "<blockquote>⚡ <b>ترونادو: حداقل ربات شد ۱۵۵٬۰۰۰ تومان</b>\n"
+            . "سفارش ترونادو به ترون ثبت می‌شه. فاکتور دقیقاً ۱۵۰٬۰۰۰ تومنی با یه تغییر کوچیک قیمت می‌رفت زیر حداقل ترونادو و صفحه‌ی پرداخت خطا می‌داد.\n"
+            . "حالا ربات حداقل رو حدود ۳٪ بالاتر می‌گیره.\n"
+            . "مثال: مشتری ۱۵۰٬۰۰۰ تومن می‌زنه؛ ربات می‌گه حداقل ۱۵۵٬۰۰۰ تومنه.\n"
+            . "لازم نیست چیزی رو روشن کنی. فقط اگه بسته‌ی آماده‌ی ۱۵۰٬۰۰۰ تومنی برای ترونادو داری، بیشترش کن:\n"
+            . "1️⃣ 🏬 تنظیمات فروشگاه ← 🏦 بسته‌های شارژ\n"
+            . "2️⃣ ترونادو\n"
+            . "در پنل وب: درگاه‌ها ← ترونادو</blockquote>",
+        'en' => "<blockquote>⚡ <b>Tronado: the bot's minimum is now 155,000 toman</b>\n"
+            . "A Tronado order is placed in TRX. An invoice of exactly 150,000 toman fell under Tronado's minimum with any small move of the price, and its payment page showed an error.\n"
+            . "The bot now keeps its minimum about 3% above Tronado's.\n"
+            . "Example: a customer types 150,000 and is told the minimum is 155,000.\n"
+            . "Nothing to turn on. Only if you have a ready package of 150,000 for Tronado, raise it:\n"
+            . "1️⃣ 🏬 Shop settings → 🏦 Top-up packages\n"
+            . "2️⃣ Tronado\n"
+            . "On the web panel: Gateways → Tronado</blockquote>",
+    ],
 ];

@@ -20,6 +20,16 @@ $say = function ($code, array $body) {
 if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/frenzyex/api/v1/payment-requests') {
     $say(201, ['request_id' => 'fx_' . bin2hex(random_bytes(4)), 'checkout_url' => 'https://fx.rig/checkout']);
 }
+// Tronado's price and its order: made whatever it is worth, like the real one
+$trx = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if ($trx === '/tronado/Tron/GetPriceToToman') {
+    $say(200, ['TronPriceToman' => 83517]);
+}
+if ($trx === '/tronado/api/v5/GetOrderToken') {
+    $b = json_decode((string) file_get_contents('php://input'), true);
+    file_put_contents("$dir/tronado_order.json", json_encode($b));
+    $say(200, ['Token' => 'rigtoken', 'EstimatedTomanAmount' => (string) round($b['TronAmount'] * 83517 * 1.2)]);
+}
 // a Marzban panel with one service that has ended, and Nobitex's prices, for
 // tests/rig/ended_service.php
 $url = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

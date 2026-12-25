@@ -42,6 +42,7 @@ mysqli_set_charset(\$connect, "utf8mb4");
 \$usernamebot = 'rigbot';
 defined('TETRAPAY_API_BASE') || define('TETRAPAY_API_BASE', 'http://127.0.0.1:${TETRA_PORT}');
 defined('FRENZYEX_API_BASE') || define('FRENZYEX_API_BASE', 'http://127.0.0.1:${TETRA_PORT}/frenzyex');
+defined('TRONADO_API_BASE') || define('TRONADO_API_BASE', 'http://127.0.0.1:${TETRA_PORT}/tronado');
 defined('NOBITEX_API_BASE') || define('NOBITEX_API_BASE', 'http://127.0.0.1:${TETRA_PORT}/nobitex');
 CFG
 

@@ -3236,7 +3236,7 @@ if (!function_exists('topup_minmax_payload')) {
         // screen was ever used, so saying "unlimited" here would be a lie
         $effMax = topup_effective_limits($lang, $key)[1];
         $maxText = $effMax !== null ? money($effMax, $cur) : $t['noLimit'];
-        $cap = strtr($t[$floor === null ? 'minmaxCaption' : (['tetrapay' => 'minmaxCaptionTetrapay', 'frenzyex' => 'minmaxCaptionFrenzyex'][$key] ?? 'minmaxCaptionOnline')], ['{min}' => $minText, '{max}' => $maxText]);
+        $cap = strtr($t[$floor === null ? 'minmaxCaption' : (['tronado' => 'minmaxCaptionTronado', 'tetrapay' => 'minmaxCaptionTetrapay', 'frenzyex' => 'minmaxCaptionFrenzyex'][$key] ?? 'minmaxCaptionOnline')], ['{min}' => $minText, '{max}' => $maxText]);
         // this screen sets limits and nothing else - styling the buttons of the
         // amount flow lives in 🎨 → 💳 درگاه‌ها, one place instead of two
         $kb = json_encode(['inline_keyboard' => [
@@ -4460,6 +4460,9 @@ if (!function_exists('gateway_settings_caption')) {
             // on the screen where the admin sets the gateway up
             $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tronadoCallbackUrl'], tronado_callback_url());
             $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tronadoWageNow'], tronado_wage_percent());
+            if (tronado_min_toman() > 0) {
+                $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tronadoMinNow'], number_format(tronado_min_toman()), number_format(tronado_floor_toman()));
+            }
         }
         if ($key === 'tetrapay') {
             $cap .= "\n\n" . sprintf($textbotlang['Admin']['gateway']['tetrapaySetup'], tetrapay_webhook_url());

@@ -7211,7 +7211,7 @@ if (!function_exists('topup_usd_rate')) {
         // here every place a floor is honoured (the amount prompt, packages,
         // direct payments, the admin's own minimum) holds to it.
         if ($key === 'tronado') {
-            $f = function_exists('tronado_min_toman') ? tronado_min_toman() : 0;
+            $f = function_exists('tronado_floor_toman') ? tronado_floor_toman() : 0;
             return $f > 0 ? $f : null;
         }
         // TetraPay holds each account to a range of its own, known once it has
@@ -24666,6 +24666,14 @@ if (!function_exists('tronado_callback_url')) {
         $raw = trim((string) getPaySettingValue('tronado_min_amount', ''));
         $v = money_normalize($raw);
         return $raw === '' || $v === null ? 150000 : max(0, (int) round((float) $v));
+    }
+    // The smallest invoice the bot makes. An order is placed in TRX, and what it
+    // is worth in toman is worked out again when the customer opens Tronado's
+    // page: one of exactly the minimum is refused there as soon as the price has
+    // moved down at all. So 3% is kept clear of it, up to a whole thousand.
+    function tronado_floor_toman()
+    {
+        return (int) (ceil(round(tronado_min_toman() * 1.03 / 1000, 6)) * 1000);
     }
     // a setting the admin never filled reads back as the row's default '0'
     function tronado_setting($name)

@@ -134,6 +134,33 @@ foreach ($limits as $k => $v) {
     $set($k, $v);
 }
 
+// Tronado takes 150,000 toman or more, for an order placed in TRX: worked out
+// again at the price of the moment the customer opens its page
+foreach (['statustronado' => 'ontronado', 'tronado_api_key' => 'tr_rig', 'tronado_wallet' => 'TRigWallet', 'tronado_min_amount' => '150000', 'minbalancetronado' => '1000', 'maxbalancetronado' => '5000000'] as $k => $v) {
+    $was[$k] = $pdo->query("SELECT ValuePay FROM PaySetting WHERE NamePay = " . $pdo->quote($k))->fetchColumn();
+    $set($k, $v);
+}
+$pdo->exec("UPDATE setting SET lang_gateways = '{\"fa\":[\"tronado\"]}'");
+$order = getenv('RIG_DIR') . '/tronado_order.json';
+$tron = function ($amount) use ($pdo, $do, $find, $order) {
+    @unlink($order);
+    $pdo->prepare("UPDATE user SET step = 'get_step_payment', Processing_value = ?, Processing_value_one = '0', Processing_value_tow = '0', short_ctx = NULL WHERE id = '2000'")->execute([$amount]);
+    $GLOBALS['heard'] = $do('2000', 'cb', 'tronado', '70');
+    return $find($GLOBALS['heard'], fn($b) => str_contains($b['url'] ?? '', 'startapp=rigtoken')) !== null;
+};
+$ok(!$tron('150000') && !is_file($order) && $says($GLOBALS['heard'], '155,000'), "Tronado's exact minimum: no order, the customer is told 155,000");
+$ok($tron('155000') && json_decode(file_get_contents($order), true)['TronAmount'] * 83517 * 0.97 >= 150000, '... and that one is still over 150,000 with TRX 3% cheaper');
+$ok($says($do('1000', 'cb', 'topupminmax:fa:tronado', '63'), '155,000'), "... and the admin's min/max screen says so");
+$page = $do('1000', 'cb', 'gwset:fa:tronado', '63');
+$ok($says($page, '150,000') && $says($page, '155,000'), '... with both figures on the settings of the gateway');
+$list = json_encode(['inline_keyboard' => [[['text' => 't', 'callback_data' => 'tronado']], [['text' => 'c', 'callback_data' => 'cart_to_offline']]]]);
+$ok(!str_contains(step_payment_for_amount($list, 150000, 'fa'), 'tronado') && str_contains(step_payment_for_amount($list, 155000, 'fa'), 'tronado'), '... and a renewal or direct payment under it is not offered Tronado');
+$set('tronado_min_amount', '0');
+$ok($tron('50000'), '... with no minimum set, any amount');
+foreach ($was as $k => $v) {
+    $set($k, $v === false ? '0' : $v);
+}
+
 $do('1000', 'cb', 'help_ren_reset:gateway:fa', '63');
 $pdo->exec("UPDATE PaySetting SET ValuePay = 'offfrenzyex' WHERE NamePay = 'frenzyexstatus'");
 $pdo->prepare("UPDATE setting SET text_edit = ?, topup_invoice_btnstyle = ?, lang_gateways = ?")->execute(array_values($before));
