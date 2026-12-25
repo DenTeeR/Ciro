@@ -220,7 +220,7 @@ if (!function_exists('dpay_cfg')) {
         if (dpay_cfg($user['lang'] ?? 'fa')['limits']) {
             return topup_effective_limits($lang, $key);
         }
-        return [topup_usd_floor_toman($lang, $key), null];
+        return [topup_usd_floor_toman($lang, $key), topup_hard_max_toman($key)];
     }
 
     // ---- the admin's side (🏬 تنظیمات فروشگاه ← 🛒 وضعیت قابلیت‌های فروشگاه) ----

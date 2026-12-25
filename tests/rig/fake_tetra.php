@@ -52,8 +52,9 @@ if ($path === '/payments') {
     if (!is_string($b['amount'] ?? null) || !ctype_digit($b['amount']) || !preg_match('/^[A-Za-z0-9_.:-]{1,64}$/', (string) ($b['order_id'] ?? ''))) {
         $err(422, 'VALIDATION', ['fields' => ['amount', 'order_id']]);
     }
-    if ((int) $b['amount'] > 9000000) {
-        $err(422, 'AMOUNT_OUT_OF_RANGE', ['min' => '10000', 'max' => '9000000']);
+    [$min, $max] = $s['range'] ?? [10000, 9000000];
+    if ((int) $b['amount'] < $min || (int) $b['amount'] > $max) {
+        $err(422, 'AMOUNT_OUT_OF_RANGE', ['min' => (string) $min, 'max' => (string) $max]);
     }
     $toBot = (bool) preg_match('#^https://t\.me/rigbot\?start=[A-Za-z0-9_-]{1,64}$#', (string) ($b['callback_url'] ?? ''));
     if ($toBot !== empty($s['site_only'])) {

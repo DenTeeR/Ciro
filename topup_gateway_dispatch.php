@@ -287,9 +287,8 @@ if (function_exists('sf_guard') && sf_guard()) {
         topup_track_invoice_message($randomString, topup_linkmsg_finish($from_id, $textnowpayments, $paymentkeyboard));
     } elseif ($datain == "tetrapay") {
         // درگاه ارزی ریالی تتراپی: the range is the admin's own
-        // (minbalancetetrapay/maxbalancetetrapay); an amount outside the
-        // account's range on TetraPay is refused there, with the range told to
-        // the admin
+        // (minbalancetetrapay/maxbalancetetrapay) inside the account's own on
+        // TetraPay, once that is known (tetrapay_range)
         $tt_lang = $user['lang'] ?? 'fa';
         [$mainbalance, $maxbalance] = topup_checkout_limits($tt_lang, 'tetrapay');
         if (topup_amount_out_of_range($user['Processing_value'], $mainbalance, $maxbalance)) {
@@ -299,7 +298,34 @@ if (function_exists('sf_guard') && sf_guard()) {
         deletemessage($from_id, $message_id);
         topup_linkmsg_show($from_id, $tt_lang, 'tetrapay', $textbotlang['users']['Balance']['linkpayments']);
         $randomString = bin2hex(random_bytes(5));
+        $tt_known = tetrapay_range(true);
         $pay = createPayTetraPay($user['Processing_value'], $randomString);
+        // refused for its amount, and the range is known from here on: what the
+        // checks above would have done with it is done now
+        if (!empty($pay['range'])) {
+            $tt_asked = $user['Processing_value'];
+            if ($pay['range'] !== $tt_known && strlen($setting['Channel_Report']) > 0) {
+                telegram('sendmessage', [
+                    'chat_id' => $setting['Channel_Report'],
+                    'message_thread_id' => $errorreport,
+                    'text' => sprintf($textbotlang['Admin']['reportgroup']['tetrapayRangeLearned'], number_format($pay['range'][0]), number_format($pay['range'][1]), $from_id, $username, number_format((float) $tt_asked)),
+                    'parse_mode' => "HTML"
+                ]);
+            }
+            // what a purchase lacks is moved into the range, and paid
+            if (function_exists('sf_guard')) {
+                sf_guard();
+            }
+            if ((float) $user['Processing_value'] !== (float) $tt_asked) {
+                $pay = createPayTetraPay($user['Processing_value'], $randomString);
+            }
+            // any other amount is the customer's to change
+            if (!empty($pay['range'])) {
+                topup_linkmsg_drop($from_id);
+                topup_range_notice($from_id, $tt_lang, 'tetrapay', $pay['range'][0], $pay['range'][1], $textbotlang);
+                return;
+            }
+        }
         if (empty($pay['ok'])) {
             topup_linkmsg_drop($from_id);
             sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');

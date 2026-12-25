@@ -7159,8 +7159,9 @@ if (!function_exists('topup_usd_rate')) {
     function topup_floor_text_key($key, $kind)
     {
         $tronado = ['floorText' => 'tronadoFloorText', 'askMin' => 'askMinTronado', 'below' => 'minBelowTronadoFloor'];
+        $tetrapay = ['floorText' => 'tetrapayFloorText', 'askMin' => 'askMinTetrapay', 'below' => 'minBelowTetrapayFloor'];
         $usd = ['floorText' => 'minUsdFloorText', 'askMin' => 'askMinOnline', 'below' => 'minBelowFloor'];
-        return ($key === 'tronado' ? $tronado : $usd)[$kind];
+        return (['tronado' => $tronado, 'tetrapay' => $tetrapay][$key] ?? $usd)[$kind];
     }
     // A method list for an amount that is already known - a renewal, a direct
     // payment, what a purchase lacks: a gateway with a floor of its own above
@@ -7210,6 +7211,11 @@ if (!function_exists('topup_usd_rate')) {
             $f = function_exists('tronado_min_toman') ? tronado_min_toman() : 0;
             return $f > 0 ? $f : null;
         }
+        // TetraPay holds each account to a range of its own, known once it has
+        // refused an amount for it (tetrapay_range)
+        if ($key === 'tetrapay') {
+            return function_exists('tetrapay_range') ? tetrapay_range()[0] : null;
+        }
         $rate = topup_usd_rate();
         if ($rate <= 0) {
             return null;
@@ -7224,6 +7230,12 @@ if (!function_exists('topup_usd_rate')) {
             return (int) ceil($rate * 0.016);
         }
         return null;
+    }
+    // The most the gateway itself takes in one invoice, in toman, or null when
+    // it has no such ceiling or it is not known: the floor's counterpart.
+    function topup_hard_max_toman($key)
+    {
+        return $key === 'tetrapay' && function_exists('tetrapay_range') ? tetrapay_range()[1] : null;
     }
     // Payment_report and PaySetting each name the gateways differently; this
     // is the suffix its minbalance/maxbalance rows are stored under.
@@ -7289,6 +7301,10 @@ if (!function_exists('topup_usd_rate')) {
         $suffix = topup_gateway_paysetting_suffix($key);
         $raw = $suffix === null ? null : pay_value("maxbalance{$suffix}", $lang, '');
         $v = topup_effective_gateway_max($lang, $key, $raw);
+        $hard = topup_hard_max_toman($key);
+        if ($hard !== null && (float) $v > $hard) {
+            $v = $hard;
+        }
         return ($v === null || $v === '' || (float) $v <= 0) ? null : $v;
     }
     // The limits the customer is actually held to on the custom-amount step.
@@ -7314,6 +7330,10 @@ if (!function_exists('topup_usd_rate')) {
         $floor = topup_usd_floor_toman($lang, $key);
         if ($floor !== null && ($min === null || (float) $min < $floor)) {
             $min = $floor;
+        }
+        $hard = topup_hard_max_toman($key);
+        if ($hard !== null && ($max === null || (float) $max > $hard)) {
+            $max = $hard;
         }
         return [$min, $max];
     }
@@ -7383,7 +7403,7 @@ if (!function_exists('topup_checkout_limits')) {
         }
         $origin = (string) ($GLOBALS['topup_amount_origin_step'] ?? '');
         if (strpos($origin, 'topup_pkg:') === 0) {
-            return [topup_usd_floor_toman($lang, $key), null];
+            return [topup_usd_floor_toman($lang, $key), topup_hard_max_toman($key)];
         }
         if (strpos($origin, 'topup_custom:') === 0) {
             return topup_effective_limits($lang, $key);
@@ -25261,6 +25281,46 @@ if (!function_exists('tetrapay_webhook_url')) {
         }
         return trim((string) ($e['code'] ?? '') . ': ' . $msg, ': ');
     }
+    // The range this account's invoices are held to on TetraPay's side, in toman
+    // as [min, max]. There is no call that asks for it; a refused amount is told
+    // it (AMOUNT_OUT_OF_RANGE), and it is kept from there. Only for the key it
+    // was told to, and for a day: after that the next amount outside it is put
+    // to TetraPay again, so a range changed there does not stay wrong here.
+    // $anyAge: what was last told, however long ago. [null, null]: not known.
+    function tetrapay_range($anyAge = false)
+    {
+        $r = json_decode((string) getPaySettingValue('tetrapay_range', ''), true);
+        if (!is_array($r) || ($r['key'] ?? '') !== tetrapay_range_key() || (!$anyAge && time() - (int) ($r['at'] ?? 0) > 86400)) {
+            return [null, null];
+        }
+        return [(int) $r['min'], (int) $r['max']];
+    }
+    function tetrapay_range_key()
+    {
+        return substr(hash('sha256', tetrapay_setting('tetrapay_api_key')), 0, 12);
+    }
+    // Keeps the range a refusal names; null when it names none that makes sense.
+    function tetrapay_range_learn(array $r)
+    {
+        global $pdo;
+        $e = $r['body']['error'] ?? null;
+        if (!is_array($e) || !is_numeric($e['min'] ?? null) || !is_numeric($e['max'] ?? null)) {
+            return null;
+        }
+        $range = [(int) ceil($e['min'] / 10), (int) floor($e['max'] / 10)];
+        if ($range[0] < 0 || $range[1] <= 0 || $range[0] > $range[1]) {
+            return null;
+        }
+        $value = json_encode(['min' => $range[0], 'max' => $range[1], 'at' => time(), 'key' => tetrapay_range_key()]);
+        $exists = select("PaySetting", "NamePay", "NamePay", "tetrapay_range", "select");
+        if (!is_array($exists) || !array_key_exists('NamePay', $exists)) {
+            $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?)")->execute(['tetrapay_range', $value]);
+        } else {
+            update("PaySetting", "ValuePay", $value, "NamePay", "tetrapay_range");
+        }
+        clearSelectCache("PaySetting");
+        return $range;
+    }
     // Creates (or finds again) the payment link of one top-up of $price toman.
     // TetraPay refuses an address the account is not registered with BEFORE it
     // creates anything, so such a refusal is answered with the other address:
@@ -25304,7 +25364,8 @@ if (!function_exists('tetrapay_webhook_url')) {
             }
         }
         if ($r['http_code'] < 200 || $r['http_code'] >= 300 || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $token) || $url === '') {
-            return ['ok' => false, 'error' => 'tetrapay: ' . tetrapay_error_text($r)];
+            return ['ok' => false, 'error' => 'tetrapay: ' . tetrapay_error_text($r),
+                'range' => tetrapay_error_code($r) === 'AMOUNT_OUT_OF_RANGE' ? tetrapay_range_learn($r) : null];
         }
         $payable = (float) ($d['payable_amount'] ?? 0);
         return [

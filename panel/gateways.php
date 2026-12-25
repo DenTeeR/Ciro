@@ -227,6 +227,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($floor !== null && ($effMin === null || (float) $effMin < $floor)) {
                 $effMin = $floor;
             }
+            $hard = topup_hard_max_toman($key);
+            if ($hard !== null && ($effMax === null || (float) $effMax > $hard)) {
+                $effMax = $hard;
+            }
             // a minimum above the maximum would refuse every amount
             if ($effMin !== null && $effMax !== null && (float) $effMin > (float) $effMax) {
                 $err = $minChanged

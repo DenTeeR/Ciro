@@ -133,7 +133,59 @@ foreach (['less than the invoice' => ['amount' => '10000'], 'another order' => [
     });
     $ok($status($o) === 'Unpaid' && $balance() == 142000 && substr_count($told, "<code>$o<") === 1, "$what: not credited, the admin is told once");
 }
-$o = $invoice('2000000');
-$ok($o === '' && strpos($heard, 'AMOUNT_OUT_OF_RANGE') !== false && strpos($heard, '900,000') !== false, "refused by TetraPay's range: no invoice, the admin sees the range in toman");
+
+// ---- the account's own range (AMOUNT_OUT_OF_RANGE) ----
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay = 'tetrapay_range'");
+$tetra(function (&$s) {
+    $s['range'] = [300000, 30000000];
+});
+$limits = [$one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'minbalancetetrapay'"), $one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'maxbalancetetrapay'")];
+$set('minbalancetetrapay', '1000');
+$set('maxbalancetetrapay', '5000000');
+$asked = fn() => count($tetra()['asked'] ?? []);
+// the texts one chat got in what was said
+$to = fn($chat) => implode("\n", array_map(fn($p) => (string) ($p['text'] ?? ''), array_filter(array_map(fn($l) => json_decode($l, true)['p'] ?? [], explode("\n", $GLOBALS['heard'])), fn($p) => (string) ($p['chat_id'] ?? '') === $chat)));
+$channel = (string) $one('SELECT Channel_Report FROM setting LIMIT 1');
+$pdo->exec("UPDATE setting SET Channel_Report = '-100777'");
+$range = '❌ حداقل مبلغ واریزی این روش پرداخت باید 30,000 و حداکثر 3,000,000 تومان باشد';
+$o = $invoice('10000');
+$ok($o === '' && str_contains($to('2000'), $range) && !str_contains($to('2000'), 'با پشتیبانی'), 'an amount TetraPay refuses: the customer is told its range, not «an error»');
+$ok(str_contains($to('-100777'), '<b>30,000</b> تا <b>3,000,000</b>') && str_contains($to('-100777'), '<b>10,000</b>'), 'and the admin the range and the amount');
+$n = $asked();
+$o = $invoice('10000');
+$ok($o === '' && str_contains($to('2000'), $range) && $asked() === $n && $to('-100777') === '', 'the next one is refused by the bot itself, and the admin is not told again');
+$o = $invoice('4000000');
+$ok($o === '' && str_contains($to('2000'), $range) && $asked() === $n, 'so is one above it, under the admin\'s own maximum');
+$ok($invoice('30000') !== '' && $invoice('3000000') !== '', 'its two ends are inside');
+$heard = $tap('1000', 'cb', 'topupminmax:fa:tetrapay', '70');
+$ok(str_contains($to('1000'), 'کف خود تتراپی: 30,000') && str_contains($to('1000'), '3,000,000'), 'the admin\'s min/max screen shows it');
+// what a purchase lacks (shortfall.php), with the range known and not
+$lacks = function ($need) use ($pdo, $tap, $one) {
+    $before = (int) $one('SELECT COALESCE(MAX(id), 0) FROM Payment_report');
+    $pdo->prepare("UPDATE user SET step = 'get_step_payment', Processing_value = ?, Processing_value_one = 'rigbuy', Processing_value_tow = 'getconfigafterpay', message_count = '0', short_ctx = ? WHERE id = '2000'")
+        ->execute([$need, json_encode(['t' => 'buy', 'inv' => 'rigbuy', 'need' => $need, 'price' => $need, 'at' => time()])]);
+    $GLOBALS['heard'] = $tap('2000', 'cb', 'tetrapay', '70');
+    return (string) $one("SELECT price FROM Payment_report WHERE id > ? AND Payment_Method = 'tetrapay' ORDER BY id DESC LIMIT 1", $before);
+};
+$ok($lacks(12000) === '30000', 'a purchase that lacks less gets an invoice of the minimum');
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay = 'tetrapay_range'");
+$ok($lacks(12000) === '30000' && !str_contains($to('2000'), 'با پشتیبانی'), 'also when it is the one the range is learnt from');
+$pdo->exec("UPDATE user SET short_ctx = NULL, step = 'home', Processing_value_tow = '0', Processing_value_one = '0' WHERE id = '2000'");
+// a range changed at TetraPay, and another account's
+$tetra(function (&$s) {
+    $s['range'] = [100000, 30000000];
+});
+$known = json_decode((string) $one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'tetrapay_range'"), true);
+$set('tetrapay_range', json_encode(['at' => time() - 90000] + $known));
+$ok($invoice('15000') !== '', 'after a day TetraPay is asked again: a lower minimum is found');
+$set('tetrapay_range', json_encode(['key' => 'another'] + $known));
+$ok($invoice('15000') !== '', 'the range of another API key is not used');
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay = 'tetrapay_range'");
+$set('minbalancetetrapay', $limits[0]);
+$set('maxbalancetetrapay', $limits[1]);
+$pdo->prepare('UPDATE setting SET Channel_Report = ?')->execute([$channel]);
+$tetra(function (&$s) {
+    unset($s['range']);
+});
 $ok(strpos($tap('2000', 'cb', 'iranpay1', '71'), 'answerCallbackQuery') !== false, 'a button of the removed old gateway answers');
 exit($failed ? 1 : 0);

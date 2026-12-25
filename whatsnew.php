@@ -1968,4 +1968,26 @@ return [
             . "2️⃣ 💱 Prices (/tron and /usd)\n"
             . "3️⃣ Send the new text, with {price} where the price goes</blockquote>",
     ],
+    [
+        'n' => 111,
+        'date' => '2026-12-25',
+        'fa' => "<blockquote>💠 <b>تتراپی: دیگه برای مبلغ کم یا زیاد «خطا» نمی‌ده</b>\n"
+            . "تتراپی برای هر حساب یه حداقل و حداکثر داره. تا حالا ربات اون رو نمی‌دونست و مشتری فقط می‌دید «خطایی رخ داده، با پشتیبانی تماس بگیر».\n"
+            . "حالا ربات این بازه رو از خود تتراپی می‌گیره و رعایت می‌کنه.\n"
+            . "مثال: حداقل حسابت ۳۰٬۰۰۰ تومنه. مشتری ۱۰٬۰۰۰ تومن می‌زنه؛ ربات بهش می‌گه مبلغ باید بین ۳۰٬۰۰۰ تا ۳٬۰۰۰٬۰۰۰ تومن باشه.\n"
+            . "اگه مشتری برای خرید فقط ۱۲٬۰۰۰ تومن کم داشته باشه، فاکتور ۳۰٬۰۰۰ تومنی می‌گیره و بقیه‌ش توی کیف پولش می‌مونه.\n"
+            . "لازم نیست چیزی رو روشن کنی. بار اول که مبلغی بیرون بازه باشه، یه پیام هم توی گروه گزارش برات میاد.\n"
+            . "برای دیدن بازه:\n"
+            . "1️⃣ 🏬 تنظیمات فروشگاه ← 🏦 بسته‌های شارژ ← درگاه تتراپی\n"
+            . "2️⃣ مبلغ دلخواه</blockquote>",
+        'en' => "<blockquote>💠 <b>TetraPay: no more \"error\" for a small or large amount</b>\n"
+            . "TetraPay holds every account to a minimum and a maximum. The bot did not know them, so the customer only saw \"an error occurred, contact support\".\n"
+            . "The bot now learns the range from TetraPay and keeps to it.\n"
+            . "Example: your minimum is 30,000 toman and a customer types 10,000: they are told the amount must be between 30,000 and 3,000,000.\n"
+            . "A customer who lacks only 12,000 for a purchase gets an invoice of 30,000, and the rest stays in their wallet.\n"
+            . "Nothing to turn on. The first time an amount is outside the range, your report group is told too.\n"
+            . "To see the range:\n"
+            . "1️⃣ 🏬 Shop settings → 🏦 Top-up packages → TetraPay\n"
+            . "2️⃣ Custom amount</blockquote>",
+    ],
 ];
