@@ -22,6 +22,8 @@ $GLOBALS['textbotlang'] = $textbotlang;
 if (tetrapay_setting('tetrapay_api_key') === '') {
     return; // never configured - nothing to reconcile
 }
+// what this account's invoices are held to, for the minimum the customer reads
+tetrapay_range_refresh();
 
 // TetraPay's usual plan is sixty requests a minute, shared with the customers
 // making invoices at this moment: at most thirty here. In random order, so a

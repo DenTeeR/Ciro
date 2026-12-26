@@ -2032,4 +2032,24 @@ return [
             . "2️⃣ Tronado\n"
             . "On the web panel: Gateways → Tronado</blockquote>",
     ],
+    [
+        'n' => 114,
+        'date' => '2026-12-26',
+        'fa' => "<blockquote>💠 <b>تتراپی: ربات خودش حداقل و حداکثر رو از تتراپی می‌پرسه</b>\n"
+            . "قبلاً ربات تا وقتی تتراپی یه مبلغ رو رد نمی‌کرد، بازه‌ی حسابت رو نمی‌دونست و به مشتری همون حداقل خودش رو نشون می‌داد.\n"
+            . "حالا چند دقیقه بعد از آپدیت خودش می‌پرسه و روزی یک بار هم دوباره چک می‌کنه.\n"
+            . "مثال: حداقل ربات ۲۰٬۰۰۰ تومنه ولی تتراپی کمتر از ۳۰٬۰۰۰ قبول نمی‌کنه؛ توی صفحه‌ی «مبلغ دلخواه» به مشتری ۳۰٬۰۰۰ نشون داده می‌شه.\n"
+            . "لازم نیست چیزی رو روشن کنی. وقتی بازه پیدا یا عوض شد، یه پیام توی گروه گزارش میاد.\n"
+            . "برای دیدنش:\n"
+            . "1️⃣ 🏬 تنظیمات فروشگاه ← 🏦 بسته‌های شارژ ← درگاه تتراپی\n"
+            . "2️⃣ مبلغ دلخواه</blockquote>",
+        'en' => "<blockquote>💠 <b>TetraPay: the bot asks for the minimum and maximum by itself</b>\n"
+            . "Until TetraPay refused an amount, the bot did not know your account's range and showed customers its own minimum.\n"
+            . "It now asks a few minutes after the update, and checks again once a day.\n"
+            . "Example: the bot's minimum is 20,000 toman but TetraPay takes nothing under 30,000: the custom amount page shows the customer 30,000.\n"
+            . "Nothing to turn on. Your report group is told when the range is found or changes.\n"
+            . "To see it:\n"
+            . "1️⃣ 🏬 Shop settings → 🏦 Top-up packages → TetraPay\n"
+            . "2️⃣ Custom amount</blockquote>",
+    ],
 ];

@@ -25330,13 +25330,13 @@ if (!function_exists('tetrapay_webhook_url')) {
     // The range this account's invoices are held to on TetraPay's side, in toman
     // as [min, max]. There is no call that asks for it; a refused amount is told
     // it (AMOUNT_OUT_OF_RANGE), and it is kept from there. Only for the key it
-    // was told to, and for a day: after that the next amount outside it is put
-    // to TetraPay again, so a range changed there does not stay wrong here.
+    // was told to, and for a week: tetrapay_range_refresh() asks anew every day,
+    // and where it cannot, a range changed there does not stay wrong here.
     // $anyAge: what was last told, however long ago. [null, null]: not known.
     function tetrapay_range($anyAge = false)
     {
         $r = json_decode((string) getPaySettingValue('tetrapay_range', ''), true);
-        if (!is_array($r) || ($r['key'] ?? '') !== tetrapay_range_key() || (!$anyAge && time() - (int) ($r['at'] ?? 0) > 86400)) {
+        if (!is_array($r) || ($r['key'] ?? '') !== tetrapay_range_key() || (!$anyAge && time() - (int) ($r['at'] ?? 0) > 7 * 86400)) {
             return [null, null];
         }
         return [(int) $r['min'], (int) $r['max']];
@@ -25348,7 +25348,6 @@ if (!function_exists('tetrapay_webhook_url')) {
     // Keeps the range a refusal names; null when it names none that makes sense.
     function tetrapay_range_learn(array $r)
     {
-        global $pdo;
         $e = $r['body']['error'] ?? null;
         if (!is_array($e) || !is_numeric($e['min'] ?? null) || !is_numeric($e['max'] ?? null)) {
             return null;
@@ -25357,15 +25356,36 @@ if (!function_exists('tetrapay_webhook_url')) {
         if ($range[0] < 0 || $range[1] <= 0 || $range[0] > $range[1]) {
             return null;
         }
-        $value = json_encode(['min' => $range[0], 'max' => $range[1], 'at' => time(), 'key' => tetrapay_range_key()]);
-        $exists = select("PaySetting", "NamePay", "NamePay", "tetrapay_range", "select");
-        if (!is_array($exists) || !array_key_exists('NamePay', $exists)) {
-            $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?)")->execute(['tetrapay_range', $value]);
-        } else {
-            update("PaySetting", "ValuePay", $value, "NamePay", "tetrapay_range");
-        }
-        clearSelectCache("PaySetting");
+        pay_global_set('tetrapay_range', json_encode(['min' => $range[0], 'max' => $range[1], 'at' => time(), 'key' => tetrapay_range_key()]));
         return $range;
+    }
+    // Finds the range out without waiting for a customer's amount to be refused:
+    // the bot's own minimum can be above what TetraPay would refuse, and then
+    // nothing ever is. Asks for a link of 100 toman, which TetraPay refuses with
+    // the range (an account that does take 100 toman gets one link nobody sees,
+    // the same one every time). Once a day, and no sooner than a quarter of an
+    // hour after a try that told nothing. The admin hears of a new range.
+    function tetrapay_range_refresh()
+    {
+        if (tetrapay_setting('tetrapay_api_key') === '' || !gateway_globally_on('tetrapay')) {
+            return;
+        }
+        $r = json_decode((string) getPaySettingValue('tetrapay_range', ''), true);
+        if (is_array($r) && ($r['key'] ?? '') === tetrapay_range_key() && time() - (int) ($r['at'] ?? 0) < 86400) {
+            return;
+        }
+        [$key, $at] = explode(':', (string) getPaySettingValue('tetrapay_range_asked', '')) + ['', 0];
+        if ($key === tetrapay_range_key() && time() - (int) $at < 900) {
+            return;
+        }
+        pay_global_set('tetrapay_range_asked', tetrapay_range_key() . ':' . time());
+        $known = tetrapay_range(true);
+        $pay = createPayTetraPay(100, 'range-check');
+        if (empty($pay['range'])) {
+            error_log('tetrapay: asked for the range, not told it - ' . ($pay['error'] ?? 'a link of 100 toman was made'));
+        } elseif ($pay['range'] !== $known) {
+            tetrapay_admin_alert(sprintf(lang_tab_texts('fa')['Admin']['reportgroup']['tetrapayRangeNow'], number_format($pay['range'][0]), number_format($pay['range'][1])));
+        }
     }
     // Creates (or finds again) the payment link of one top-up of $price toman.
     // TetraPay refuses an address the account is not registered with BEFORE it

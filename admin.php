@@ -3217,6 +3217,9 @@ if (!function_exists('topup_minmax_payload')) {
     function topup_minmax_payload($lang, $key, $textbotlang)
     {
         $t = $textbotlang['Admin']['TopupPkg'];
+        if ($key === 'tetrapay') {
+            tetrapay_range_refresh();
+        }
         [$min, $max] = topup_minmax_for($lang, $key);
         $cur = currency_for_lang($lang);
         // a gateway with a dollar floor shows that floor as its minimum, not

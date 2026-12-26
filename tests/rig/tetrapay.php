@@ -176,10 +176,55 @@ $tetra(function (&$s) {
     $s['range'] = [100000, 30000000];
 });
 $known = json_decode((string) $one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'tetrapay_range'"), true);
-$set('tetrapay_range', json_encode(['at' => time() - 90000] + $known));
-$ok($invoice('15000') !== '', 'after a day TetraPay is asked again: a lower minimum is found');
+$set('tetrapay_range', json_encode(['at' => time() - 8 * 86400] + $known));
+$ok($invoice('15000') !== '', 'a range not renewed for a week is dropped: a lower minimum is found');
 $set('tetrapay_range', json_encode(['key' => 'another'] + $known));
 $ok($invoice('15000') !== '', 'the range of another API key is not used');
+// ... and found out with no customer: the bot's own 20,000 keeps every amount
+// TetraPay would refuse from it, so the prompt used to stay at 20,000
+$tetra(function (&$s) {
+    $s['range'] = [300000, 30000000];
+});
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay IN ('tetrapay_range', 'tetrapay_range_asked')");
+$set('minbalancetetrapay', '20000');
+$prompt = function () use ($pdo, $tap, $to) {
+    $pdo->exec("UPDATE user SET step = 'topup_pkg:tetrapay', message_count = '0' WHERE id = '2000'");
+    $GLOBALS['heard'] = $tap('2000', 'cb', 'topup_custom_start', '70');
+    return $to('2000');
+};
+$fresh = function (callable $f) {
+    $GLOBALS['heard'] = $GLOBALS['said']($f);
+};
+$ok(str_contains($prompt(), '20,000') && !str_contains($prompt(), '30,000'), 'not known: the prompt has the bot\'s own minimum');
+$links = (int) $one("SELECT COUNT(*) FROM Payment_report");
+$n = $asked();
+$fresh($cron);
+$ok($asked() === $n + 1 && str_contains($to('-100777'), '<b>30,000</b> تا <b>3,000,000</b>') && (int) $one("SELECT COUNT(*) FROM Payment_report") === $links, 'the cron asks TetraPay for the range, and tells the admin');
+$ok(str_contains($prompt(), '30,000') && !str_contains($prompt(), '20,000'), 'and the prompt has 30,000 before any customer tried');
+$o = $invoice('20000');
+$ok($o === '' && str_contains($to('2000'), $range) && $asked() === $n + 1, 'the first one is already held to it');
+$fresh($cron);
+$ok($asked() === $n + 1 && $to('-100777') === '', 'the next run does not ask again');
+$tetra(function (&$s) {
+    $s['range'] = [250000, 30000000];
+});
+$known = json_decode((string) $one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'tetrapay_range'"), true);
+$set('tetrapay_range', json_encode(['at' => time() - 90000] + $known));
+$set('tetrapay_range_asked', '');
+$ok($invoice('25000') === '' && str_contains($to('2000'), $range), 'a day old: still what the customer is held to');
+$fresh($cron);
+$ok(str_contains($to('-100777'), '<b>25,000</b>') && $invoice('25000') !== '', '... until the cron asks again and finds the new one');
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay IN ('tetrapay_range', 'tetrapay_range_asked')");
+$tetra(fn(&$s) => $s['down'] = true);
+$cron();
+$n = $asked();
+$tetra(fn(&$s) => $s['down'] = false);
+$cron();
+$ok($asked() === $n && $one("SELECT ValuePay FROM PaySetting WHERE NamePay = 'tetrapay_range'") === false, 'TetraPay not answering: tried again later, not every run');
+$set('tetrapay_range_asked', '');
+$heard = $tap('1000', 'cb', 'topupminmax:fa:tetrapay', '70');
+$ok(str_contains($to('1000'), 'کف خود تتراپی: 25,000'), 'opening the min/max screen asks for it too');
+$pdo->exec("DELETE FROM PaySetting WHERE NamePay = 'tetrapay_range_asked'");
 $pdo->exec("DELETE FROM PaySetting WHERE NamePay = 'tetrapay_range'");
 $set('minbalancetetrapay', $limits[0]);
 $set('maxbalancetetrapay', $limits[1]);
